@@ -124,6 +124,7 @@ input[type=range]{width:130px;accent-color:var(--leaf)}
 .item small{font-size:11px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
 /* BUG-006: tudo que flutua acima da bandeja usa --tray-h, medido pelo JS. Nunca usar números fixos aqui. */
 #hint{bottom:calc(env(safe-area-inset-bottom,0px) + var(--tray-h,150px) + 22px);display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap}
+#hint.semDica #hintText{display:none}
 #hint span{pointer-events:none;background:var(--panel);border-radius:12px;padding:7px 14px;font-size:13px;font-weight:600;box-shadow:var(--shadow);text-align:center;max-width:100%}
 #toast{bottom:calc(env(safe-area-inset-bottom,0px) + var(--tray-h,150px) + 66px);display:flex;justify-content:center;z-index:6;pointer-events:none}
 #toast>*{pointer-events:none}
@@ -843,7 +844,7 @@ body.tut-cine #hud,body.tut-cine #tray,body.tut-cine #cam,body.tut-cine #hint,bo
   </div>
 </div>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.26.0"};</script>
+<script>window.__BUILD_DEMO={versao:"0.27.0"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -858,12 +859,14 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
 const pick=(r,a)=>a[Math.floor(r()*a.length)];
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const PREFS_V=3;
-const prefs=Object.assign({music:true,sfx:false,shadows:true,grid:true,vol:.8,gfx:'alto',luz:'dia',mute:false,trayMin:false},store.get('rv:prefs',{}));
+const PREFS_V=4;
+const prefs=Object.assign({music:true,sfx:false,shadows:true,grid:true,vol:.8,gfx:'alto',luz:'dia',mute:false,trayMin:false,cidade:true},store.get('rv:prefs',{}));
 // v0.5: efeitos e ambiente (sons e chuva na tela) desligados e "Sempre de dia" ligado por padrão, também para quem já jogava (só uma vez)
 if((prefs.pv||1)<2){prefs.sfx=false;prefs.luz='dia'}
 // v0.19 (DEC-029): todo jogador vê o Bem-vindo e o convite para o tutorial uma vez
 if((prefs.pv||1)<3)prefs.tutVisto=false;
+// v0.27 (DEC-035): som da cidade (trânsito, gente, bichos) ligado e baixinho para todo mundo, uma vez
+if((prefs.pv||1)<4)prefs.cidade=true;
 if((prefs.pv||1)<PREFS_V){prefs.pv=PREFS_V;store.set('rv:prefs',prefs)}
 const savePrefs=()=>store.set('rv:prefs',prefs);
 const fmt=n=>Math.round(n).toLocaleString('pt-BR');
@@ -2552,7 +2555,7 @@ def('trio_eletrico',{cat:'lazer',name:'Trio elétrico',cost:1200,happy:10,daily:
   make:pagoMake('trio_eletrico')});
 lote('trio_eletrico',{size:[2,2],fill:'calcada',max:1,slots:[[0,-.15,'trio']]});
 // Arquibancada do desfile: três degraus com gente sentada, toldo e luzes, de frente para a rua
-function sentado(g,x,y,z,cor,pele,braco){K(g,.04,.05,.035,cor,x,y,z);S(g,.028,pele,x,y+.07,z);B(g,.03,.012,.04,'#2f4a73',x,y,z+.03);if(braco)for(const s of[-1,1]){const b=B(g,.008,.04,.008,cor,x+s*.022,y+.06,z);b.rotation.z=s*2.6}}
+/* sentado: no pacote do jogo completo */
 def('arquibancada',{cat:'lazer',name:'Arquibancada do desfile',cost:800,happy:7,daily:35,needsRoad:true,evento:'carnaval',
   desc:'Arquibancada colorida de frente para a rua, cheia de gente vendo o bloco passar. Só no Carnaval. Felicidade +7 e visitas enquanto a festa dura.',
   make:pagoMake('arquibancada')});
@@ -2787,13 +2790,23 @@ function pesqueiroLot(r,w,d){const g=new THREE.Group();RB(g,w-.04,.02,d-.04,'#9c
   const lg=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.001,26),waterTopMat);lg.scale.set(w*.66,1,d*.5);lg.position.set(-.05,.0235,-.12);lg.castShadow=false;g.add(lg);
   // deque entrando no lago e pescadores sentados com a vara
   RB(g,.5,.012,.14,'#8a6040',-.05,.022,d*.25-.12+.02,.004);for(let k=0;k<4;k++)C(g,.02,.04,.02,'#6e4b33',-.25+k*.13,.0,d*.25-.06);
-  for(const[x,z,a]of[[-.22,d*.25-.08,0],[.08,d*.25-.08,0],[w*.33,-.12,-Math.PI/2]]){const p=new THREE.Group();p.position.set(x,.034,z);p.rotation.y=a;g.add(p);
-    RB(p,.05,.04,.05,'#e9e4da',0,0,.02,.006);sentado(p,0,.04,.0,pick(r,['#2f6b8f','#d9a22a','#3f8f6a']),pick(r,['#c98e62','#8a5a3a','#e8c4a0']),0);const v=C(p,.006,.4,.006,'#3a2a1e',0,.08,-.08);v.rotation.x=-1.05;C(p,.02,.02,.02,'#3a3f44',.03,.07,-.0)}
+  // v0.27: pescadores são os próprios moradores do jogo, sentados num banquinho, vara nas mãos e linha com boia na água
+  for(const[x,z,a]of[[-.22,d*.25-.06,Math.PI],[.08,d*.25-.06,Math.PI],[w*.33+.03,-.12,-Math.PI/2]])pescador(g,r,x,z,a);
   // quiosque de sapê com balcão
-  const kx=w/2-.32,kz=d/2-.3;for(const[x,z]of[[-.15,-.13],[.15,-.13],[-.15,.13],[.15,.13]])C(g,.03,.26,.03,'#7a5434',kx+x,.02,kz+z);part(G.cone4,'#c9a25a',.52,.2,.44,kx,.28,kz,g).rotation.y=Math.PI/4;
+  const kx=w/2-.32,kz=d/2-.3;for(const[x,z]of[[-.15,-.13],[.15,-.13],[-.15,.13],[.15,.13]])C(g,.03,.26,.03,'#7a5434',kx+x,.02,kz+z);part(G.cone4,'#c9a25a',.52,.2,.44,kx,.28,kz,g).rotation.y=Math.PI/4;C(g,.07,.035,.07,'#8a6040',kx,.455,kz);
   RB(g,.3,.1,.08,'#8a6040',kx,.02,kz+.06,.006);RB(g,.32,.012,.1,'#c9a25a',kx,.12,kz+.06,.004);
   for(const[x,z]of[[-w/2+.2,d/2-.2],[w/2-.2,-d/2+.2],[-w/2+.2,-d/2+.25]]){part(G.taper,PAL.bark,.06,.2,.06,x,.02,z,g);L(g,.3,pick(r,PAL.leaf),x,.2,z,.95)}
-  bench(g,-w/2+.5,d/2-.16,0);iconeNoTelhado(g,'peixe',kx,kz,1.3);return g}
+  bench(g,-w/2+.5,d/2-.16,0);iconeNoTelhado(g,'peixe',kx,kz,1.1);return g}
+// pescador: morador do jogo (personModel) na pose de sentado, parado (a pose entra na mescla do modelo), com banquinho, vara e linha
+function pescador(g,r,x,z,a){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=a;g.add(p);const seat=.075;
+  RB(p,.07,seat-.022,.06,'#7a5434',0,.022,-.012,.006);
+  const m=personModel(pick(r,['comum','comum','turista']),mulberry(Math.floor(r()*1e6)));const sc=m.children[0]?m.children[0].scale.x:1.15;
+  m.traverse(o=>{const l=o.userData.limb;if(l==='pernaE'||l==='pernaD')o.rotation.x=-Math.PI/2;if(l==='joelhoE'||l==='joelhoD')o.rotation.x=Math.PI/2;if(l==='bracoE')o.rotation.x=-1.05;if(l==='bracoD')o.rotation.set(-1.25,0,.12);
+    if(o.userData.dyn)o.userData.dyn=0;delete o.userData.limb;delete o.userData.leg});
+  m.position.set(0,seat-.0635*sc,.002);p.add(m);
+  // vara saindo das mãos para a frente e para cima; linha descendo da ponta até a boia na água
+  const vr=new THREE.Group();vr.position.set(.012,seat+.045,.06);vr.rotation.x=1.1;p.add(vr);C(vr,.007,.48,.007,'#3a2a1e',0,0,0);C(vr,.016,.03,.016,'#2b2b2b',0,.04,0);
+  const tz=.06+Math.sin(1.1)*.48,ty=seat+.045+Math.cos(1.1)*.48;C(p,.0025,ty-.03,.0025,'#e9eef2',.012,.026,tz+.01);S(p,.016,'#e9483b',.012,.026,tz+.01);S(p,.01,'#f4f4f0',.012,.038,tz+.01)}
 def('pesqueiro',{cat:'lazer',name:'Pesqueiro',cost:650,happy:5,daily:25,needsRoad:true,desc:'Lago com tilápia e pacu, deque de madeira e quiosque com porção. Programa de domingo da família.',make:(r)=>compacto(pesqueiroLot(r,1.9,1.9),1.9)});
 lote('pesqueiro',{size:[2,2],fit:pesqueiroLot});
 
@@ -3898,7 +3911,8 @@ function updateAnims(dt){
 /* Moedas flutuando */
 const fx=$('#fx');const pops=[];
 const POPS_MAX=40; // BUG-013: limita os avisos flutuantes na velocidade máxima
-function popMoney(i,amount,label){if(!game.active)return;if(pops.length>=POPS_MAX){const o=pops.shift();o.el.remove()}const el=document.createElement('div');el.className='pop';el.innerHTML=(amount?`<span class="coin"></span>+${brl(amount)}`:'')+(label?` <span style="font-size:13px">${label}</span>`:'');fx.appendChild(el);pops.push({el,p:wpos(i).add(new THREE.Vector3(0,.7,0)),t:0})}
+// v0.27 (DEC-035): o lucro subindo no mapa saiu (pesava no celular); ficam só os avisos com texto (gasto na construção, mudança chegou, navio atracou)
+function popMoney(i,amount,label){if(!game.active||!label)return;if(pops.length>=POPS_MAX){const o=pops.shift();o.el.remove()}const el=document.createElement('div');el.className='pop';el.innerHTML=(amount?`<span class="coin"></span>+${brl(amount)}`:'')+(label?` <span style="font-size:13px">${label}</span>`:'');fx.appendChild(el);pops.push({el,p:wpos(i).add(new THREE.Vector3(0,.7,0)),t:0})}
 const pv=new THREE.Vector3();
 function updatePops(dt){for(let k=pops.length-1;k>=0;k--){const p=pops[k];p.t+=dt;pv.copy(p.p);pv.y+=p.t*.5;pv.project(camera);const x=(pv.x+1)/2*innerWidth,y=(1-pv.y)/2*innerHeight;p.el.style.left=x+'px';p.el.style.top=y+'px';p.el.style.opacity=String(clamp(1.8-p.t,0,1));if(p.t>1.8){p.el.remove();pops.splice(k,1)}}}
 
@@ -3923,19 +3937,34 @@ function harvesterModel(){const g=new THREE.Group();
   const au=CX(g,.22,.018,'#3f8a3a',-.13,.22,-.06,'z');au.rotation.set(Math.PI/2,0,.6);C(g,.02,.08,.02,'#555',.06,.26,-.1);
   for(const s of[-1,1]){CX(g,.04,.06,'#22262a',s*.1,.06,.06,'x');CX(g,.035,.04,'#22262a',s*.09,.04,-.12,'x')}return g}
 function smallTractor(){const g=new THREE.Group();tractorModel(g,pick(Math.random,['#c93a2f','#3f8a3a','#2f6b8f']));const pl=new THREE.Group();g.add(pl);for(let k=0;k<3;k++)K(pl,.03,.05,.03,'#7a7f82',-.05+k*.05,0,-.16).rotation.x=Math.PI;B(pl,.16,.02,.02,'#7a7f82',0,.05,-.15);return g}
-// passa pelo campo colhido; com garagem de tratores por perto vem a colheitadeira, senão às vezes um trator pequeno
-function harvestMachine(i){if(machines.length>=6||typeof scene==='undefined')return;
-  const big=near(i,8,b=>b.id==='tratores');if(!big&&Math.random()>.35)return;
-  // um campo só recebe uma máquina por vez
-  if(machines.some(m=>m.i===i))return;
-  const m=big?harvesterModel():smallTractor();const p=wpos(i);const dir=Math.random()<.5?1:-1,axis=Math.random()<.5?'x':'z';
-  m.position.set(p.x-(axis==='x'?.62*dir:0),0,p.z-(axis==='z'?.62*dir:0));m.rotation.y=axis==='x'?(dir>0?Math.PI/2:-Math.PI/2):(dir>0?0:Math.PI);m.traverse(o=>{if(o.isMesh)o.castShadow=true});
-  scene.add(m);machines.push({m,i,t:0,dur:big?3.4:4.2,from:m.position.clone(),dx:axis==='x'?1.24*dir:0,dz:axis==='z'?1.24*dir:0,big})}
-function updateMachines(dt,t){for(let k=machines.length-1;k>=0;k--){const c=machines[k];c.t+=dt;const u=c.t/c.dur;
-  c.m.position.set(c.from.x+c.dx*u,Math.sin(t*20)*.003,c.from.z+c.dz*u);c.m.traverse(o=>{if(o.userData.spinReel)o.rotation.x+=dt*8});
-  if(Math.random()<dt*(c.big?9:5)&&puffs.length<110){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,transparent:true,depthWrite:false,opacity:.5,color:c.big?'#e3c46a':'#b99a6b'}));
-    s.position.set(c.m.position.x-c.dx*.12+(Math.random()-.5)*.15,.08,c.m.position.z-c.dz*.12+(Math.random()-.5)*.15);s.scale.setScalar(.15);scene.add(s);puffs.push({s,t:0,vx:(Math.random()-.5)*.2,vz:(Math.random()-.5)*.2})}
-  if(u>=1){scene.remove(c.m);machines.splice(k,1)}}}
+// v0.27 (DEC-035): uma máquina só por plantação. Quando um lote do campo é colhido, se ninguém está trabalhando naquela plantação,
+// entra uma máquina (colheitadeira se houver garagem de tratores perto, senão trator) que percorre a plantação inteira devagar,
+// fileira por fileira, e vai embora no fim. Antes vinha um trator por lote colhido e o campo enchia de máquinas.
+const MAQ_MAX=4,MAQ_VEL=.28;
+function plantacaoDe(i){const id=W.b[i]&&W.b[i].id,set=new Set([i]),fila=[i];if(!id)return set;
+  while(fila.length&&set.size<400){const j=fila.pop(),x=j%N,z=(j/N)|0;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,zz=z+dz;if(xx<0||zz<0||xx>=N||zz>=N)continue;const k=zz*N+xx;
+    if(!set.has(k)&&W.b[k]&&W.b[k].id===id){set.add(k);fila.push(k)}}}return set}
+// caminho em zigue-zague: fileiras ao longo do maior lado da plantação, entrando por fora e saindo por fora
+function rotaPlantacao(set){const L=[...set].map(j=>[j%N,(j/N)|0]);const xs=L.map(a=>a[0]),zs=L.map(a=>a[1]);const porX=Math.max(...xs)-Math.min(...xs)>=Math.max(...zs)-Math.min(...zs);
+  const fil=new Map();for(const[x,z]of L){const k=porX?z:x;if(!fil.has(k))fil.set(k,[]);fil.get(k).push(porX?x:z)}
+  const ks=[...fil.keys()].sort((a,b)=>a-b),pts=[];let ida=true;const P=(u,k)=>porX?{x:u-HALF+.5,z:k-HALF+.5}:{x:k-HALF+.5,z:u-HALF+.5};
+  for(const k of ks){const us=fil.get(k).sort((a,b)=>a-b);if(!ida)us.reverse();const u0=us[0],u1=us[us.length-1],sg=ida?1:-1;
+    if(!pts.length)pts.push(P(u0-.7*sg,k));pts.push(P(u0,k),P(u1,k));ida=!ida}
+  const l=pts[pts.length-1],pl=pts[pts.length-2];pts.push({x:l.x+(l.x-pl.x?Math.sign(l.x-pl.x)*.7:0),z:l.z+(l.z-pl.z?Math.sign(l.z-pl.z)*.7:0)});return pts}
+function harvestMachine(i){if(machines.length>=MAQ_MAX||typeof scene==='undefined'||!W.b[i])return;
+  const set=plantacaoDe(i);if(machines.some(m=>set.has(m.i)||m.set&&m.set.has(i)))return;
+  const big=near(i,8,b=>b.id==='tratores');if(!big&&set.size<3&&Math.random()>.35)return;
+  const m=big?harvesterModel():smallTractor();m.traverse(o=>{if(o.isMesh)o.castShadow=true});const pts=rotaPlantacao(set);
+  m.position.set(pts[0].x,0,pts[0].z);m.rotation.y=Math.atan2(pts[1].x-pts[0].x,pts[1].z-pts[0].z);scene.add(m);machines.push({m,i,set,pts,seg:0,big})}
+function updateMachines(dt,t){for(let k=machines.length-1;k>=0;k--){const c=machines[k];let passo=MAQ_VEL*dt;
+  while(passo>0&&c.seg<c.pts.length-1){const b=c.pts[c.seg+1],dx=b.x-c.m.position.x,dz=b.z-c.m.position.z,d=Math.hypot(dx,dz);
+    if(d<=passo){c.m.position.x=b.x;c.m.position.z=b.z;passo-=d;c.seg++}else{c.m.position.x+=dx/d*passo;c.m.position.z+=dz/d*passo;passo=0;
+      const alvo=Math.atan2(dx,dz);let da=alvo-c.m.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));c.m.rotation.y+=da*Math.min(1,dt*3)}}
+  c.m.position.y=Math.sin(t*20)*.003;c.m.traverse(o=>{if(o.userData.spinReel)o.rotation.x+=dt*8});
+  const fx=Math.sin(c.m.rotation.y),fz=Math.cos(c.m.rotation.y);
+  if(Math.random()<dt*(c.big?3:2)&&puffs.length<60){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,transparent:true,depthWrite:false,opacity:.45,color:c.big?'#e3c46a':'#b99a6b'}));
+    s.position.set(c.m.position.x-fx*.15+(Math.random()-.5)*.12,.08,c.m.position.z-fz*.15+(Math.random()-.5)*.12);s.scale.setScalar(.14);scene.add(s);puffs.push({s,t:0,vx:(Math.random()-.5)*.15,vz:(Math.random()-.5)*.15})}
+  if(c.seg>=c.pts.length-1){scene.remove(c.m);machines.splice(k,1)}}}
 
 /* ---------- patos no lago ---------- */
 function duckModel(){const g=new THREE.Group();const male=Math.random()<.5;const body=male?'#d9d2c4':'#9a7a5a';
@@ -4697,6 +4726,132 @@ let _lastWx=null;
 // Avisa no diário quando o tempo muda (chamado pelo laço principal)
 function checkWeatherChange(){const k=weatherNow();if(_lastWx&&k!==_lastWx&&game.active){if(k==='chuva')news('Começou a chover. Os campos agradecem.');else if(k==='neblina')news('Uma neblina baixa cobriu o vale.');else if(_lastWx==='chuva')news('A chuva passou.')}_lastWx=k}
 
+/* ---- js/07b-som-cidade.js ---- */
+'use strict';
+/* ================= Som da cidade (v0.27, DEC-035) =================
+   Tudo gerado por código, como o resto do áudio. O ouvido fica no centro da tela (cam.target):
+   - camadas contínuas: rumor do trânsito, conversa de gente, água, zumbido de fábrica, trem passando;
+   - sons soltos com direção (esquerda/direita na tela): carro passando, buzina, criança brincando no parque, vaca, cavalo, ovelha,
+     galo de manhã, galinha, cachorro no veterinário, apito na quadra, torcida no estádio, sino da igreja, ferramenta na oficina,
+     mergulho na piscina, pato no lago, copo no bar.
+   O volume é baixo de propósito (a música calma continua mandando) e sobe um pouco quando a câmera chega perto.
+   Cada som só toca se houver de onde ele venha perto do centro da tela. Liga e desliga em Ajustes › Som da cidade. */
+const SC={on:false,beds:{},t:0,next:{},cont:{},R:10};
+// nível geral: de perto fica uns 13 dB abaixo da música, de longe uns 16 dB (medido com o analisador; a música continua mandando)
+const SC_NIVEL=1.2;
+// o que cada construção faz soar (as plantações contam como roça)
+const SOM_DE={parque:'parque',praca:'parque',playground:'parque',diversoes:'parque',parque_aquatico:'agua_lazer',piscina:'agua_lazer',escola:'escola',creche:'escola',colegio:'escola',
+  quadra:'quadra',quadra_futebol:'quadra',estadio:'estadio',curral:'vaca',haras:'cavalo',ovelhas:'ovelha',galinheiro:'galinha',celeiro:'roca',silos:'roca',tratores:'roca',moinho:'roca',estufa:'roca',
+  igreja:'sino',veterinario:'cachorro',oficina:'oficina',bar:'bar',feira:'gente',mercado:'gente',supermercado:'gente',padaria:'gente',cafe:'gente',pizzaria:'gente',sorveteria:'gente',cinema:'gente',
+  fabrica:'fabrica',alimentos:'fabrica',serraria:'fabrica',armazem:'fabrica',reciclagem:'fabrica',usina:'fabrica',usina_grande:'fabrica',usina_nuclear:'fabrica',pesqueiro:'lago',zoologico:'zoo',porto:'porto',aeroporto:'aeroporto'};
+function scBus(){const c=AU.ctx;if(!AU.cid){AU.cid=c.createGain();AU.cid.gain.value=0;AU.cid.connect(AU.master)}return AU.cid}
+function scBrown(){const c=AU.ctx,len=c.sampleRate*3,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}return b}
+function scLoop(buf){const s=AU.ctx.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=Math.random();s.start(0,Math.random()*2);return s}
+// camadas contínuas: cada uma é ruído filtrado com ganho próprio, ajustado a cada meio segundo
+function scBeds(){const c=AU.ctx,bus=scBus(),br=scBrown(),B=SC.beds;const bed=(src,filters,max)=>{const g=c.createGain();g.gain.value=0;let n=src;for(const f of filters){n.connect(f);n=f}n.connect(g);g.connect(bus);return{g,max}};
+  const bq=(type,f,Q=.7,gain)=>{const x=c.createBiquadFilter();x.type=type;x.frequency.value=f;x.Q.value=Q;if(gain!=null)x.gain.value=gain;return x};
+  // trânsito: rumor grave dos motores e um chiado leve de pneu
+  B.transito=bed(scLoop(br),[bq('lowpass',260,.5)],.16);B.pneu=bed(scLoop(AU.noise),[bq('bandpass',900,.6),bq('lowpass',1800)],.025);
+  // gente conversando: ruído na faixa da voz, com o volume oscilando devagar (vozes que vêm e vão)
+  const fala=bq('bandpass',650,1.1);B.gente=bed(scLoop(AU.noise),[fala,bq('peaking',1400,1.5,4),bq('lowpass',2600)],.05);
+  const lfo=c.createOscillator();lfo.frequency.value=.33;const lg=c.createGain();lg.gain.value=180;lfo.connect(lg);lg.connect(fala.frequency);lfo.start();
+  // água (lago, mar, piscina): marolinha
+  const ag=bq('lowpass',520,.4);B.agua=bed(scLoop(AU.noise),[ag],.045);const lw=c.createOscillator();lw.frequency.value=.12;const lwg=c.createGain();lwg.gain.value=220;lw.connect(lwg);lwg.connect(ag.frequency);lw.start();
+  // fábrica: zumbido grave contínuo
+  {const o=c.createOscillator();o.type='sawtooth';o.frequency.value=58;o.start();B.fabrica=bed(o,[bq('lowpass',180,.8)],.03)}
+  // trem: rumor forte e grave quando passa perto
+  B.trem=bed(scLoop(br),[bq('lowpass',140,.6)],.22)}
+// posição de um som na tela: direção (esquerda/direita) e quanto ele cai com a distância até o centro da tela
+function scRel(x,z){const dx=x-cam.target.x,dz=z-cam.target.z,c=Math.cos(cam.rot),s=Math.sin(cam.rot),sx=dx*c-dz*s;const d=Math.hypot(dx,dz);
+  return{pan:clamp(sx/SC.R,-1,1)*.75,att:Math.pow(clamp(1-d/SC.R,0,1),1.6)}}
+function scOut(pan,vol){const c=AU.ctx,g=c.createGain();g.gain.value=vol;if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(scBus())}else g.connect(scBus());return g}
+// envelope simples: sobe rápido, segura, desce
+function scEnv(g,t,a,h,r,pk){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.setValueAtTime(pk,t+a+h);g.gain.exponentialRampToValueAtTime(.0001,t+a+h+r)}
+function scOsc(out,type,f0,f1,t,dur,pk,a=.02,filt){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  scEnv(g,t,a,Math.max(0,dur-a-.05),.05,pk);let n=o;if(filt){n.connect(filt);n=filt}n.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.1);return o}
+function scVib(o,rate,depth,t,dur){const c=AU.ctx,l=c.createOscillator(),lg=c.createGain();l.frequency.value=rate;lg.gain.value=depth;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur+.1)}
+function scNoise(out,t,dur,pk,type,f0,f1,Q=1,a=.01){const c=AU.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.noise;f.type=type;f.Q.value=Q;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  scEnv(g,t,a,Math.max(0,dur-a-.06),.06,pk);s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random()*1.5);s.stop(t+dur+.1)}
+const bpf=(f,Q=1)=>{const x=AU.ctx.createBiquadFilter();x.type='bandpass';x.frequency.value=f;x.Q.value=Q;return x};
+const lpf=(f)=>{const x=AU.ctx.createBiquadFilter();x.type='lowpass';x.frequency.value=f;return x};
+// ---------- sons soltos ----------
+const SONS={
+  passa(o,t){const c=AU.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),p=c.createStereoPanner?c.createStereoPanner():null;s.buffer=AU.noise;f.type='bandpass';f.Q.value=.8;
+    f.frequency.setValueAtTime(380,t);f.frequency.linearRampToValueAtTime(1100,t+.7);f.frequency.linearRampToValueAtTime(320,t+1.6);scEnv(g,t,.6,.1,.9,.05);s.connect(f);f.connect(g);
+    if(p){const d=Math.random()<.5?1:-1;p.pan.setValueAtTime(-.6*d,t);p.pan.linearRampToValueAtTime(.6*d,t+1.6);g.connect(p);p.connect(o)}else g.connect(o);s.start(t,Math.random());s.stop(t+1.8)},
+  buzina(o,t){const grave=Math.random()<.25,f=grave?300:410+Math.random()*60,n=Math.random()<.4?2:1;for(let k=0;k<n;k++){const t0=t+k*.24,d=n>1?.14:.26+Math.random()*.2;
+    scOsc(o,'square',f,0,t0,d,.022,.01,lpf(1700));scOsc(o,'square',f*1.26,0,t0,d,.016,.01,lpf(1700))}},
+  conversa(o,t){const f0=Math.random()<.5?130+Math.random()*40:210+Math.random()*50;let tt=t;for(let k=0;k<3+Math.floor(Math.random()*4);k++){const d=.07+Math.random()*.12;
+    const v=scOsc(o,'sawtooth',f0*(.92+Math.random()*.2),f0*(.85+Math.random()*.25),tt,d,.012,.02,bpf(600+Math.random()*700,1.6));void v;tt+=d+.03+Math.random()*.06}},
+  risada(o,t){const f=Math.random()<.5?260:420;for(let k=0;k<4;k++)scOsc(o,'sawtooth',f*(1-k*.04),f*.9,t+k*.13,.08,.012,.01,bpf(1100,1.5))},
+  crianca(o,t){const f=650+Math.random()*350;if(Math.random()<.5){const v=scOsc(o,'triangle',f,f*1.5,t,.32,.02,.03,bpf(1400,.9));scVib(v,7,25,t,.32);scOsc(o,'triangle',f*1.45,f*.8,t+.3,.3,.016,.02,bpf(1400,.9))}
+    else for(let k=0;k<5;k++)scOsc(o,'triangle',f*.8,f*.72,t+k*.11,.07,.014,.01,bpf(1300,1.2))},
+  vaca(o,t){const f=105+Math.random()*25,d=1.1+Math.random()*.5;const v=scOsc(o,'sawtooth',f*1.1,f*.85,t,d,.045,.25,lpf(520));scVib(v,4,3,t,d);scOsc(o,'sawtooth',f*2.2,f*1.7,t+.05,d*.9,.01,.25,bpf(800,2))},
+  cavalo(o,t){const d=.9+Math.random()*.3;const v=scOsc(o,'sawtooth',1000,520,t,d,.022,.03,bpf(1500,1.2));scVib(v,17,70,t,d);scNoise(o,t+d,.25,.012,'lowpass',600,200)},
+  ovelha(o,t){const f=360+Math.random()*80;const v=scOsc(o,'sawtooth',f,f*.92,t,.6,.02,.04,bpf(1000,1.4));scVib(v,8,30,t,.6)},
+  galo(o,t){const f=520;[[f,f*1.2,.12],[f*1.2,f*1.35,.14],[f*1.35,f*1.5,.5],[f*1.4,f*.9,.35]].reduce((tt,[a,b,d])=>{scOsc(o,'sawtooth',a,b,tt,d,.016,.02,bpf(1400,1.3));return tt+d+.02},t)},
+  galinha(o,t){for(let k=0;k<3+Math.floor(Math.random()*3);k++)scOsc(o,'sawtooth',700+Math.random()*200,600,t+k*.12,.06,.012,.005,bpf(1500,1.5))},
+  cachorro(o,t){for(let k=0;k<(Math.random()<.5?2:3);k++){const t0=t+k*.28;scOsc(o,'sawtooth',420,280,t0,.11,.03,.005,bpf(900,1.1));scNoise(o,t0,.1,.012,'bandpass',1200,700,1.5)}},
+  apito(o,t){const v=scOsc(o,'sine',2900,2800,t,.38,.018,.01);scVib(v,32,120,t,.38);if(Math.random()<.5){const v2=scOsc(o,'sine',2900,2800,t+.5,.18,.018,.01);scVib(v2,32,120,t+.5,.18)}},
+  bola(o,t){scNoise(o,t,.08,.035,'lowpass',900,300,.8,.002);scOsc(o,'sine',160,90,t,.08,.03,.002)},
+  torcida(o,t){scNoise(o,t,2.6,.06,'bandpass',900,1300,.6,.8);scNoise(o,t+.2,2.2,.03,'bandpass',2200,1800,.8,.7)},
+  sino(o,t){for(let k=0;k<3;k++){const t0=t+k*1.4;for(const[f,a]of[[392,.03],[784*1.005,.015],[1180,.01]]){const c=AU.ctx,os=c.createOscillator(),g=c.createGain();os.frequency.value=f;g.gain.setValueAtTime(.0001,t0);
+    g.gain.exponentialRampToValueAtTime(a,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+2.6);os.connect(g);g.connect(o);os.start(t0);os.stop(t0+2.7)}}},
+  oficina(o,t){if(Math.random()<.5){for(let k=0;k<6;k++)scNoise(o,t+k*.07,.05,.014,'highpass',3500,0,.7,.003)}else for(const f of[1900,2850])scOsc(o,'sine',f,0,t,.25,.012,.002)},
+  mergulho(o,t){scNoise(o,t,.5,.04,'bandpass',1800,500,.9,.005);scNoise(o,t+.05,.7,.015,'highpass',3000,0,.5,.05)},
+  pato(o,t){for(let k=0;k<2+Math.floor(Math.random()*2);k++)scOsc(o,'sawtooth',520,430,t+k*.18,.1,.016,.01,bpf(1100,2.5))},
+  copo(o,t){for(const[f,d]of[[2600,.0],[3400,.09]])scOsc(o,'sine',f,0,t+d,.18,.008,.002)},
+  navio(o,t){scOsc(o,'sawtooth',110,108,t,1.8,.035,.15,lpf(400));scOsc(o,'sawtooth',138,136,t,1.8,.02,.15,lpf(400))},
+  aviao(o,t){scNoise(o,t,4,.05,'lowpass',500,250,.7,1.5)},
+  trem(o,t){scOsc(o,'sawtooth',311,0,t,.9,.02,.04,lpf(1200));scOsc(o,'sawtooth',370,0,t,.9,.016,.04,lpf(1200))}
+};
+// toca um som solto vindo de (x, z), se der tempo desde o último do mesmo tipo
+function scToca(tipo,x,z,vol=1,espera=0){const now=AU.ctx.currentTime;if((SC.next[tipo]||0)>now)return false;const r=scRel(x,z);if(r.att<.03)return false;
+  SC.next[tipo]=now+espera;SONS[tipo](scOut(r.pan,vol*r.att),now+.03+Math.random()*.2);SC.cont[tipo]=(SC.cont[tipo]||0)+1;return true}
+// ganho geral: baixo de longe, um pouco mais alto de perto
+function scZoomGain(){return .45+.55*clamp((cam.zoom-.7)/1.9,0,1)}
+function somCidadeTick(dt){const c=AU.ctx;if(!c||c.state!=='running')return;const on=!!(prefs.cidade&&game.active&&W);
+  if(on&&!SC.on){if(!SC.beds.transito)scBeds();SC.on=true}const bus=scBus();bus.gain.setTargetAtTime(on?SC_NIVEL*scZoomGain():0,c.currentTime,.6);if(!on){SC.on=false;return}
+  SC.R=clamp(10/cam.zoom,3,16);const R=SC.R,cx=cam.target.x+HALF-.5,cz=cam.target.z+HALF-.5,noite=isNight(),hora=hourNow(),chuva=weatherNow()==='chuva';
+  // o que tem por perto: construções (pesadas pela distância), água, carros, gente e trem
+  const fonte={},onde={};const ri=Math.ceil(R),x0=Math.max(0,Math.floor(cx-ri)),x1=Math.min(N-1,Math.ceil(cx+ri)),z0=Math.max(0,Math.floor(cz-ri)),z1=Math.min(N-1,Math.ceil(cz+ri));let agua=0;
+  for(let z=z0;z<=z1;z+=1)for(let x=x0;x<=x1;x+=1){const i=z*N+x,d=Math.hypot(x-cx,z-cz);if(d>R)continue;const w=Math.pow(1-d/R,1.6);if(W.T[i]===1)agua+=w*.06;const s=W.b[i];if(!s)continue;
+    const it=ITEMS[s.id];const k=SOM_DE[s.id]||(it&&it.crop?'roca':null);if(!k)continue;if(!fonte[k]||w>fonte[k]){fonte[k]=w;onde[k]=i}}
+  let carros=0,perto=null,pd=1e9,onibus=0;for(const cr of cars){const p=cr.m.position,d=Math.hypot(p.x-cam.target.x,p.z-cam.target.z);if(d>R)continue;carros+=Math.pow(1-d/R,1.2);if(d<pd&&(cr.v||0)>.2){pd=d;perto=cr}if(cr.type==='onibus'||cr.type==='caminhao')onibus++}
+  let gente=0;for(const p of peds){const d=Math.hypot(p.x-cam.target.x,p.z-cam.target.z);if(d<R)gente+=1-d/R}
+  let trem=0;for(const t of trains){const m=t.cars&&t.cars[0];const p=m&&(m.position||(m.m&&m.m.position));if(!p)continue;const d=Math.hypot(p.x-cam.target.x,p.z-cam.target.z);if(d<R)trem=Math.max(trem,1-d/R)}
+  const B=SC.beds,now=c.currentTime,set=(b,v)=>b.g.gain.setTargetAtTime(clamp(v,0,1)*b.max,now,.8);
+  set(B.transito,Math.sqrt(carros)/3.2*(noite?.6:1));set(B.pneu,Math.sqrt(carros)/3.5*(chuva?1.6:1));set(B.gente,Math.sqrt(gente)/3.5*(noite?.5:1)+(fonte.bar||0)*.5+(fonte.gente||0)*.3);
+  set(B.agua,agua+(fonte.lago||0)*.4+(fonte.agua_lazer||0)*.3+(fonte.porto||0)*.3);set(B.fabrica,(fonte.fabrica||0)*.9);set(B.trem,trem*1.2);
+  // sons soltos (cada um com a chance por segundo e um intervalo mínimo; quanto mais perto e mais movimento, mais vezes)
+  const P=(k,i)=>{const j=onde[k]??i;return[(j%N)-HALF+.5,((j/N)|0)-HALF+.5]};const sorte=(rate)=>Math.random()<rate*dt;
+  if(perto&&pd<R*.5&&sorte(.5))scToca('passa',perto.m.position.x,perto.m.position.z,1,2.5);
+  if(carros>2&&sorte(.04*Math.min(3,carros/3)*(noite?.4:1))){const cr=perto||cars[0];if(cr)scToca('buzina',cr.m.position.x,cr.m.position.z,1,6)}
+  if(gente>1.5&&!noite&&sorte(.12)){const p=peds[Math.floor(Math.random()*peds.length)];if(p)scToca(Math.random()<.2?'risada':'conversa',p.x,p.z,1,1.2)}
+  if(!noite&&!chuva){
+    if(fonte.parque&&sorte(.35*fonte.parque))scToca('crianca',...P('parque'),1,1.4);
+    if(fonte.escola&&hora>=7&&hora<17&&sorte(.2*fonte.escola))scToca('crianca',...P('escola'),.8,2);
+    if(fonte.agua_lazer){if(sorte(.3*fonte.agua_lazer))scToca('crianca',...P('agua_lazer'),1,1.4);if(sorte(.2*fonte.agua_lazer))scToca('mergulho',...P('agua_lazer'),1,2.5)}
+    if(fonte.quadra){if(sorte(.5*fonte.quadra))scToca('bola',...P('quadra'),1,.7);if(sorte(.06*fonte.quadra))scToca('apito',...P('quadra'),1,8)}
+    if(fonte.estadio&&sorte(.05*fonte.estadio))scToca('torcida',...P('estadio'),1,9);
+    if(fonte.lago&&sorte(.06))scToca('pato',...P('lago'),1,6)}
+  if(agua>.4&&!noite&&sorte(.03))scToca('pato',cam.target.x,cam.target.z,.7,10);
+  if(fonte.vaca&&sorte(.1*fonte.vaca))scToca('vaca',...P('vaca'),1,7);
+  if(fonte.cavalo&&sorte(.08*fonte.cavalo))scToca('cavalo',...P('cavalo'),1,9);
+  if(fonte.ovelha&&sorte(.1*fonte.ovelha))scToca('ovelha',...P('ovelha'),1,6);
+  if(fonte.galinha&&!noite&&sorte(.1*fonte.galinha))scToca('galinha',...P('galinha'),1,4);
+  if((fonte.galinha||fonte.roca)&&hora>=5&&hora<8&&sorte(.04))scToca('galo',...P(fonte.galinha?'galinha':'roca'),1,25);
+  if(fonte.roca&&!fonte.vaca&&sorte(.015))scToca('vaca',...P('roca'),.6,20);
+  if(fonte.cachorro&&sorte(.06*fonte.cachorro))scToca('cachorro',...P('cachorro'),1,8);
+  if(fonte.zoo&&sorte(.04*fonte.zoo))scToca(Math.random()<.5?'cavalo':'crianca',...P('zoo'),.8,8);
+  if(fonte.oficina&&!noite&&sorte(.15*fonte.oficina))scToca('oficina',...P('oficina'),1,3);
+  if(fonte.bar&&sorte(.1*fonte.bar))scToca(Math.random()<.5?'copo':'risada',...P('bar'),1,3);
+  if(fonte.porto&&sorte(.01))scToca('navio',...P('porto'),1,40);
+  if(fonte.aeroporto&&sorte(.012))scToca('aviao',...P('aeroporto'),1,30);
+  if(trem>.3&&sorte(.04))scToca('trem',cam.target.x,cam.target.z,trem,25);
+  // sino da igreja na hora cheia (uma vez por hora, se a igreja estiver por perto)
+  if(fonte.sino&&hora>=7&&hora<=20){const h=Math.floor(hora);if(SC.sinoH!==h&&hora-h<.05){SC.sinoH=h;scToca('sino',...P('sino'),1,60)}}}
+
 /* ---- js/08-simulacao.js ---- */
 // alcance medido a partir do terreno inteiro (v0.8): construção grande alcança r lotes a partir de cada lado, não só do canto
 function reachBox(i,r){const st=W.b[i];let x1=tx(i),z1=tz(i);if(st&&isMulti(st.id,st)){const[w,d]=fpDims(st.id,st.rot,st);x1+=w-1;z1+=d-1}return[Math.max(0,tx(i)-r),Math.max(0,tz(i)-r),Math.min(N-1,x1+r),Math.min(N-1,z1+r)]}
@@ -5035,7 +5190,10 @@ function setTool(mode,item){
   // DEC-025: no celular a obra escolhida já aparece fixa no meio da tela, com a cruz de mover embaixo
   if(touchPlace()&&game.active){const f=freeArea();placePending(tileAt(innerWidth/2,f.top+(f.bot-f.top)*.42))}
 }
-function updateHint(){const t=game.tool;$('#hintText').textContent=t.mode==='build'?HINTS[ITEMS[t.item].mode]:t.mode==='move'&&game.carry?HINTS.carry:HINTS[t.mode];updateActions()}
+function updateHint(){const t=game.tool;$('#hintText').textContent=t.mode==='build'?HINTS[ITEMS[t.item].mode]:t.mode==='move'&&game.carry?HINTS.carry:HINTS[t.mode];syncDica();updateActions()}
+// v0.27: com mais de 100 moradores o jogador já sabe mexer na câmera: a dica de olhar some (no celular ela tampava o mapa); as dicas de construir, mover e remover continuam
+const DICA_ATE=100;
+function syncDica(){const h=$('#hint');if(!h||!W)return;h.classList.toggle('semDica',game.tool.mode==='look'&&(W.stats.pop||0)>DICA_ATE)}
 function renderTabs(){const t=$('#tabs');t.innerHTML=CATS.map(([id,n])=>`<button class="tab${id===game.cat?' on':''}" role="tab" data-cat="${id}">${n}</button>`).join('');
   const on=t.querySelector('.tab.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'nearest'});tabsEdge()}
 // degradê nas bordas das abas quando há mais para rolar; roda do mouse rola para o lado
@@ -5406,7 +5564,7 @@ function hoverInfo(x,y,touch){const i=anchorOf(tileAt(x,y));if(i<0||!W.b[i]||(is
 /* ---- js/11-interface.js ---- */
 'use strict';
 /* ================= HUD, painéis, avisos ================= */
-function updateHud(){if(!W)return;const st=W.stats;$('#money').textContent=fmt(W.money);$('#pop').textContent=fmt(st.pop);
+function updateHud(){if(!W)return;if(typeof syncDica==='function')syncDica();const st=W.stats;$('#money').textContent=fmt(W.money);$('#pop').textContent=fmt(st.pop);
   $('#clock').textContent=clockText();$('#date').textContent=dateText();
   const wk=weatherNow(),wd=WEATHER[wk],noite=isNight()&&wk==='sol';const wh=icon(noite?'moon':wd.i)+(noite?wd.nn:wd.n);if(updateHud._w!==wh){updateHud._w=wh;$('#weather').innerHTML=wh}
   const se=SEASONS[SEASON.key],sh=icon(se.i)+se.n;if(updateHud._s!==sh){updateHud._s=sh;$('#season').innerHTML=sh}
@@ -5433,8 +5591,9 @@ function renderPanel(){const b=$('#panelBody'),title=$('#panelTitle');
       <p class="land-det">${upgradeGain(u.from,u.to).det}</p><p class="land-price"><span class="coin"></span><b>${brl(u.cost)}</b></p>
       ${u.why?`<p class="land-why${unlocked(u.to)?'':' lock'}">${unlocked(u.to)?'':icon('lock')}${esc(u.why)}</p>`:''}<button class="btn dark" id="obraUp"${u.ok?'':' disabled'}>Melhorar</button></div>`:'');
     const bt=$('#obraUp');if(bt)bt.onclick=()=>{if(doUpgrade(i))renderPanel()};return}
-  if(panelKind==='settings'){title.textContent='Ajustes';b.innerHTML=sw('swMusic',prefs.music,'Música')+sw('swSfx',prefs.sfx,'Efeitos e ambiente','Chuva, neblina e nuvens na tela, passarinhos, grilos e sons de obra. Desligado, o céu fica limpo (o clima de verdade continua no topo e na economia).')+`<div class="setting"><div>Volume</div><input type="range" id="vol" min="0" max="1" step=".05" value="${prefs.vol}" aria-label="Volume"></div>`+sw('swDia',prefs.luz==='dia','Sempre de dia','Melhor para ver o mapa. Desligado, a luz segue o sol de Brasília. A economia usa sempre o sol real.')+sw('swShadows',prefs.shadows,'Sombras','Desligue se o jogo ficar lento')+sw('swGrid',prefs.grid,'Grade de construção','Aparece ao construir (tecla G)')+(nuvemOk()?`<button class="big" id="setConta"><b>${logado()?'Conta e nuvem':'Entrar na conta'}</b><small>${demoAtiva()?'Jogo completo e cidades na nuvem':'Guarde suas cidades na nuvem'}</small></button>`:'')+sw('swEnfeites',enfeitesOn(),'Enfeites das festas','Luzinhas, varais de luz, Papai Noel e fogos no Natal, Carnaval e Festa Junina. As construções de época continuam na bandeja.')+`<div class="setting"><div>Atalhos<small>Botão direito e arrastar gira e inclina · Q/E giram · Espaço pausa a economia · 1, 2, 3 ritmo · X remove · Esc volta a olhar</small></div></div>`;
+  if(panelKind==='settings'){title.textContent='Ajustes';b.innerHTML=sw('swMusic',prefs.music,'Música')+sw('swCidade',prefs.cidade,'Som da cidade','Trânsito, buzinas, gente conversando, crianças no parque e bichos na roça, baixinho; fica mais alto quando você chega perto.')+sw('swSfx',prefs.sfx,'Efeitos e ambiente','Chuva, neblina e nuvens na tela, passarinhos, grilos e sons de obra. Desligado, o céu fica limpo (o clima de verdade continua no topo e na economia).')+`<div class="setting"><div>Volume</div><input type="range" id="vol" min="0" max="1" step=".05" value="${prefs.vol}" aria-label="Volume"></div>`+sw('swDia',prefs.luz==='dia','Sempre de dia','Melhor para ver o mapa. Desligado, a luz segue o sol de Brasília. A economia usa sempre o sol real.')+sw('swShadows',prefs.shadows,'Sombras','Desligue se o jogo ficar lento')+sw('swGrid',prefs.grid,'Grade de construção','Aparece ao construir (tecla G)')+(nuvemOk()?`<button class="big" id="setConta"><b>${logado()?'Conta e nuvem':'Entrar na conta'}</b><small>${demoAtiva()?'Jogo completo e cidades na nuvem':'Guarde suas cidades na nuvem'}</small></button>`:'')+sw('swEnfeites',enfeitesOn(),'Enfeites das festas','Luzinhas, varais de luz, Papai Noel e fogos no Natal, Carnaval e Festa Junina. As construções de época continuam na bandeja.')+`<div class="setting"><div>Atalhos<small>Botão direito e arrastar gira e inclina · Q/E giram · Espaço pausa a economia · 1, 2, 3 ritmo · X remove · Esc volta a olhar</small></div></div>`;
     $('#swMusic').onclick=()=>{prefs.music=!prefs.music;if(prefs.music)prefs.mute=false;savePrefs();applyAudioPrefs();renderPanel();syncSoundBtn()};
+    $('#swCidade').onclick=()=>{prefs.cidade=!prefs.cidade;savePrefs();renderPanel()};
     $('#swSfx').onclick=()=>{prefs.sfx=!prefs.sfx;savePrefs();applyAudioPrefs();renderPanel();syncSoundBtn()};
     $('#vol').oninput=e=>{prefs.vol=+e.target.value;savePrefs();applyAudioPrefs()};
     $('#swDia').onclick=()=>{prefs.luz=prefs.luz==='dia'?'real':'dia';savePrefs();renderPanel()};
@@ -6081,7 +6240,7 @@ function frame(now){
     if(prefs.grid&&game.active&&game.tool.mode!=='look')gridLines.position.y=0;
   }
   updateAnims(dt);updatePops(dt);
-  ambT+=dt;if(ambT>.5){ambT=0;ambienceTick()}
+  ambT+=dt;if(ambT>.5){const da=ambT;ambT=0;ambienceTick();somCidadeTick(da)}
   hudT+=dt;if(hudT>.25&&game.active){hudT=0;updateHud();updateCompass()}
   slowT+=dt;if(slowT>1){slowT=0;updateClocks();checkWeatherChange();if(game.active&&++issT>=2){issT=0;checkIssues()}}
   seasonT+=dt;if(seasonT>20){seasonT=0;checkSeasonVisuals();if(typeof checkEventos==='function'&&W)checkEventos()}
@@ -6125,7 +6284,7 @@ if(navigator.webdriver||/[?&]teste\b/.test(location.search)){
     placeAt,removeAt,cloudMat,updateHud,toast,SUN,SEASON,weatherNow,realSunEl,sunPos,brasilia,flushPaint,flushTerra,modelCache,objs,cars,boats,animals,orbitBy,tileSd,terrainHeightAt,
     camera,pickUp,dropAt,cancelCarry,rotateTool,previewAt,setTool,ghostRoot,arrow,toolV,keyFor,variantOf,canMoveTo,get reach(){return reach},
     renderer,tufts,PREV_MAX,TUFT_MAX,modelKey,SEASONS,seasonOf,brasiliaAt,clockText,dateText,isNight,genAt,prefs,updateLighting,resetNorth,EL_DEF,
-    setClock(ms){clockOverride=ms;_bCache=null;_rsT=-1e12;refreshSeason();checkSeasonVisuals();if(typeof checkEventos==='function'&&W)checkEventos();updateLighting(.016,0)},setWeather(k){weatherForce=k},popMoney,audioInit,THUMBS,ORDER,canPlace,planFor,applyBuild,hasRoadAccess,pops,prevMesh,musicTick,scheduleStep,buildMusicChain,news,cityIssues,checkIssues,doIssueAction,setTrayMin,get issuesNow(){return issuesNow},setIssueToasts(v){issueToastsOn=v},richToast,wpos,sun,machines,ducks,capys,butterflies,planes,harvestMachine,spawnDucks,spawnCapys,spawnButterflies,computeCropBonus,cropGrow,cropVal,industryRate,cityBoost,spinnersY,beams,CATS,computeStats,near,anchorOf,fpTiles,fitAt,isMulti,sizeOf,fixFootprints,buildLot,QROT,trains,barriers,closedX,airPlanes,ships,isRail,railInfo,railMask,railLink,stationTrack,lotTile,stationLinked,stationOnLoop,railFlowReverse,pathPoint,updateTransporte,manageTransport,forceAirplane,forceShip,portDock,cityIssues,fpSide,CATS,updateCars,cityBoost,trainReverse,placeTrain,peds,personModel,ROLES,waterTopMat,spawnCar,spawnParked,newTrip,lotSlots,lotTargets,carRoute,slotCar,lotBusy,frontRoad,carModel,updateAnimals,spawnPed,pedSpawnSpots,managePeds,updatePeds,updatePessoas,updateSignals,carLight,walkOk,isJunction,isSignal,signalLamps,pedCrossing,pedRoute,get sigT(){return sigT},sigSet,redLeft,onWalk,checkIssues,tryVisit,lotSeats,seatsTaken,bridgeProfile,bridgeRuns,bridgeH,bridgePart,deckLift,lowBridge,shipPath,shipChannel,shipLine,waterShore,wxSlot,WX_SLOT,spawnMudanca,cityEntrance,arrivalInfo,upgradeOf,doUpgrade,UPGRADE,nearPop,fpCenter,brazukaLogoMat,metroNear,arrivalsPerCycle,openObra,spawnEsp,manageEmergencia,animalGap,ANIMAL_SHAPE,sitPose,bench,mulberry,tube,addGente,chicken,personModel,cow,horse,sheep,ZOO_MAKE,roadModel,planeModel,shipModel,winMat,lampMat,tailMat,ESP,hasSlots,upgradeGain,brl,genAt,face,set sigT(v){sigT=v},refreshObj,forcePlane,EVT,eventoDe,checkEventos,NUVEM,CONTA,DEMO,PACOTE,baixarPacote,lerJogador,buildFor,nivela,lajeDe,CHAO_LOTE,buildEntry,instantiate,ICONES,icone,demoAtiva,demoCheia,nuvemOk,lerRetornoLogin,abrirConta,guardarNaNuvem,marcaCompleto,renderPillConta,setEvento,evtOff,updateEventos,luzMats,blocos,fantasiaDe,caipiraDe,fatorDiaria,scene,objs,pascoaDia,fogos,updateVidaNova,cityList,saveCitySlot,deleteCity,loadCity,migrateCities,cityKey,newWorld,genWorld,WORLDS,WORLD_ORDER,weatherSeen,get booted(){return RV.booted},get fatal(){return RV.fatal},
+    setClock(ms){clockOverride=ms;_bCache=null;_rsT=-1e12;refreshSeason();checkSeasonVisuals();if(typeof checkEventos==='function'&&W)checkEventos();updateLighting(.016,0)},setWeather(k){weatherForce=k},popMoney,audioInit,THUMBS,ORDER,canPlace,planFor,applyBuild,hasRoadAccess,pops,prevMesh,musicTick,scheduleStep,buildMusicChain,news,cityIssues,checkIssues,doIssueAction,setTrayMin,get issuesNow(){return issuesNow},setIssueToasts(v){issueToastsOn=v},richToast,wpos,sun,machines,ducks,capys,butterflies,planes,harvestMachine,spawnDucks,spawnCapys,spawnButterflies,computeCropBonus,cropGrow,cropVal,industryRate,cityBoost,spinnersY,beams,CATS,computeStats,near,anchorOf,fpTiles,fitAt,isMulti,sizeOf,fixFootprints,buildLot,QROT,trains,barriers,closedX,airPlanes,ships,isRail,railInfo,railMask,railLink,stationTrack,lotTile,stationLinked,stationOnLoop,railFlowReverse,pathPoint,updateTransporte,manageTransport,forceAirplane,forceShip,portDock,cityIssues,fpSide,CATS,updateCars,cityBoost,trainReverse,placeTrain,peds,personModel,ROLES,waterTopMat,spawnCar,spawnParked,newTrip,lotSlots,lotTargets,carRoute,slotCar,lotBusy,frontRoad,carModel,updateAnimals,spawnPed,pedSpawnSpots,managePeds,updatePeds,updatePessoas,updateSignals,carLight,walkOk,isJunction,isSignal,signalLamps,pedCrossing,pedRoute,get sigT(){return sigT},sigSet,redLeft,onWalk,checkIssues,tryVisit,lotSeats,seatsTaken,bridgeProfile,bridgeRuns,bridgeH,bridgePart,deckLift,lowBridge,shipPath,shipChannel,shipLine,waterShore,wxSlot,WX_SLOT,spawnMudanca,cityEntrance,arrivalInfo,upgradeOf,doUpgrade,UPGRADE,nearPop,fpCenter,brazukaLogoMat,metroNear,arrivalsPerCycle,openObra,spawnEsp,manageEmergencia,animalGap,ANIMAL_SHAPE,sitPose,bench,mulberry,tube,addGente,chicken,personModel,cow,horse,sheep,ZOO_MAKE,roadModel,planeModel,shipModel,winMat,lampMat,tailMat,ESP,hasSlots,upgradeGain,brl,genAt,face,set sigT(v){sigT=v},refreshObj,forcePlane,EVT,eventoDe,checkEventos,NUVEM,CONTA,DEMO,PACOTE,baixarPacote,lerJogador,SC,SONS,somCidadeTick,scToca,SOM_DE,syncDica,plantacaoDe,rotaPlantacao,buildFor,nivela,lajeDe,CHAO_LOTE,buildEntry,instantiate,ICONES,icone,demoAtiva,demoCheia,nuvemOk,lerRetornoLogin,abrirConta,guardarNaNuvem,marcaCompleto,renderPillConta,setEvento,evtOff,updateEventos,luzMats,blocos,fantasiaDe,caipiraDe,fatorDiaria,scene,objs,pascoaDia,fogos,updateVidaNova,cityList,saveCitySlot,deleteCity,loadCity,migrateCities,cityKey,newWorld,genWorld,WORLDS,WORLD_ORDER,weatherSeen,get booted(){return RV.booted},get fatal(){return RV.fatal},
     ECON,MODES,TITLES,GOALS,TIER,unlocked,tierOf,titleForPop,titleNeed,progressTick,priceOf,modeOf,lockText,
     groundAt,get landSel(){return landSel},closePanel,OFF,START,BLK,NBK,I0,LAND,owned,blockOf,startOwn,buyLand,landPrice,landState,landInfo,landRing,refreshLand,openLand,landSigns,landVeil,ownedBounds,genOuter,
     tut,TUT_PASSOS,tutStart,tutStop,tutTick,tutConclui,tutNaNova,tutLugar,genMap,MCTX,ESTILOS,modeloDe,panelKind:()=>panelKind,openPanel,
