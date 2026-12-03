@@ -884,7 +884,7 @@ body.tut-cine #hud,body.tut-cine #tray,body.tut-cine #cam,body.tut-cine #hint,bo
   </div>
 </div>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.33.0"};</script>
+<script>window.__BUILD_DEMO={versao:"0.34.0"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -4137,7 +4137,9 @@ function pickAnimalTarget(a,blk){const u=a.userData,bx=u.box||[-.3,.3,-.3,.3],p=
 function updateAnimals(dt,t){
   for(const a of animals){const u=a.userData;const legs=animalLegs(a);
     // BUG-081: a altura do chão onde o bicho ou a pessoa foi posta (a laje do terreno) é guardada na primeira vez; antes o passo zerava o y e os pés ficavam enterrados na laje (shopping, museu, resort)
-    if(u.y0==null)u.y0=a.position.y;
+    if(u.y0==null){u.y0=a.position.y;
+      // BUG-082: a mescla do modelo guarda a rotação por matriz e o Euler volta com x e z em 180 graus quando a virada passa de 90 graus; o passo zera o x e a pessoa ficava de cabeça para baixo, enterrada, só com a sola do sapato à mostra (pegadas no chão)
+      const eu=new THREE.Euler().setFromQuaternion(a.quaternion,'YXZ');a.rotation.set(0,eu.y,0)}
     if(!u.tgt||(u.wait-=dt)<0&&u.reached){pickAnimalTarget(a);u.wait=(ANIMAL_WAIT[u.anim]||1.2)+Math.random()*3;u.reached=false;u.stuck=0}
     const p=a.position,dx=u.tgt.x-p.x,dz=u.tgt.z-p.z,d=Math.hypot(dx,dz);let moving=false;
     // quem já começou encostado em outro (lote recém-construído) se afasta devagar
@@ -4913,10 +4915,10 @@ const MOV={
   aguaCor(o){AGUA_MAT.color.copy(WU.shallow.value).lerp(WU.deep.value,.45)},
   aguaRio(o){const e=o.userData.esp,u=(MEGA.T*.3)%e;o.position.z=o.userData.base.z+u},
   // guindaste: o carrinho vai até o navio, desce o spreader, sobe com o contêiner, volta ao cais, desce e solta; ciclo de 18 s
-  gCarro(o){const s=estadoGuindaste(o.userData.g);o.position.z=o.userData.base.z+s.z-.4},
-  gCabo(o){const s=estadoGuindaste(o.userData.g);o.position.z=o.userData.base.z+s.z-.4;o.scale.y=s.prof/.3},
-  gSpreader(o){const s=estadoGuindaste(o.userData.g);o.position.z=o.userData.base.z+s.z-.4;o.position.y=o.userData.base.y-(s.prof-.3)},
-  gCont(o){const s=estadoGuindaste(o.userData.g);o.position.z=o.userData.base.z+s.z-.4;o.position.y=o.userData.base.y-(s.prof-.3);o.visible=s.leva},
+  gCarro(o){const s=estadoGuindaste(o.userData.g,o);o.position.z=o.userData.base.z+s.z-.4},
+  gCabo(o){const s=estadoGuindaste(o.userData.g,o);o.position.z=o.userData.base.z+s.z-.4;o.scale.y=s.prof/.3},
+  gSpreader(o){const s=estadoGuindaste(o.userData.g,o);o.position.z=o.userData.base.z+s.z-.4;o.position.y=o.userData.base.y-(s.prof-.3)},
+  gCont(o){const s=estadoGuindaste(o.userData.g,o);o.position.z=o.userData.base.z+s.z-.4;o.position.y=o.userData.base.y-(s.prof-.3);o.visible=s.leva},
   // helicóptero: parado, liga o rotor, sobe, dá uma volta grande por cima da cidade, volta e pousa; ciclo de 50 s
   heli(o){const p=poseHeli(o.userData.pad);o.position.set(p.x,p.y,p.z);o.rotation.set(p.tilt,p.h,0,'YXZ')},
   rotor(o){const P=o.userData.pad,p=poseHeli(P),q=P.rot||{y:.13};o.position.set(p.x,p.y+q.y,p.z);o.rotation.y+=p.rv*.9},
@@ -4924,7 +4926,22 @@ const MOV={
   roda(o){o.rotation.z=MEGA.T*o.userData.vel},
   cabine(o){const c=o.userData.cab,th=MEGA.T*c.vel,a=c.k/c.n*Math.PI*2,x=Math.sin(a)*c.R,y=Math.cos(a)*c.R;o.position.set(x*Math.cos(th)-y*Math.sin(th),c.ay+x*Math.sin(th)+y*Math.cos(th),c.az);o.rotation.z=Math.sin(MEGA.T*.9+c.k)*.03}
 };
-function estadoGuindaste(G0){const c=((MEGA.T+G0.fase)%18+18)%18;let z,dy,leva;
+/* DEC-042: o guindaste só trabalha com navio atracado no porto dele. Sem navio, para na posição de descanso (carrinho no pátio, spreader no alto, sem contêiner).
+   A conta é um relógio próprio de cada guindaste (porto + fase): anda enquanto há navio, e ao sair o navio termina o ciclo (mais depressa) e para na posição de descanso (c=15).
+   Modelo fora do mapa (ícone da bandeja, vitrine) não tem porto e continua se mexendo sempre. */
+const GSTATE=new Map();
+function portoDoMover(o){if(o.userData.port===undefined){const v=new THREE.Vector3();o.getWorldPosition(v);const i=Math.floor(v.z+HALF)*N+Math.floor(v.x+HALF);const a=(i>=0&&i<N*N)?anchorOf(i):-1;o.userData.port=(a>=0&&W.b[a]&&W.b[a].id==='porto_conteineres')?a:-1}return o.userData.port}
+function navioAtracado(a){if(typeof ships==='undefined')return false;for(const sh of ships)if(sh.port===a&&sh.mode==='atracado')return true;return false}
+function relogioGuindaste(G0,o){const a=portoDoMover(o);if(a<0)return((MEGA.T+G0.fase)%18+18)%18;
+  const key=a+'|'+G0.fase;let st=GSTATE.get(key);if(!st){st={c:15,run:false,wait:0,last:MEGA.T,stamp:-1};GSTATE.set(key,st)}
+  if(st.stamp!==MEGA.T){const dt=Math.max(0,MEGA.T-st.last);st.last=MEGA.T;st.stamp=MEGA.T;const dock=navioAtracado(a);
+    if(dock){st.wait+=dt;if(!st.run&&st.wait>=G0.fase*.3)st.run=true}else st.wait=0;
+    if(st.run){const v=dock?dt:dt*3,antes=st.c;st.c+=v;
+      // sem navio, para ao chegar à posição de descanso (c=15, de novo)
+      if(!dock&&antes<15&&st.c>=15){st.c=15;st.run=false}else if(st.c>=18)st.c-=18;
+}}
+  return st.c}
+function estadoGuindaste(G0,o){const c=relogioGuindaste(G0,o);let z,dy,leva;
   if(c<3){z=G0.z1;dy=c/3;leva=false}else if(c<6){z=G0.z1;dy=1-(c-3)/3;leva=true}else if(c<9){z=G0.z1+(G0.z0-G0.z1)*(c-6)/3;dy=0;leva=true}
   else if(c<12){z=G0.z0;dy=(c-9)/3;leva=true}else if(c<15){z=G0.z0;dy=1-(c-12)/3;leva=false}else{z=G0.z0+(G0.z1-G0.z0)*(c-15)/3;dy=0;leva=false}
   return{z,prof:.3+dy*(G0.h-(G0.desc||.42)),leva}}
@@ -6796,7 +6813,7 @@ if(navigator.webdriver||/[?&]teste\b/.test(location.search)){
     placeAt,removeAt,cloudMat,updateHud,toast,SUN,SEASON,weatherNow,realSunEl,sunPos,brasilia,flushPaint,flushTerra,modelCache,objs,cars,boats,animals,orbitBy,tileSd,terrainHeightAt,
     camera,pickUp,dropAt,cancelCarry,rotateTool,previewAt,setTool,ghostRoot,arrow,toolV,keyFor,variantOf,canMoveTo,get reach(){return reach},
     renderer,tufts,PREV_MAX,TUFT_MAX,modelKey,SEASONS,seasonOf,brasiliaAt,clockText,dateText,isNight,genAt,prefs,updateLighting,resetNorth,EL_DEF,
-    setClock(ms){clockOverride=ms;_bCache=null;_rsT=-1e12;refreshSeason();checkSeasonVisuals();if(typeof checkEventos==='function'&&W)checkEventos();updateLighting(.016,0)},setWeather(k){weatherForce=k},popMoney,audioInit,THUMBS,ORDER,canPlace,planFor,applyBuild,hasRoadAccess,pops,prevMesh,musicTick,scheduleStep,buildMusicChain,news,cityIssues,checkIssues,doIssueAction,setTrayMin,get issuesNow(){return issuesNow},setIssueToasts(v){issueToastsOn=v},richToast,wpos,sun,machines,ducks,capys,butterflies,planes,harvestMachine,spawnDucks,spawnCapys,spawnButterflies,computeCropBonus,cropGrow,cropVal,industryRate,cityBoost,spinnersY,beams,CATS,computeStats,near,anchorOf,fpTiles,fitAt,isMulti,sizeOf,fixFootprints,buildLot,QROT,trains,barriers,closedX,airPlanes,ships,isRail,railInfo,railMask,railLink,stationTrack,lotTile,stationLinked,stationOnLoop,railFlowReverse,pathPoint,updateTransporte,manageTransport,forceAirplane,forceShip,portDock,cityIssues,fpSide,CATS,updateCars,cityBoost,trainReverse,placeTrain,peds,personModel,ROLES,waterTopMat,spawnCar,spawnParked,newTrip,lotSlots,lotTargets,carRoute,slotCar,lotBusy,frontRoad,carModel,updateAnimals,spawnPed,pedSpawnSpots,managePeds,updatePeds,updatePessoas,updateSignals,carLight,walkOk,isJunction,isSignal,signalLamps,pedCrossing,pedRoute,get sigT(){return sigT},sigSet,redLeft,onWalk,checkIssues,tryVisit,lotSeats,seatsTaken,bridgeProfile,bridgeRuns,bridgeH,bridgePart,deckLift,lowBridge,shipPath,shipChannel,shipLine,waterShore,wxSlot,WX_SLOT,spawnMudanca,cityEntrance,arrivalInfo,upgradeOf,doUpgrade,UPGRADE,nearPop,fpCenter,brazukaLogoMat,metroNear,arrivalsPerCycle,openObra,spawnEsp,manageEmergencia,animalGap,ANIMAL_SHAPE,sitPose,bench,mulberry,tube,addGente,chicken,personModel,cow,horse,sheep,ZOO_MAKE,roadModel,planeModel,shipModel,winMat,lampMat,tailMat,ESP,hasSlots,upgradeGain,brl,genAt,face,set sigT(v){sigT=v},refreshObj,forcePlane,EVT,eventoDe,checkEventos,NUVEM,CONTA,DEMO,PACOTE,baixarPacote,lerJogador,MEGA,MOV,movers,updateMovers,pickCarType,pistaPos,paresTele,estacoesTele,temLuxo,iateModel,PORTOS,portDock,updateShips,SC,SONS,somCidadeTick,scToca,SOM_DE,syncDica,plantacaoDe,rotaPlantacao,buildFor,nivela,lajeDe,CHAO_LOTE,buildEntry,instantiate,ICONES,icone,demoAtiva,demoCheia,nuvemOk,lerRetornoLogin,abrirConta,guardarNaNuvem,marcaCompleto,renderPillConta,setEvento,evtOff,updateEventos,luzMats,blocos,fantasiaDe,caipiraDe,fatorDiaria,scene,objs,pascoaDia,fogos,updateVidaNova,cityList,saveCitySlot,deleteCity,loadCity,migrateCities,cityKey,newWorld,genWorld,WORLDS,WORLD_ORDER,weatherSeen,get booted(){return RV.booted},get fatal(){return RV.fatal},
+    get ships(){return ships},setClock(ms){clockOverride=ms;_bCache=null;_rsT=-1e12;refreshSeason();checkSeasonVisuals();if(typeof checkEventos==='function'&&W)checkEventos();updateLighting(.016,0)},setWeather(k){weatherForce=k},popMoney,audioInit,THUMBS,ORDER,canPlace,planFor,applyBuild,hasRoadAccess,pops,prevMesh,musicTick,scheduleStep,buildMusicChain,news,cityIssues,checkIssues,doIssueAction,setTrayMin,get issuesNow(){return issuesNow},setIssueToasts(v){issueToastsOn=v},richToast,wpos,sun,machines,ducks,capys,butterflies,planes,harvestMachine,spawnDucks,spawnCapys,spawnButterflies,computeCropBonus,cropGrow,cropVal,industryRate,cityBoost,spinnersY,beams,CATS,computeStats,near,anchorOf,fpTiles,fitAt,isMulti,sizeOf,fixFootprints,buildLot,QROT,trains,barriers,closedX,airPlanes,ships,isRail,railInfo,railMask,railLink,stationTrack,lotTile,stationLinked,stationOnLoop,railFlowReverse,pathPoint,updateTransporte,manageTransport,forceAirplane,forceShip,portDock,cityIssues,fpSide,CATS,updateCars,cityBoost,trainReverse,placeTrain,peds,personModel,ROLES,waterTopMat,spawnCar,spawnParked,newTrip,lotSlots,lotTargets,carRoute,slotCar,lotBusy,frontRoad,carModel,updateAnimals,spawnPed,pedSpawnSpots,managePeds,updatePeds,updatePessoas,updateSignals,carLight,walkOk,isJunction,isSignal,signalLamps,pedCrossing,pedRoute,get sigT(){return sigT},sigSet,redLeft,onWalk,checkIssues,tryVisit,lotSeats,seatsTaken,bridgeProfile,bridgeRuns,bridgeH,bridgePart,deckLift,lowBridge,shipPath,shipChannel,shipLine,waterShore,wxSlot,WX_SLOT,spawnMudanca,cityEntrance,arrivalInfo,upgradeOf,doUpgrade,UPGRADE,nearPop,fpCenter,brazukaLogoMat,metroNear,arrivalsPerCycle,openObra,spawnEsp,manageEmergencia,animalGap,ANIMAL_SHAPE,sitPose,bench,mulberry,tube,addGente,chicken,personModel,cow,horse,sheep,ZOO_MAKE,roadModel,planeModel,shipModel,winMat,lampMat,tailMat,ESP,hasSlots,upgradeGain,brl,genAt,face,set sigT(v){sigT=v},refreshObj,forcePlane,EVT,eventoDe,checkEventos,NUVEM,CONTA,DEMO,PACOTE,baixarPacote,lerJogador,MEGA,MOV,movers,updateMovers,pickCarType,pistaPos,paresTele,estacoesTele,temLuxo,iateModel,PORTOS,portDock,updateShips,SC,SONS,somCidadeTick,scToca,SOM_DE,syncDica,plantacaoDe,rotaPlantacao,buildFor,nivela,lajeDe,CHAO_LOTE,buildEntry,instantiate,ICONES,icone,demoAtiva,demoCheia,nuvemOk,lerRetornoLogin,abrirConta,guardarNaNuvem,marcaCompleto,renderPillConta,setEvento,evtOff,updateEventos,luzMats,blocos,fantasiaDe,caipiraDe,fatorDiaria,scene,objs,pascoaDia,fogos,updateVidaNova,cityList,saveCitySlot,deleteCity,loadCity,migrateCities,cityKey,newWorld,genWorld,WORLDS,WORLD_ORDER,weatherSeen,get booted(){return RV.booted},get fatal(){return RV.fatal},
     ECON,MODES,TITLES,GOALS,TIER,unlocked,tierOf,titleForPop,titleNeed,progressTick,priceOf,modeOf,lockText,
     groundAt,get landSel(){return landSel},closePanel,OFF,START,BLK,NBK,I0,LAND,owned,blockOf,startOwn,buyLand,landPrice,landState,landInfo,landRing,refreshLand,openLand,landSigns,landVeil,ownedBounds,genOuter,
     tut,TUT_PASSOS,tutStart,tutStop,tutTick,tutConclui,tutNaNova,tutLugar,genMap,MCTX,ESTILOS,modeloDe,panelKind:()=>panelKind,openPanel,
