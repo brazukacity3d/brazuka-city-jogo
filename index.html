@@ -765,23 +765,25 @@ body.tut-cine #hud,body.tut-cine #tray,body.tut-cine #cam,body.tut-cine #hint,bo
       <h1 class="so-leitor">Brazuka City</h1>
       <p>Plante, construa e cuide da sua cidade</p>
     </div>
-    <button class="big primary" id="btnContinue"><b>Continuar</b><small id="saveInfo">Nada salvo ainda</small></button>
-    <button class="big" id="btnNew"><b>Nova cidade</b><small>Terra aberta e algumas estradas</small></button>
-    <button class="big" id="btnWorlds"><b>Descobrir mundos</b><small>Lugares prontos para continuar construindo</small></button>
-    <button class="big" id="btnLoad"><b>Carregar cidade</b><small id="loadInfo">Nada salvo ainda</small></button>
-    <button class="big completo" id="btnCompleto" hidden><b>Jogo completo</b><small>Pagamento único por Pix, sem limite de moradores</small></button>
+    <button class="big primary" id="btnContinue"><b>Continuar jogando</b><small id="saveInfo">Nada salvo ainda</small></button>
+    <button class="big" id="btnNew"><b>Novo jogo</b><small>Terra aberta e algumas estradas</small></button>
+    <button class="big" id="btnWorlds"><b>Descobrir mapas</b><small>Lugares prontos para continuar construindo</small></button>
+    <button class="big" id="btnLoad"><b>Minhas cidades</b><small id="loadInfo">Nada salvo ainda</small></button>
     <div class="pills">
+      <span class="pills-redes">
+      <a class="pill pill-ico" id="lnkYoutube" href="https://www.youtube.com/@brazukacity3d" target="_blank" rel="noopener" aria-label="YouTube do Brazuka City" title="YouTube"><span data-i="video"></span></a>
+      <a class="pill pill-ico" id="lnkInstagram" href="https://www.instagram.com/brazukacity3d" target="_blank" rel="noopener" aria-label="Instagram do Brazuka City" title="Instagram"><span data-i="camera"></span></a>
+      <a class="pill pill-ico" id="lnkWhatsapp" href="https://chat.whatsapp.com/Iv2xw3RaHTaAFcmbXafw4f" target="_blank" rel="noopener" aria-label="Grupo do Brazuka City no WhatsApp" title="Grupo no WhatsApp"><span data-i="chat"></span></a>
+      </span>
+    </div>
+    <div id="menuOculto" hidden>
+    <button class="big completo" id="btnCompleto" hidden><b>Jogo completo</b><small>Pagamento único por Pix, sem limite de moradores</small></button>
       <button class="pill" id="pillSound"><span data-i="sound"></span><span id="pillSoundTxt">Som ligado</span></button>
       <button class="pill" id="pillFull" hidden><span data-i="expand"></span><span id="pillFullTxt">Tela cheia</span></button>
       <button class="pill" id="pillTut"><span data-i="play"></span>Tutorial</button>
       <button class="pill" id="pillRank" hidden><span data-i="medal"></span>Ranking</button>
       <button class="pill" id="pillConta" hidden><span data-i="cloud"></span><span id="pillContaTxt">Entrar</span></button>
       <button class="pill" id="pillGfx"><span data-i="sparkle"></span><span id="pillGfxTxt">Gráficos: alto</span></button>
-      <span class="pills-redes">
-      <a class="pill pill-ico" id="lnkYoutube" href="https://www.youtube.com/@brazukacity3d" target="_blank" rel="noopener" aria-label="YouTube do Brazuka City" title="YouTube"><span data-i="video"></span></a>
-      <a class="pill pill-ico" id="lnkInstagram" href="https://www.instagram.com/brazukacity3d" target="_blank" rel="noopener" aria-label="Instagram do Brazuka City" title="Instagram"><span data-i="camera"></span></a>
-      <a class="pill pill-ico" id="lnkWhatsapp" href="https://chat.whatsapp.com/Iv2xw3RaHTaAFcmbXafw4f" target="_blank" rel="noopener" aria-label="Grupo do Brazuka City no WhatsApp" title="Grupo no WhatsApp"><span data-i="chat"></span></a>
-      </span>
     </div>
   </div>
 </section>
@@ -810,7 +812,7 @@ body.tut-cine #hud,body.tut-cine #tray,body.tut-cine #cam,body.tut-cine #hint,bo
   <div class="maps-wrap">
     <div class="maps-head">
       <button id="worldsBack" aria-label="Voltar"><span data-i="back"></span></button>
-      <div><h2>Descobrir mundos</h2><p>Lugares prontos para passear, cuidar e continuar construindo.</p></div>
+      <div><h2>Descobrir mapas</h2><p>Lugares prontos para passear, cuidar e continuar construindo.</p></div>
     </div>
     <div class="map-grid" id="worldGrid"></div>
   </div>
@@ -882,7 +884,7 @@ body.tut-cine #hud,body.tut-cine #tray,body.tut-cine #cam,body.tut-cine #hint,bo
   </div>
 </div>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.30.0"};</script>
+<script>window.__BUILD_DEMO={versao:"0.31.0"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -5851,7 +5853,7 @@ function renderPanel(){const b=$('#panelBody'),title=$('#panelTitle');
       <p class="land-det">${upgradeGain(u.from,u.to).det}</p><p class="land-price"><span class="coin"></span><b>${brl(u.cost)}</b></p>
       ${u.why?`<p class="land-why${unlocked(u.to)?'':' lock'}">${unlocked(u.to)?'':icon('lock')}${esc(u.why)}</p>`:''}<button class="btn dark" id="obraUp"${u.ok?'':' disabled'}>Melhorar</button></div>`:'');
     const bt=$('#obraUp');if(bt)bt.onclick=()=>{if(doUpgrade(i))renderPanel()};return}
-  if(panelKind==='settings'){title.textContent='Ajustes';b.innerHTML=sw('swMusic',prefs.music,'Música')+sw('swCidade',prefs.cidade,'Som da cidade','Trânsito, buzinas, gente conversando, crianças no parque e bichos na roça, baixinho; fica mais alto quando você chega perto.')+sw('swSfx',prefs.sfx,'Efeitos e ambiente','Chuva, neblina e nuvens na tela, passarinhos, grilos e sons de obra. Desligado, o céu fica limpo (o clima de verdade continua no topo e na economia).')+`<div class="setting"><div>Volume</div><input type="range" id="vol" min="0" max="1" step=".05" value="${prefs.vol}" aria-label="Volume"></div>`+sw('swDia',prefs.luz==='dia','Sempre de dia','Melhor para ver o mapa. Desligado, a luz segue o sol de Brasília. A economia usa sempre o sol real.')+sw('swShadows',prefs.shadows,'Sombras','Desligue se o jogo ficar lento')+sw('swGrid',prefs.grid,'Grade de construção','Aparece ao construir (tecla G)')+(nuvemOk()?`<button class="big" id="setConta"><b>${logado()?'Conta e nuvem':'Entrar na conta'}</b><small>${demoAtiva()?'Jogo completo e cidades na nuvem':'Guarde suas cidades na nuvem'}</small></button>`:'')+sw('swEnfeites',enfeitesOn(),'Enfeites das festas','Luzinhas, varais de luz, Papai Noel e fogos no Natal, Carnaval e Festa Junina. As construções de época continuam na bandeja.')+`<div class="setting"><div>Atalhos<small>Botão direito e arrastar gira e inclina · Q/E giram · Espaço pausa a economia · 1, 2, 3 ritmo · X remove · Esc volta a olhar</small></div></div>`;
+  if(panelKind==='settings'){title.textContent='Ajustes';b.innerHTML=sw('swMusic',prefs.music,'Música')+sw('swCidade',prefs.cidade,'Som da cidade','Trânsito, buzinas, gente conversando, crianças no parque e bichos na roça, baixinho; fica mais alto quando você chega perto.')+sw('swSfx',prefs.sfx,'Efeitos e ambiente','Chuva, neblina e nuvens na tela, passarinhos, grilos e sons de obra. Desligado, o céu fica limpo (o clima de verdade continua no topo e na economia).')+`<div class="setting"><div>Volume</div><input type="range" id="vol" min="0" max="1" step=".05" value="${prefs.vol}" aria-label="Volume"></div>`+sw('swDia',prefs.luz==='dia','Sempre de dia','Melhor para ver o mapa. Desligado, a luz segue o sol de Brasília. A economia usa sempre o sol real.')+sw('swGfx',prefs.gfx==='alto','Gráficos de alta qualidade','Desligue se o jogo ficar lento ou esquentar o celular')+sw('swShadows',prefs.shadows,'Sombras','Desligue se o jogo ficar lento')+sw('swGrid',prefs.grid,'Grade de construção','Aparece ao construir (tecla G)')+(nuvemOk()?`<button class="big" id="setConta"><b>${logado()?'Conta e nuvem':'Entrar na conta'}</b><small>${demoAtiva()?'Jogo completo e cidades na nuvem':'Guarde suas cidades na nuvem'}</small></button><button class="big" id="setRank"><b>Ranking</b><small>Disputa do mês no modo Ranqueado</small></button>`:'')+sw('swEnfeites',enfeitesOn(),'Enfeites das festas','Luzinhas, varais de luz, Papai Noel e fogos no Natal, Carnaval e Festa Junina. As construções de época continuam na bandeja.')+`<div class="setting"><div>Atalhos<small>Botão direito e arrastar gira e inclina · Q/E giram · Espaço pausa a economia · 1, 2, 3 ritmo · X remove · Esc volta a olhar</small></div></div>`;
     $('#swMusic').onclick=()=>{prefs.music=!prefs.music;if(prefs.music)prefs.mute=false;savePrefs();applyAudioPrefs();renderPanel();syncSoundBtn()};
     $('#swCidade').onclick=()=>{prefs.cidade=!prefs.cidade;savePrefs();renderPanel()};
     $('#swSfx').onclick=()=>{prefs.sfx=!prefs.sfx;savePrefs();applyAudioPrefs();renderPanel();syncSoundBtn()};
@@ -5860,6 +5862,8 @@ function renderPanel(){const b=$('#panelBody'),title=$('#panelTitle');
     $('#swShadows').onclick=()=>{prefs.shadows=!prefs.shadows;savePrefs();applyShadows();renderPanel()};
     $('#swGrid').onclick=()=>{prefs.grid=!prefs.grid;savePrefs();gridLines.visible=prefs.grid&&game.tool.mode!=='look';renderPanel()};
     if($('#setConta'))$('#setConta').onclick=()=>{closePanel();abrirConta()};
+    if($('#setRank'))$('#setRank').onclick=()=>{closePanel();abrirRanking()};
+    $('#swGfx').onclick=()=>$('#pillGfx').click();
     $('#swEnfeites').onclick=()=>{prefs.enfeites=!enfeitesOn();savePrefs();checkEventos(true);renderPanel()};}
   else if(panelKind==='stats'){title.textContent='Estatísticas';const st=computeStats();const hist=W.stats.hist;const inc=hist.length>24?hist[hist.length-1][0]-hist[hist.length-25][0]:null;
     b.innerHTML=titleBox(st)+arrivalBox(st)+`<div class="stat-grid"><div class="stat-box"><span>Moradores</span><b>${fmt(st.pop)}</b><small style="color:var(--muted)"> de ${fmt(st.cap)} vagas</small></div><div class="stat-box"><span>Felicidade</span><b>${st.happy}%</b></div><div class="stat-box"><span>Energia</span><b>${Math.round(st.use)} / ${Math.round(st.gen)}</b></div><div class="stat-box"><span>Colheitas</span><b>${fmt(W.stats.harvests)}</b></div><div class="stat-box"><span>Último dia</span><b>${inc==null?'—':(inc>=0?'+':'')+fmt(inc)}</b></div><div class="stat-box"><span>Campos</span><b>${fmt(st.fields)}</b></div><div class="stat-box"><span>Dias da cidade</span><b>${fmt(Math.floor(W.hours/24))}</b></div><div class="stat-box"><span>Estação</span><b style="font-size:18px">${SEASONS[SEASON.key].n}</b></div></div>
@@ -5929,7 +5933,7 @@ $('#btnSettings').onclick=()=>openPanel('settings');$('#btnStats').onclick=()=>o
 // o botão de som só silencia ou devolve o som; música e efeitos continuam como estão nos Ajustes
 function toggleSound(){audioInit();if(prefs.mute||!(prefs.music||prefs.sfx)){prefs.mute=false;if(!prefs.music&&!prefs.sfx)prefs.music=true}else prefs.mute=true;savePrefs();applyAudioPrefs();syncSoundBtn();if(panelKind==='settings')renderPanel();SFX.click()}
 $('#btnSound').onclick=toggleSound;$('#pillSound').onclick=toggleSound;
-$('#pillGfx').onclick=()=>{prefs.gfx=prefs.gfx==='alto'?'leve':'alto';savePrefs();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,prefs.gfx==='alto'?2:1));resize();applyShadows();$('#pillGfxTxt').textContent='Gráficos: '+prefs.gfx;SFX.click()};
+$('#pillGfx').onclick=()=>{prefs.gfx=prefs.gfx==='alto'?'leve':'alto';savePrefs();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,prefs.gfx==='alto'?2:1));resize();applyShadows();$('#pillGfxTxt').textContent='Gráficos: '+prefs.gfx;SFX.click();if(panelKind==='settings')renderPanel()};
 $('#pillGfxTxt').textContent='Gráficos: '+prefs.gfx;
 const cn=$('#cityName');cn.onclick=()=>{if(cn.contentEditable==='true')return;cn.contentEditable='true';cn.focus();const r=document.createRange();r.selectNodeContents(cn);const s=getSelection();s.removeAllRanges();s.addRange(r)};
 cn.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();cn.blur()}};
@@ -6045,14 +6049,14 @@ setTrayMin(prefs.trayMin);
 function refreshMenu(){migrateCities();const s=store.get(SAVE_KEY,null);const b=$('#btnContinue');if(validSave(s)){b.disabled=false;b.hidden=false;const day=Math.floor(s.hours/24)+1;$('#saveInfo').textContent=`${s.name} · ${day}º dia · ${fmt((s.stats&&s.stats.pop)||0)} moradores`}else{b.disabled=true;b.hidden=true;$('#saveInfo').textContent='Nada salvo ainda'}
   // sem cidade para continuar, "Nova cidade" vira o botão principal
   $('#btnNew').classList.toggle('primary',b.hidden);
-  const n=cityList().length;$('#btnLoad').disabled=!n;$('#loadInfo').textContent=n?`${n} ${n===1?'cidade salva':'cidades salvas'}`:'Nada salvo ainda'}
-$('#btnNew').onclick=()=>{audioInit();SFX.open();
+  const n=cityList().length;$('#btnLoad').disabled=!n&&!nuvemOk();$('#loadInfo').textContent=n?`${n} ${n===1?'cidade salva':'cidades salvas'}`:(nuvemOk()?'Entre para trazer da nuvem':'Nada salvo ainda')}
+$('#btnNew').onclick=()=>{audioInit();telaCheiaAuto();SFX.open();
   // DEC-032: na demonstração dá para ter uma cidade salva
   if(demoAtiva()&&cityList().length>=DEMO.cidades&&ofertaCompleto('Ter mais de uma cidade salva'))return;openMaps()};
-$('#btnContinue').onclick=()=>{audioInit();const s=store.get(SAVE_KEY,null);if(!s)return;try{startGame(deserialize(s),false);SFX.open()}catch(e){toast('Não consegui abrir o arquivo salvo.',true)}};
+$('#btnContinue').onclick=()=>{audioInit();telaCheiaAuto();const s=store.get(SAVE_KEY,null);if(!s)return;try{startGame(deserialize(s),false);SFX.open()}catch(e){toast('Não consegui abrir o arquivo salvo.',true)}};
 $('#mapsBack').onclick=()=>{SFX.click();$('#maps').hidden=true;$('#menu').hidden=false};
 /* ---------- Descobrir mundos ---------- */
-$('#btnWorlds').onclick=()=>{audioInit();SFX.open();if(ofertaCompleto('Os mundos prontos'))return;openWorlds()};
+$('#btnWorlds').onclick=()=>{audioInit();telaCheiaAuto();SFX.open();if(ofertaCompleto('Os mundos prontos'))return;openWorlds()};
 $('#worldsBack').onclick=()=>{SFX.click();$('#worlds').hidden=true;$('#menu').hidden=false};
 const worldCache={};
 function openWorlds(){$('#menu').hidden=true;$('#worlds').hidden=false;const g=$('#worldGrid');
@@ -6061,13 +6065,16 @@ function openWorlds(){$('#menu').hidden=true;$('#worlds').hidden=false;const g=$
   let k=0;const one=()=>{if(k>=WORLD_ORDER.length||$('#worlds').hidden)return;const id=WORLD_ORDER[k++];try{const m=worldCache[id]||(worldCache[id]=genWorld(id));drawPreviewData($('#wv_'+id),m,WORLDS[id].seed)}catch(e){console.warn(e)}setTimeout(one,0)};one()}
 $('#worldGrid').addEventListener('click',e=>{const b=e.target.closest('[data-world]');if(!b)return;SFX.place('build');newWorld(b.dataset.world)});
 /* ---------- Carregar cidade ---------- */
-$('#btnLoad').onclick=()=>{audioInit();SFX.open();openLoads()};
+$('#btnLoad').onclick=()=>{audioInit();telaCheiaAuto();SFX.open();openLoads()};
 $('#loadsBack').onclick=()=>{SFX.click();$('#loads').hidden=true;$('#menu').hidden=false;refreshMenu()};
 function openLoads(){$('#menu').hidden=true;$('#loads').hidden=false;renderCityList()}
 function renderCityList(){const l=cityList();const ul=$('#cityList');
   ul.innerHTML=l.length?l.map(e=>{const w=e.world&&WORLDS[e.world]?WORLDS[e.world].name:(MAPS[e.type]||{}).name||'';const quando=new Date(e.ts||0);
-    return`<li data-id="${esc(e.id)}"><div class="ci"><b>${esc(e.name)}</b><small>${esc(w)} · ${+e.day||1}º dia · ${fmt(+e.pop||0)} moradores · ${brl(Math.round(+e.money||0))} · ${quando.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})}</small></div><div class="acts"><button class="btn danger" data-del="${esc(e.id)}">${icon('x')}Excluir</button><button class="btn dark" data-open="${esc(e.id)}">Abrir</button></div></li>`}).join(''):'<li class="empty">Nenhuma cidade salva ainda.</li>'}
+    return`<li data-id="${esc(e.id)}"><div class="ci"><b>${esc(e.name)}</b><small>${esc(w)} · ${+e.day||1}º dia · ${fmt(+e.pop||0)} moradores · ${brl(Math.round(+e.money||0))} · ${quando.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})}</small></div><div class="acts"><button class="btn danger" data-del="${esc(e.id)}">${icon('x')}Excluir</button><button class="btn dark" data-open="${esc(e.id)}">Abrir</button></div></li>`}).join(''):'<li class="empty">Nenhuma cidade salva ainda.</li>';
+  // quem já comprou e abriu o jogo em outro aparelho entra aqui para trazer as cidades da nuvem
+  if(nuvemOk()&&typeof logado==='function'&&!logado())ul.insertAdjacentHTML('beforeend','<li class="empty"><button class="btn dark" id="loadsEntrar">Entrar na conta</button><br><small>Traga suas cidades salvas na nuvem.</small></li>')}
 $('#cityList').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');
+  if(e.target.closest('#loadsEntrar')){SFX.click();$('#loads').hidden=true;abrirConta();return}
   if(o){try{loadCity(o.dataset.open);SFX.open()}catch(err){toast('Não consegui abrir essa cidade.',true);renderCityList()}}
   // excluir pede um segundo clique (volta ao normal em 4 s se o jogador desistir)
   if(d){if(!d.classList.contains('sure')){d.classList.add('sure');d.innerHTML=icon('x')+'Confirmar';SFX.click();setTimeout(()=>{if(d.isConnected){d.classList.remove('sure');d.innerHTML=icon('x')+'Excluir'}},4000);return}
@@ -6141,6 +6148,9 @@ const LINK_APP='https://brazukacity.com/';
 const NO_LINK_PROPRIO=/^https:\/\/(www\.)?brazukacity\.com\//.test(location.href)||location.href.startsWith('https://brazukacity3d.github.io/brazuka-city-jogo/');
 $('#btnFull').hidden=APP_MODE||(!FS_OK&&!TOUCH);$('#pillFull').hidden=APP_MODE||(!FS_OK&&!TOUCH);
 $('#btnFull').onclick=toggleFullscreen;$('#pillFull').onclick=toggleFullscreen;
+// DEC-039: a tela cheia liga no primeiro botão do menu (o navegador exige um gesto); uma vez só, para quem sair com Esc não ser puxado de volta
+let fsAuto=false;
+function telaCheiaAuto(){if(fsAuto)return;fsAuto=true;if(APP_MODE||!FS_OK||fsEl()||navigator.webdriver)return;enterFullscreen()}
 document.addEventListener('fullscreenchange',()=>{syncFullBtn();syncGirar()});document.addEventListener('webkitfullscreenchange',()=>{syncFullBtn();syncGirar()});
 // aviso "Vire o celular": só em tela de toque, só em pé, e some se a pessoa escolher jogar em pé (vale até fechar a aba)
 const GIRAR_KEY='brazuka-em-pe';
@@ -6573,7 +6583,7 @@ function renderRanking(){const box=$('#rankBody');if(!box||$('#rank').hidden)ret
   else{const c=eu.cidade,pos=eu.posicoes||{};
     h+=`<div class="conta-card"><h3>${esc(eu.apelido)}</h3>`;
     if(c){h+=`<p>Sua cidade do mês: <b>${esc(c.nome)}</b> · ${fmt(c.pop)} moradores · felicidade ${c.feliz}%${c.suspeito?' · <b>em análise</b>':''}</p><div class="rank-pos">${PLACARES.map(p=>`<span><small>${p.nome}</small><b>${pos[p.id]?pos[p.id]+'º':'—'}</b></span>`).join('')}</div>`}
-    else h+=`<p>Você ainda não tem cidade no ranking neste mês. Crie uma cidade no modo Ranqueado (em Nova cidade) e jogue: ela entra sozinha quando você salvar.</p><button class="big primary" id="rankNova"><b>Criar cidade Ranqueada</b></button>`;
+    else h+=`<p>Você ainda não tem cidade no ranking neste mês. Crie uma cidade no modo Ranqueado (em Novo jogo) e jogue: ela entra sozinha quando você salvar.</p><button class="big primary" id="rankNova"><b>Criar cidade Ranqueada</b></button>`;
     h+=`</div>`}
   // placares
   if(d){const p=PLACARES.find(x=>x.id===RANK.aba)||PLACARES[0],lista=d.placares[p.id]||[],n=(d.total||{})[p.id]||0;
