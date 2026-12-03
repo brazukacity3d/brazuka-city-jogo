@@ -665,6 +665,7 @@ body.tut-cine #hud,body.tut-cine #tray,body.tut-cine #cam,body.tut-cine #hint,bo
 .conta-rank b{display:block;font-family:var(--display);font-weight:800;color:var(--pine);margin-bottom:4px}
 .conta-rank p{margin:0 0 6px}.conta-rank small{color:var(--muted);font-weight:600}
 .rank-temp{background:var(--panel-solid);border-radius:14px;box-shadow:var(--shadow);padding:10px 16px;margin-bottom:14px;color:var(--pine)}
+.rank-temp .rank-aviso{display:block;font-weight:600;font-size:13px;color:var(--muted);margin-top:2px}
 .rank-nota{font-size:13px;color:var(--muted);margin:10px 0 6px;font-weight:600}
 .rank-pos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .rank-pos span{background:#f3f6ee;border-radius:12px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
@@ -6556,12 +6557,14 @@ function abrirRanking(aba){if(aba)RANK.aba=aba;$('#menu').hidden=true;$('#rank')
 function fecharRanking(){$('#rank').hidden=true;if(!game.active)$('#menu').hidden=false}
 function rankTemporadaTxt(t,agora){if(!t)return'';const[a,m]=t.id.split('-').map(Number);const dias=Math.max(0,Math.ceil((new Date(t.fim)-new Date(agora||Date.now()))/86400000));
   return`Temporada ${esc(t.tema)} · ${MESES_POR_EXTENSO[m-1]} de ${a} · ${dias>1?`faltam ${dias} dias`:dias===1?'termina amanhã':'termina hoje'}`}
+// quando saem os prêmios: no fechamento da temporada (1º do mês seguinte, horário de Brasília), depois de 24 h de conferência
+function rankPremioAviso(t){const[a,m]=t.id.split('-').map(Number);const a2=m===12?a+1:a,m2=m===12?1:m+1;return`Os prêmios desta temporada saem no fechamento, em 1º de ${MESES_POR_EXTENSO[m2-1]} de ${a2}, depois de 24 h de conferência.`}
 function rankDescPlacar(p,t){return p.id==='rapida'?`Menor tempo de jogo até ${TITLES[(t&&t.titulo_alvo)||3].nome}.`:p.desc}
 function rankPremioTxt(pr){const p=PLACARES.find(x=>x.id===pr.placar);if(!p)return'';const[a,m]=pr.temporada.split('-').map(Number);return`${p.titulo} de ${MESES_POR_EXTENSO[m-1]} ${a}`}
 function renderRanking(){const box=$('#rankBody');if(!box||$('#rank').hidden)return;
   if(!nuvemOk()){box.innerHTML=`<div class="conta-card"><p>O ranking funciona no link próprio do jogo (brazukacity.com).</p></div>`;return}
   const d=RANK.dados,eu=RANK.eu,t=d&&d.temporada;let h='';
-  if(t)h+=`<div class="rank-temp"><b>${rankTemporadaTxt(t,d.agora)}</b></div>`;
+  if(t)h+=`<div class="rank-temp"><b>${rankTemporadaTxt(t,d.agora)}</b><small class="rank-aviso">${rankPremioAviso(t)}</small></div>`;
   else h+=`<div class="rank-temp"><b>${RANK.msg?esc(RANK.msg):'Carregando o ranking…'}</b></div>`;
   // o que falta para a pessoa entrar
   if(!logado())h+=`<div class="conta-card"><h3>Entre na sua conta</h3><p>O ranking usa a sua conta. Qualquer pessoa pode ver a tabela, mas só o jogo completo disputa.</p><button class="big primary" id="rankConta"><b>Entrar</b></button></div>`;
