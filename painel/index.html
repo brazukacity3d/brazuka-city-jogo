@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2f5f2c">
+<title>Painel · Brazuka City</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Painel">
+<style>
+:root{--bg:#f3f6ef;--card:#fff;--fg:#1d2a1c;--mut:#5d6b5b;--lin:#dde5d6;--ok:#2f8f4e;--bad:#c0392b;--cor:#2f7d3a;--cor2:#e0a82e;--sombra:0 1px 3px rgba(0,0,0,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#141a13;--card:#1d261c;--fg:#e8efe5;--mut:#9fb09b;--lin:#2c382a;--ok:#5cc47b;--bad:#ef7a6d;--cor:#5cc47b;--cor2:#e8b94a;--sombra:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:980px;margin:0 auto;padding:14px 14px 40px;display:grid;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}
+h2{font-size:16px;margin:0 0 8px}
+.mut{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--lin);border-radius:14px;padding:14px;box-shadow:var(--sombra);min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.kpi b{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi span{color:var(--mut);font-size:13px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+button,.btn{font:inherit;font-weight:600;border:1px solid var(--lin);background:var(--card);color:var(--fg);border-radius:10px;padding:10px 14px;cursor:pointer}
+button.pri{background:var(--cor);border-color:var(--cor);color:#fff}
+button:disabled{opacity:.6;cursor:default}
+.acoes{display:flex;gap:8px;flex-wrap:wrap}
+input{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--lin);background:var(--bg);color:var(--fg);width:100%}
+#entrar{max-width:420px;margin:12vh auto 0;display:grid;gap:12px}
+.msg{font-size:14px;min-height:1.2em}
+.msg.erro{color:var(--bad)}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--mut);font-size:11px}
+.barra{height:10px;border-radius:5px;background:var(--lin);overflow:hidden;margin-top:4px}
+.barra i{display:block;height:100%;background:var(--cor)}
+.barra.alto i{background:var(--bad)}
+.lin{display:flex;justify-content:space-between;gap:8px;font-size:14px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--lin)}
+th{color:var(--mut);font-weight:600;font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.st{font-weight:600}.st.approved{color:var(--ok)}.st.refunded,.st.cancelled{color:var(--bad)}.st.pending{color:var(--cor2)}
+.vazio{color:var(--mut);font-size:14px;padding:8px 0}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:4px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.carrega{animation:p 1s ease-in-out infinite}@keyframes p{50%{opacity:.5}}}
+</style>
+</head>
+<body>
+<main>
+<section id="entrar" class="card" hidden>
+  <h1>Painel · Brazuka City</h1>
+  <p class="mut">Área do dono. Entre com a sua conta.</p>
+  <button class="pri" id="bGoogle" type="button">Entrar com Google</button>
+  <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="ou digite o seu e-mail">
+  <button id="bEmail" type="button">Receber link por e-mail</button>
+  <p class="msg" id="msgEntrar" role="status"></p>
+</section>
+
+<div id="painel" hidden>
+<header>
+  <div><h1>Painel · Brazuka City</h1><div class="mut" id="atualizado" role="status">Carregando…</div></div>
+  <div class="acoes"><button id="bAtualizar" type="button">Atualizar</button><button id="bSair" type="button">Sair</button></div>
+</header>
+<p class="msg erro" id="msgPainel" role="alert"></p>
+<section class="kpis" id="kpis"></section>
+<section class="grade">
+  <div class="card"><h2>Vendas por dia</h2><div id="gVendas"></div><div class="leg"><span><i style="background:var(--cor)"></i>Aprovadas</span><span><i style="background:var(--cor2)"></i>Devolvidas</span></div></div>
+  <div class="card"><h2>Contas criadas por dia</h2><div id="gContas"></div></div>
+  <div class="card"><h2>Cidades salvas por tamanho</h2><div class="mut">A demonstração para em 599 moradores.</div><div id="gFaixas"></div></div>
+  <div class="card"><h2>Limites do plano Free (Supabase)</h2><div id="limites"></div><div class="mut">500 MB de banco e 50.000 usuários ativos por mês. Confira os valores atuais no Supabase.</div></div>
+</section>
+<section class="card"><h2>Últimas compras</h2><div id="ultimas"></div></section>
+<section class="card"><h2>Ainda não aparece aqui</h2><p class="mut">Acessos ao site (Cloudflare Web Analytics) e uso do plano do Cloudflare entram numa próxima etapa. Hoje os acessos você vê no próprio Cloudflare.</p></section>
+</div>
+</main>
+<script>
+const SB = (window.__PAINEL && window.__PAINEL.url) || 'https://swvsviatoyfsiwldrkat.supabase.co';
+const CHAVE = (window.__PAINEL && window.__PAINEL.chave) || 'sb_publishable_iH2kiU47EXFtArINHR9F3w_SxC9n214';
+const CH = 'bcp:sessao';
+const $ = (s) => document.querySelector(s);
+const FMT = new Intl.NumberFormat('pt-BR');
+const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const dm = (d) => String(d).slice(8, 10) + '/' + String(d).slice(5, 7);
+let sessao = null;
+try { sessao = JSON.parse(localStorage.getItem(CH) || 'null'); } catch (e) { sessao = null; }
+function guarda(s) { sessao = s; try { s ? localStorage.setItem(CH, JSON.stringify(s)) : localStorage.removeItem(CH); } catch (e) {} }
+function mostra(qual) { $('#entrar').hidden = qual !== 'entrar'; $('#painel').hidden = qual !== 'painel'; }
+function el(tag, props, ...filhos) { const e = document.createElement(tag); Object.assign(e, props || {}); for (const f of filhos) e.append(f); return e; }
+function svgEl(tag, at) { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in at) e.setAttribute(k, at[k]); return e; }
+
+// volta do Google ou do link por e-mail: a sessão vem no endereço (#access_token=...)
+function lerRetorno() {
+  if (!/access_token=/.test(location.hash)) return false;
+  const p = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const at = p.get('access_token'); if (!at) return false;
+  guarda({ access_token: at, refresh_token: p.get('refresh_token'), expira: Date.now() + (Number(p.get('expires_in')) || 3600) * 1000 });
+  history.replaceState(null, '', location.pathname);
+  return true;
+}
+async function renova() {
+  if (!sessao || !sessao.refresh_token) return false;
+  try {
+    const r = await fetch(SB + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: CHAVE, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: sessao.refresh_token }) });
+    if (!r.ok) return false;
+    const j = await r.json(); if (!j.access_token) return false;
+    guarda({ access_token: j.access_token, refresh_token: j.refresh_token || sessao.refresh_token, expira: Date.now() + (j.expires_in || 3600) * 1000 });
+    return true;
+  } catch (e) { return false; }
+}
+async function chamaPainel() {
+  const r = await fetch(SB + '/rest/v1/rpc/painel', { method: 'POST', headers: { apikey: CHAVE, Authorization: 'Bearer ' + sessao.access_token, 'Content-Type': 'application/json' }, body: '{}' });
+  return r;
+}
+async function carrega() {
+  const msg = $('#msgPainel'); msg.textContent = '';
+  $('#atualizado').textContent = 'Carregando…'; $('#atualizado').classList.add('carrega'); $('#bAtualizar').disabled = true;
+  try {
+    let r = await chamaPainel();
+    if (r.status === 401 && await renova()) r = await chamaPainel();
+    if (r.status === 401) { guarda(null); mostra('entrar'); $('#msgEntrar').textContent = 'A sessão acabou. Entre de novo.'; $('#msgEntrar').className = 'msg erro'; return; }
+    if (r.status === 403) throw new Error('Esta conta não é administradora do painel.');
+    if (!r.ok) { const t = await r.text(); if (/sem acesso|42501/.test(t)) throw new Error('Esta conta não é administradora do painel.'); throw new Error('Não deu para carregar os dados agora (' + r.status + ').'); }
+    desenha(await r.json());
+  } catch (e) {
+    msg.textContent = e.message || 'Não deu para carregar os dados agora.'; $('#atualizado').textContent = 'Sem dados';
+  } finally { $('#atualizado').classList.remove('carrega'); $('#bAtualizar').disabled = false; }
+}
+
+function kpi(rot, val) { return el('div', { className: 'card kpi' }, el('b', { textContent: val }), el('span', { textContent: rot })); }
+function barras(box, rows, x, series, fmtx) {
+  box.replaceChildren();
+  if (!rows.length) { box.append(el('div', { className: 'vazio', textContent: 'Sem registros ainda.' })); return; }
+  const W = 320, H = 170, m = { t: 8, r: 6, b: 24, l: 28 };
+  const mx = Math.max(1, ...rows.flatMap((r) => series.map((s) => Number(r[s.f]))));
+  const bw = (W - m.l - m.r) / rows.length, sw = bw * 0.7 / series.length;
+  const s = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'gráfico com ' + rows.length + ' dias' });
+  const y = (v) => H - m.b - (v / mx) * (H - m.b - m.t);
+  s.append(svgEl('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: 'var(--lin)' }));
+  const top = svgEl('text', { x: m.l - 4, y: m.t + 8, 'text-anchor': 'end' }); top.textContent = FMT.format(mx); s.append(top);
+  rows.forEach((r, i) => {
+    series.forEach((se, k) => {
+      const v = Number(r[se.f]), h = H - m.b - y(v);
+      const rc = svgEl('rect', { x: m.l + i * bw + bw * 0.15 + k * sw, y: y(v), width: Math.max(1, sw - 1), height: Math.max(0, h), fill: se.cor, rx: 2 });
+      const t = svgEl('title', {}); t.textContent = (fmtx ? fmtx(r[x]) : r[x]) + ' · ' + se.l + ': ' + FMT.format(v); rc.append(t); s.append(rc);
+    });
+    if (rows.length <= 8 || i % Math.ceil(rows.length / 6) === 0) { const tx = svgEl('text', { x: m.l + i * bw + bw / 2, y: H - 8, 'text-anchor': 'middle' }); tx.textContent = fmtx ? fmtx(r[x]) : r[x]; s.append(tx); }
+  });
+  box.append(s);
+}
+function limite(box, nome, usado, lim, un) {
+  const pct = usado / lim * 100;
+  const linha = el('div', { className: 'lin' }, el('span', { textContent: nome }), el('span', { textContent: FMT.format(Math.round(usado * 10) / 10) + ' de ' + FMT.format(lim) + un + ' (' + FMT.format(Math.round(pct * 10) / 10) + '%)' }));
+  const b = el('div', { className: 'barra' + (pct >= 80 ? ' alto' : '') }, el('i', { style: 'width:' + Math.max(1, Math.min(100, pct)) + '%' }));
+  box.append(el('div', { style: 'margin-bottom:12px' }, linha, b));
+}
+function desenha(d) {
+  $('#atualizado').textContent = 'Atualizado às ' + new Date(d.gerado).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const k = $('#kpis'); k.replaceChildren(
+    kpi('Receita (aprovadas)', BRL.format(Number(d.receita))), kpi('Vendas aprovadas', FMT.format(d.vendas)), kpi('Devoluções', FMT.format(d.devolucoes)),
+    kpi('Pix pendentes', FMT.format(d.pendentes)), kpi('Contas de login', FMT.format(d.contas)), kpi('Com jogo completo', FMT.format(d.completos)),
+    kpi('Cidades na nuvem', FMT.format(d.cidades)), kpi('Jogaram em 24 h', FMT.format(d.ativos_24h)), kpi('Jogaram em 7 dias', FMT.format(d.ativos_7d)),
+    kpi('Conversão', d.contas ? FMT.format(Math.round(d.completos / d.contas * 1000) / 10) + '%' : '—'));
+  barras($('#gVendas'), d.vendas_dia, 'dia', [{ f: 'aprovadas', l: 'Aprovadas', cor: 'var(--cor)' }, { f: 'devolvidas', l: 'Devolvidas', cor: 'var(--cor2)' }], dm);
+  barras($('#gContas'), d.contas_dia, 'dia', [{ f: 'contas', l: 'Contas', cor: 'var(--cor)' }], dm);
+  barras($('#gFaixas'), d.faixas, 'faixa', [{ f: 'cidades', l: 'Cidades', cor: 'var(--cor)' }]);
+  const l = $('#limites'); l.replaceChildren();
+  limite(l, 'Banco de dados', Number(d.bytes_db) / 1048576, 500, ' MB'); limite(l, 'Usuários ativos', d.contas, 50000, '');
+  const u = $('#ultimas'); u.replaceChildren();
+  if (!d.ultimas.length) { u.append(el('div', { className: 'vazio', textContent: 'Nenhuma compra ainda.' })); return; }
+  const t = el('table'); t.append(el('thead', {}, el('tr', {}, el('th', { textContent: 'Quando' }), el('th', { textContent: 'Situação' }), el('th', { className: 'n', textContent: 'Valor' }))));
+  const tb = el('tbody'); const rot = { approved: 'Aprovada', pending: 'Pendente', refunded: 'Devolvida', cancelled: 'Cancelada', rejected: 'Recusada' };
+  for (const c of d.ultimas) tb.append(el('tr', {}, el('td', { textContent: new Date(c.criado).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) }), el('td', { className: 'st ' + String(c.status).replace(/[^a-z_]/g, ''), textContent: rot[c.status] || String(c.status) }), el('td', { className: 'n', textContent: BRL.format(Number(c.valor)) })));
+  t.append(tb); u.append(t);
+}
+
+async function iniciar() {
+  const veio = lerRetorno();
+  if (!sessao || !sessao.access_token) { mostra('entrar'); return; }
+  mostra('painel'); await carrega();
+  void veio;
+}
+$('#bGoogle').onclick = () => { location.href = SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname); };
+$('#bEmail').onclick = async () => {
+  const m = $('#msgEntrar'), e = $('#email').value.trim(); m.className = 'msg';
+  if (!/^\S+@\S+\.\S+$/.test(e)) { m.className = 'msg erro'; m.textContent = 'Digite um e-mail válido.'; return; }
+  $('#bEmail').disabled = true; m.textContent = 'Enviando…';
+  try {
+    const r = await fetch(SB + '/auth/v1/otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST', headers: { apikey: CHAVE, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: e, create_user: false }) });
+    if (!r.ok) throw new Error('falhou');
+    m.textContent = 'Mandamos um link para o seu e-mail. Abra-o neste aparelho.';
+  } catch (x) { m.className = 'msg erro'; m.textContent = 'Não deu para enviar o link agora.'; } finally { $('#bEmail').disabled = false; }
+};
+$('#bAtualizar').onclick = carrega;
+$('#bSair').onclick = () => { guarda(null); mostra('entrar'); $('#msgEntrar').textContent = ''; };
+iniciar();
+</script>
+</body>
+</html>
