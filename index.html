@@ -884,7 +884,7 @@ body.tut-cine #hud,body.tut-cine #tray,body.tut-cine #cam,body.tut-cine #hint,bo
   </div>
 </div>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.32.0"};</script>
+<script>window.__BUILD_DEMO={versao:"0.33.0"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -2013,6 +2013,17 @@ const LOTS={
   // v0.17.2: supermercado 3×3, loja esticada na largura toda, estacionamento grande e clientes na calçada da frente
   supermercado:{size:[3,3],main:[0,0,3,1.75],park:[0,1.75,3,3],fill:'calcada',stretch:1,gente:[[-1.25,1.25,.09,.2,4]]},
   cinema:{size:[2,2],main:[0,0,2,1.15],park:[0,1.15,2,2],fill:'calcada'},
+  // v0.33 (DEC-041): o comércio pequeno também ganha terreno 2×2 (loja ampliada um pouco, calçada e vagas na frente, como o mercado)
+  feira:{size:[2,2],main:[0,0,2,1.15],park:[0,1.15,2,2],fill:'calcada'},
+  padaria:{size:[2,2],main:[0,0,2,1.15],park:[0,1.15,2,2],fill:'calcada'},
+  cafe:{size:[2,2],main:[0,0,2,1.15],park:[0,1.15,2,2],fill:'calcada'},
+  pizzaria:{size:[2,2],main:[0,0,2,1.15],park:[0,1.15,2,2],fill:'calcada'},
+  sorveteria:{size:[2,2],main:[0,0,2,1.15],park:[0,1.15,2,2],fill:'calcada'},
+  farmacia:{size:[2,2],main:[0,0,2,1.15],park:[0,1.15,2,2],fill:'calcada'},
+  academia:{size:[2,2],main:[0,0,2,1.15],park:[0,1.15,2,2],fill:'calcada'},
+  bar:{size:[2,2],main:[0,0,2,1.15],park:[0,1.15,2,2],fill:'calcada'},
+  veterinario:{size:[2,2],main:[0,0,2,1.15],park:[0,1.15,2,2],fill:'calcada'},
+  loja_celular:{size:[2,2],main:[0,0,2,1.15],park:[0,1.15,2,2],fill:'calcada'},
   // v0.17 (DEC-021): no posto o carro entra por um lado, para na bomba e sai pelo outro (thru: [x da bomba, z da pista, x de entrada, x de saída])
   gasolina:{size:[2,2],fill:'calcada',max:1.9,thru:[[.22,.5,-.78,.8],[.22,-.1,-.78,.8]]},
   // indústria
@@ -2069,7 +2080,7 @@ for(const o of Object.values(LOTS))if(o.park&&o.fill==='gramado')o.fill='calcada
 /* v0.17.2 (DEC-023): gente passeando dentro do terreno. gente = [[x0, x1, z0, z1, quantos, papel]] em coordenadas do lote:
    cada pessoa anda dentro da sua faixa (caminhos, calçadas, quadra), parando e escolhendo outro ponto, como os bichos do pasto. */
 function addGente(g,r,list){for(const[x0,x1,z0,z1,n,papel]of list||[])for(let k=0;k<n;k++){const role=papel||pick(r,['comum','comum','turista','crianca','idoso','universitario']);
-    const m=personModel(role,mulberry(Math.floor(r()*1e6)));m.userData.anim=papel==='corredor'?'jogador':'visitante';m.userData.box=[x0,x1,z0,z1];m.position.set(lerp(x0,x1,r()),.03,lerp(z0,z1,r()));m.rotation.y=r()*6;g.add(m)}}
+    const m=personModel(role,mulberry(Math.floor(r()*1e6)));m.userData.anim=papel==='corredor'?'jogador':'visitante';m.userData.box=[x0,x1,z0,z1];m.position.set(lerp(x0,x1,r()),CHAO_LOTE+.001,lerp(z0,z1,r()));m.rotation.y=r()*6;g.add(m)}}
 function buildLot(id,r,w,d){const g=buildLot0(id,r,w,d);addGente(g,r,(ITEMS[id].lot||{}).gente);return g}
 // BUG-075: altura de cima da laje de chão de um modelo (peças largas e baixas que começam no chão); 0 se não tiver
 function lajeDe(m){let top=0;const bb=new THREE.Box3(),w0=new THREE.Box3();m.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(m.matrixWorld).invert();
@@ -2088,7 +2099,10 @@ function buildLot0(id,r,w,d){const it=ITEMS[id],L=it.lot||{};
     if(o.stretch)m.scale.set(mw*.97,Math.min(mw,md,1.4)*.97,md*.97);else m.scale.setScalar(Math.min(s,cap));
     // BUG-075: o modelo ampliado levava junto a laje do próprio chão (0,02 vira 0,04 ou mais) e ficava em cima do chão do terreno:
     // o carro de bombeiro e os carros na porta afundavam as rodas. Agora a laje do modelo afunda até ficar no nível do chão do terreno
-    m.position.set((b.x0+b.x1)/2,CHAO_LOTE+.001-lajeDe(m)*m.scale.y,(b.z0+b.z1)/2);g.add(m);used.push(b)};
+    const lj=lajeDe(m);
+    // BUG-080: o banco do modelo de 1 lote crescia junto com o prédio (na universidade ficava com quase o dobro do tamanho dos bancos da calçada); agora volta ao tamanho real, apoiado em cima da laje
+    const sc=m.scale.y;m.traverse(o=>{if(o.userData&&o.userData.bench&&sc>1.05){o.scale.setScalar(1/sc);o.position.y=lj-.012/sc}});
+    m.position.set((b.x0+b.x1)/2,CHAO_LOTE+.001-lj*m.scale.y,(b.z0+b.z1)/2);g.add(m);used.push(b)};
   placeModel(modeloDe(it,r),L.main||[0,0,w,d],{stretch:L.stretch});
   for(const[eid,q,str]of L.extra||[]){const m=modeloDe(ITEMS[eid],mulberry(Math.floor(r()*1e6)));placeModel(m,q,{stretch:str,max:1.2})}
   if(L.park){const b=R(L.park);parkingLot(g,b.x0,b.z0,b.x1,b.z1,r,L.parkKind,d/2,L.esp);used.push(b)}
@@ -2879,6 +2893,9 @@ lote('parque_aquatico',{size:[3,3],fit:pagoFit('parque_aquatico'),gente:[[-1.3,.
 def('mansao',{cat:'moradias',name:'Mansão',cost:4800,home:10,energy:8,happy:2,needsRoad:true,desc:'Casa de alto padrão com piscina, garagem e jardim. Poucos moradores, mas gente de bolso cheio.',make:pagoMake('mansao')});
 lote('mansao',{size:[2,2],fit:pagoFit('mansao')});
 
+// v0.33 (DEC-041): os quatro comércios definidos aqui também ganham o terreno 2×2 (a tabela LOTS é lida antes de eles existirem)
+for(const id of['academia','bar','veterinario','loja_celular'])lote(id,LOTS[id]);
+
 /* ---- js/03h-mega.js ---- */
 /* v0.29 (DEC-037): o fim do jogo, Mega Brazuka. Doze construções de cidade grande brasileira, cada uma com movimento de verdade:
    shopping (carros nas vagas), arena (torcida fazendo ola, jogadores), marina (iates chegando e saindo, carros de luxo na cidade), resort,
@@ -2940,8 +2957,8 @@ def('teleferico',{cat:'transporte',name:'Teleférico',cost:24000,happy:8,daily:1
 // ---------- 6. autódromo ----------
 // pista em forma de estádio: duas retas (meio-comprimento A) ligadas por curvas de raio R; u de 0 a 1 dá a volta
 function pistaPos(u,A,R,cx,cz){const L=4*A+2*Math.PI*R;let s=((u%1)+1)%1*L;
-  if(s<2*A)return{x:cx-A+s,z:cz+R,h:Math.PI/2};s-=2*A;if(s<Math.PI*R){const a=s/R;return{x:cx+A+Math.sin(a)*R,z:cz+Math.cos(a)*R,h:Math.PI/2-a}}s-=Math.PI*R;
-  if(s<2*A)return{x:cx+A-s,z:cz-R,h:-Math.PI/2};s-=2*A;const a=s/R;return{x:cx-A-Math.sin(a)*R,z:cz-Math.cos(a)*R,h:-Math.PI/2-a}}
+  if(s<2*A)return{x:cx-A+s,z:cz+R,h:Math.PI/2};s-=2*A;if(s<Math.PI*R){const a=s/R;return{x:cx+A+Math.sin(a)*R,z:cz+Math.cos(a)*R,h:Math.PI/2+a}}s-=Math.PI*R;
+  if(s<2*A)return{x:cx+A-s,z:cz-R,h:-Math.PI/2};s-=2*A;const a=s/R;return{x:cx-A-Math.sin(a)*R,z:cz-Math.cos(a)*R,h:-Math.PI/2+a}}
 // carro de fórmula (v0.32, DEC-040): casco facetado com bico fino, cockpit, laterais largas e tampa do motor com barbatana;
 // asa dianteira e traseira com placas, halo em volta do piloto, braços de suspensão e pneus largos de aro escuro.
 // Pintura do próprio jogo (cor da equipe embaixo e branco em cima, como a referência do jogador), sem marca de verdade. Comprimento 0,42.
@@ -2976,9 +2993,14 @@ def('sambodromo',{cat:'lazer',name:'Sambódromo',cost:60000,happy:14,daily:420,u
 lote('sambodromo',{size:[8,3],fit:pagoFit('sambodromo')});
 
 // ---------- 8. hidrelétrica ----------
+// DEC-041: lote 5×5. Os dois lotes de trás (e a faixa do rio na frente da barragem) são água DE VERDADE do mapa: o jogo cava esses lotes ao posar a usina (represaSync em 04-mundo.js),
+// por isso a cor é a do mapa e a represa junta sozinha com o rio ou lago do lado. O terreno seco (da barragem para a frente) tem laje com a cor da grama do mapa.
+// icone=true (bandeja): a represa vira placa de água, porque lá não há mapa embaixo.
 /* hidreletricaLot: no pacote do jogo completo */
-def('hidreletrica',{cat:'industria',name:'Usina hidrelétrica',cost:90000,gen:1600,upkeep:240,desc:'Barragem com represa e vertedouro, como Itaipu: 1.600 de energia limpa, dia e noite, sem fumaça. A água desce pelas comportas o tempo todo.',make:pagoMake('hidreletrica')});
-lote('hidreletrica',{size:[5,4],fit:pagoFit('hidreletrica'),gente:[[-1.9,-.7,-.02,.04,3,'operario']]});
+def('hidreletrica',{cat:'industria',name:'Usina hidrelétrica',cost:90000,gen:1600,upkeep:240,represa:true,desc:'Barragem com represa e vertedouro, como Itaipu: 1.600 de energia limpa, dia e noite, sem fumaça. A represa vira água do mapa e junta sozinha com o rio ou lago ao lado.',make:pagoMake('hidreletrica')});
+lote('hidreletrica',{size:[5,5],fit:pagoFit('hidreletrica'),gente:[[-1.9,-.7,.7,.78,3,'operario']]});
+// a represa prefere ficar de costas para a água do mapa (a junção fica pronta ao posar na beira do rio ou lago)
+ITEMS.hidreletrica.fitBonus=(a,rot,q)=>fpSide(a,'hidreletrica',rot,null,(q+2)%4).filter(j=>W.T[j]===1).length*12;
 
 // ---------- 9. porto de contêineres ----------
 // guindaste de cais: pórtico, lança por cima do navio e contrapeso. O carrinho, o cabo, o spreader e o contêiner são peças soltas no modelo
@@ -3024,7 +3046,7 @@ lote('heliponto',{size:[2,2],fit:pagoFit('heliponto')});
 // cabines fechadas onde cabe gente em pé (0,26 de altura), roda de raio 1,3 em pés em A, plataforma de embarque e fila
 /* rodaLot: no pacote do jogo completo */
 def('roda_gigante',{cat:'lazer',name:'Roda-gigante',cost:30000,happy:12,daily:260,upkeep:45,energy:12,needsRoad:true,desc:'Roda-gigante alta com cabines fechadas. Gira devagar o dia inteiro e se acende inteira à noite.',make:pagoMake('roda_gigante')});
-lote('roda_gigante',{size:[3,3],fit:pagoFit('roda_gigante'),gente:[[-.9,.9,.62,.7,5]]});
+lote('roda_gigante',{size:[3,3],fit:pagoFit('roda_gigante'),gente:[[-.9,.9,1.15,1.25,5]]});
 
 /* ---- js/04-mundo.js ---- */
 'use strict';
@@ -3060,8 +3082,16 @@ const occupied=i=>i>=0&&(!!W.b[i]||(W.part&&W.part[i]>=0));
 function markParts(a){const st=W.b[a];if(!st||!isMulti(st.id,st))return;for(const j of fpTiles(a,st.id,st.rot,st)||[])if(j!==a)W.part[j]=a}
 function unmarkParts(a){if(!W.part)return;for(let j=0;j<N*N;j++)if(W.part[j]===a)W.part[j]=-1}
 function rebuildParts(){W.part=new Int32Array(N*N).fill(-1);for(let i=0;i<N*N;i++)if(W.b[i])markParts(i)}
+// DEC-041: represa da hidrelétrica. Os dois lotes de trás do terreno e as duas colunas de saída do rio viram água de verdade do mapa
+// (mesma cor e mesma margem do rio ou lago do lado, então a junção é automática). repMap guarda lote da represa -> âncora da usina.
+const repMap=new Map();
+function represaTiles(a,st){const id=st.id,rot=st.rot||0,t=fpTiles(a,id,rot,st);if(!t)return[];const[fw,fd]=fpDims(id,rot,st),cx=tx(a)+fw/2,cz=tz(a)+fd/2,c=Math.cos(rot),s=Math.sin(rot),out=[];
+  for(const j of t){const dx=tx(j)+.5-cx,dz=tz(j)+.5-cz,lx=dx*c-dz*s,lz=dx*s+dz*c;if(lz<-.9||(lx>-.6&&lx<1.6&&lz>.9))out.push(j)}return out}
+function setTerraTile(j,v){if(W.T[j]===v)return;W.T[j]=v;bridgeDirty();const x=tx(j),z=tz(j);if(!terraDirty)terraDirty=[x,z,x,z];else{terraDirty[0]=Math.min(terraDirty[0],x);terraDirty[1]=Math.min(terraDirty[1],z);terraDirty[2]=Math.max(terraDirty[2],x);terraDirty[3]=Math.max(terraDirty[3],z)}}
+function represaSync(){repMap.clear();for(let i=0;i<N*N;i++){const st=W.b[i];if(!st||!ITEMS[st.id]||!ITEMS[st.id].represa)continue;for(const j of represaTiles(i,st)){repMap.set(j,i);setTerraTile(j,1)}}}
+function represaFree(a,st){for(const j of represaTiles(a,st)){if(repMap.get(j)===a){repMap.delete(j);setTerraTile(j,0)}}}
 // lotes livres para uma construção grande: terra, sem construção (natureza e plantação saem do caminho)
-function fpFree(j,ignore,id){if(j<0||W.T[j]===1||!owned(j))return false;const pa=W.part?W.part[j]:-1;if(pa>=0&&pa!==ignore)return false;const s=W.b[j];if(!s||j===ignore)return true;const d=ITEMS[s.id];
+function fpFree(j,ignore,id){if(j<0||!owned(j))return false;if(W.T[j]===1&&!(repMap.has(j)&&repMap.get(j)===ignore))return false;const pa=W.part?W.part[j]:-1;if(pa>=0&&pa!==ignore)return false;const s=W.b[j];if(!s||j===ignore)return true;const d=ITEMS[s.id];
   // v0.9: a estação pode ser posta em cima da linha (o trilho vira o da estação)
   if(s.id==='trilho'&&id&&ITEMS[id].station)return true;
   return isNatureId(s.id)||!!d.crop}
@@ -3147,6 +3177,8 @@ function heightFromSd(sd){return sd>=.18?0:BED_Y*sstep(.18,-1.05,sd)}
 const C_GRASS_A=new THREE.Color(),C_GRASS_B=new THREE.Color(),C_SAND=new THREE.Color('#e4d3a2'),C_WETSAND=new THREE.Color('#c2ad7c'),C_BED=new THREE.Color('#8f906c'),C_BEDDEEP=new THREE.Color('#5f7464');
 const C_SOIL=new THREE.Color('#7b5a3c'),C_WORN=new THREE.Color('#b4a47b'),C_PAVE=new THREE.Color('#c9c0ac'),_tc=new THREE.Color();
 function seasonGrass(){const w=SEASON.wet;C_GRASS_A.set('#97c266').lerp(_tc.set('#c2b874'),(1-w)*.75);C_GRASS_B.set('#7bab58').lerp(_tc.set('#a9a466'),(1-w)*.7);if(SEASON.key==='outono')C_GRASS_A.lerp(_tc.set('#b8b06a'),.15)}
+// DEC-041: a cor média da grama do mapa na estação de agora (chão das construções que deixam o terreno aparecer em volta)
+/* corGramaMapa: no pacote do jogo completo */
 // cor de base de um vértice (grama, areia, fundo); occupancy é aplicada depois
 function baseColorAt(v){
   const sd=vSd[v],h=heightFromSd(sd),n=vNoise[v];
@@ -3511,7 +3543,7 @@ function placeAt(i,id,animate,opt){
     let rot=opt&&opt.rot!=null?opt.rot:null;if(rot==null){let best=null;for(let q=0;q<4;q++){const t=fpTiles(i,id,QROT[q]);if(!t)continue;const ok=t.every(j=>fpFree(j,-1,id)||j===i&&!W.b[i])&&(!d.fitOk||d.fitOk(i,QROT[q],q));const sc=(ok?1000:0)+fpSide(i,id,QROT[q],null,q).filter(isRoad).length*10+(d.fitBonus?d.fitBonus(i,QROT[q],q):0);if(!best||sc>best.sc)best={sc,q}}rot=best?QROT[best.q]:0}
     const tiles=fpTiles(i,id,rot);if(!tiles||!tiles.every(j=>fpFree(j,-1,id))||(d.fitOk&&!d.fitOk(i,rot,quarterIdx(rot))))return false;
     for(const j of tiles)if(W.b[j]){W.b[j]=null;dropObj(j,false)}
-    W.b[i]={id,v:opt&&opt.v!=null?opt.v:Math.random(),rot,age:0,occ:0};markParts(i);railDirty();refreshObj(i,animate);tiles.forEach(markPaint);if(d.station)refreshRailAround(tiles);refreshPathsAround(tiles);
+    W.b[i]={id,v:opt&&opt.v!=null?opt.v:Math.random(),rot,age:0,occ:0};markParts(i);if(d.represa){represaSync();flushTerra()}railDirty();refreshObj(i,animate);tiles.forEach(markPaint);if(d.station)refreshRailAround(tiles);refreshPathsAround(tiles);
     for(const j of fpPerimeter(i,id,rot))if(warnSprites.has(j))warnSprites.get(j).visible=!hasRoadAccess(j);return true}
   W.b[i]={id,v:opt&&opt.v!=null?opt.v:Math.random(),rot:0,age:0,occ:0};railDirty();
   if(!d.road&&!d.crop&&!d.rail)W.b[i].rot=opt&&opt.rot!=null?opt.rot:isNatureId(id)?0:faceRoad(i,[0,Math.PI/2,Math.PI,-Math.PI/2][Math.floor(Math.random()*4)]);
@@ -3521,11 +3553,11 @@ function placeAt(i,id,animate,opt){
 // aplica as mudanças de terreno (lago/aterro) de uma vez só, com margem para a curva da praia
 function flushTerra(){if(!terraDirty)return;const[a,b,c,d]=terraDirty;terraDirty=null;rebuildTerrainRegion(a-4,b-4,c+4,d+4);buildSkirt()}
 function removeAt(i,animate){i=anchorOf(i);if(i<0)return false;const st=W.b[i];const wasRoad=ITEMS[st.id].road;const tiles=isMulti(st.id,st)?fpTiles(i,st.id,st.rot,st)||[i]:[i];
-  const wasRail=ITEMS[st.id].rail||ITEMS[st.id].station;W.b[i]=null;unmarkParts(i);dropObj(i,animate);tiles.forEach(markPaint);railDirty();if(wasRoad)refreshRoadNeighbors(i);if(wasRail)refreshRailAround(tiles);if(!wasRoad)refreshPathsAround(tiles);if(wasRoad||wasRail)refreshBridgesNear(i);return true}
+  const wasRail=ITEMS[st.id].rail||ITEMS[st.id].station;if(ITEMS[st.id].represa){represaFree(i,st);flushTerra()}W.b[i]=null;unmarkParts(i);dropObj(i,animate);tiles.forEach(markPaint);railDirty();if(wasRoad)refreshRoadNeighbors(i);if(wasRail)refreshRailAround(tiles);if(!wasRoad)refreshPathsAround(tiles);if(wasRoad||wasRail)refreshBridgesNear(i);return true}
 function clearWorld(){if(typeof clearVidaNova==='function')clearVidaNova();if(typeof clearTransporte==='function')clearTransporte();if(typeof clearPessoas==='function')clearPessoas();natClear();for(let i=0;i<N*N;i++){if(objs[i]){scene.remove(objs[i]);objs[i]=null}}spinners.clear();spinnersY.clear();beams.clear();bobbers.clear();animals.clear();clockHands.clear();chimneys.clear();warnSprites.clear();cars.forEach(c=>scene.remove(c.m));cars.length=0;if(typeof slotCar!=='undefined'){slotCar.clear();lotBusy.clear()}boats.forEach(b=>scene.remove(b.m));boats.length=0}
 function buildWorld(){
   clearWorld();gnoise=noise2((W.seed%311)+3);refreshSeason();if(typeof evtSync==='function')evtSync();MCTX.ipe=SEASON.ipe;MCTX.estilo=estiloOk(W.estilo);seasonGrass();
-  rebuildTerrainRegion(0,0,N-1,N-1);buildSkirt();rebuildParts();railDirty();bridgeDirty();
+  represaSync();rebuildTerrainRegion(0,0,N-1,N-1);buildSkirt();rebuildParts();railDirty();bridgeDirty();
   for(let i=0;i<N*N;i++)if(W.b[i]){const o=makeObj(i);objs[i]=o;scene.add(o)}
   paintDirty=null;paintRegion(0,0,N-1,N-1);rebuildTufts();flushNature();
   spawnBoats();
@@ -4104,6 +4136,8 @@ function pickAnimalTarget(a,blk){const u=a.userData,bx=u.box||[-.3,.3,-.3,.3],p=
   u.tgt=new THREE.Vector3(best[0],0,best[1])}
 function updateAnimals(dt,t){
   for(const a of animals){const u=a.userData;const legs=animalLegs(a);
+    // BUG-081: a altura do chão onde o bicho ou a pessoa foi posta (a laje do terreno) é guardada na primeira vez; antes o passo zerava o y e os pés ficavam enterrados na laje (shopping, museu, resort)
+    if(u.y0==null)u.y0=a.position.y;
     if(!u.tgt||(u.wait-=dt)<0&&u.reached){pickAnimalTarget(a);u.wait=(ANIMAL_WAIT[u.anim]||1.2)+Math.random()*3;u.reached=false;u.stuck=0}
     const p=a.position,dx=u.tgt.x-p.x,dz=u.tgt.z-p.z,d=Math.hypot(dx,dz);let moving=false;
     // quem já começou encostado em outro (lote recém-construído) se afasta devagar
@@ -4115,8 +4149,8 @@ function updateAnimals(dt,t){
         if(!blk){p.x=nx;p.z=nz;moving=true;u.stuck=0;u.gp=(u.gp||0)+dt*sp*60}
         // outro bicho na frente: espera um pouco e depois vai para o lado oposto a ele
         else if((u.stuck=(u.stuck||0)+dt)>1.5){pickAnimalTarget(a,blk);u.stuck=0}}
-      p.y=u.anim==='galinha'?Math.abs(Math.sin(t*14))*.008:moving?Math.abs(Math.sin(u.gp))*.004:0;a.rotation.x=0}
-    else{u.reached=true;p.y=0;a.rotation.x=u.anim==='visitante'||u.anim==='jogador'?0:u.anim==='galinha'?Math.max(0,Math.sin(t*6+p.x*9))*.5:Math.sin(t*.8+p.z*5)*.05}
+      p.y=u.y0+(u.anim==='galinha'?Math.abs(Math.sin(t*14))*.008:moving?Math.abs(Math.sin(u.gp))*.004:0);a.rotation.x=0}
+    else{u.reached=true;p.y=u.y0;a.rotation.x=u.anim==='visitante'||u.anim==='jogador'?0:u.anim==='galinha'?Math.max(0,Math.sin(t*6+p.x*9))*.5:Math.sin(t*.8+p.z*5)*.05}
     const amp=u.anim==='galinha'?.6:u.anim==='elefante'?.25:u.anim==='jogador'?.8:.42;
     for(const L of legs)L.rotation.x=moving?Math.sin(u.gp)*amp*L.userData.leg:L.rotation.x*Math.max(0,1-dt*8)}
 }
@@ -4867,6 +4901,7 @@ const pedCrossing=(J,arm)=>peds.some(p=>p.cross&&p.cross.J===J&&p.cross.arm===ar
    - teleférico: cabo e cabines entre duas estações (objetos da cena, refeitos quando as estações mudam).
    - iates da marina e navios do porto de contêineres entram no sistema de navios de 06c-transporte.js. */
 const MEGA={T:0,tele:null,teleKey:'',teleT:0};
+const AGUA_MAT=new THREE.MeshLambertMaterial({color:'#4fa3cf'});allMats.push(AGUA_MAT);
 const MOV={
   torcida(o){o.position.y=o.userData.baseY+Math.max(0,Math.sin(MEGA.T*2.4+o.userData.fase))*.03},
   corrida(o){const p=o.userData.pista,q=pistaPos(p.u0+MEGA.T*p.v,p.A,p.R+p.lado,p.cx,p.cz);o.position.x=q.x;o.position.z=q.z;o.rotation.y=q.h},
@@ -4874,6 +4909,8 @@ const MOV={
     const u=(a.u0+MEGA.T*.02)%1;o.position.x=-a.L/2+u*a.L;o.position.y=Math.abs(Math.sin(MEGA.T*6+a.u0*9))*.006},
   // esteiras de espuma: deslizam um espaçamento ao longo da rampa (inclinada) ou do rio e voltam ao começo
   aguaRampa(o){const e=o.userData.esp,u=(MEGA.T*.25)%e;o.position.set(o.userData.base.x,o.userData.base.y-u*Math.sin(.82),o.userData.base.z+u*Math.cos(.82))},
+  // DEC-041: a água do vertedouro tem a cor da água do mapa (mistura da cor rasa e da funda, que muda com a hora e o tempo)
+  aguaCor(o){AGUA_MAT.color.copy(WU.shallow.value).lerp(WU.deep.value,.45)},
   aguaRio(o){const e=o.userData.esp,u=(MEGA.T*.3)%e;o.position.z=o.userData.base.z+u},
   // guindaste: o carrinho vai até o navio, desce o spreader, sobe com o contêiner, volta ao cais, desce e solta; ciclo de 18 s
   gCarro(o){const s=estadoGuindaste(o.userData.g);o.position.z=o.userData.base.z+s.z-.4},
@@ -6308,7 +6345,7 @@ const TUT_PASSOS=[
     ok:()=>(W.stats.pop|0)>=3,alvo:()=>game.speed<2?'#speeds':'#pop'},
   {id:'comercio',t:'Comércio dá lucro',
     x:()=>'Em <b>Comércio</b>, a <b>Feira livre</b> ('+brl(200)+') e a <b>Padaria</b> ('+brl(350)+') vendem para quem mora perto, e o dinheiro entra no caixa da cidade. Quanto mais moradores em volta, mais vendem. Construa uma das duas ao lado da rua, perto das casas.',
-    lista:()=>[['Uma feira ou padaria',tutCount(['feira','padaria'])>=1]],ok:()=>tutCount(['feira','padaria'])>=1,alvo:()=>tutAlvoItem(['feira','padaria']),lugar:()=>({w:1,h:1,beira:1}),marca:'Comércio aqui'},
+    lista:()=>[['Uma feira ou padaria',tutCount(['feira','padaria'])>=1]],ok:()=>tutCount(['feira','padaria'])>=1,alvo:()=>tutAlvoItem(['feira','padaria']),lugar:()=>({w:2,h:2,beira:1}),marca:'Comércio aqui'},
   {id:'campo',t:'Plantar e colher',
     x:()=>'Plantação é colhida sozinha quando amadurece e rende dinheiro. Em <b>Campos</b>, escolha o <b>Trigo</b> ('+brl(8)+' por lote) e '+tutCmd('<b>arraste o dedo</b>','<b>arraste</b>')+' para cobrir uma área. Depois, em <b>Fazendas</b>, o <b>Moinho de vento</b> ('+brl(400)+') gera um pouco de energia e faz os campos num raio de 4 lotes crescerem 25% mais rápido. A chuva também acelera.',
     lista:()=>{const n=tutCount(['trigo']);return[[`Lotes de trigo: ${Math.min(n,6)} de 6`,n>=6],['Um moinho de vento',tutCount(['moinho'])>=1]]},
