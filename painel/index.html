@@ -11,73 +11,138 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Painel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#f3f6ef;--card:#fff;--fg:#1d2a1c;--mut:#5d6b5b;--lin:#dde5d6;--ok:#2f8f4e;--bad:#c0392b;--cor:#2f7d3a;--cor2:#e0a82e;--sombra:0 1px 3px rgba(0,0,0,.08)}
-@media (prefers-color-scheme:dark){:root{--bg:#141a13;--card:#1d261c;--fg:#e8efe5;--mut:#9fb09b;--lin:#2c382a;--ok:#5cc47b;--bad:#ef7a6d;--cor:#5cc47b;--cor2:#e8b94a;--sombra:none}}
+:root{--pine:#22352c;--muted:#5d7166;--panel:rgba(248,250,243,.96);--chip:#e8eedf;--leaf:#4f8a45;--leaf-deep:#2f5f2c;--sun:#f2b632;--sun-deep:#b9800b;--sky:#3f86b8;--danger:#c4513a;--line:rgba(34,53,44,.13);--shadow:0 10px 30px rgba(28,44,36,.14),0 2px 6px rgba(28,44,36,.08);--display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--texto:"Figtree",system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:980px;margin:0 auto;padding:14px 14px 40px;display:grid;gap:14px}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-h1{font-size:22px;margin:0}
-h2{font-size:16px;margin:0 0 8px}
-.mut{color:var(--mut);font-size:13px}
-.card{background:var(--card);border:1px solid var(--lin);border-radius:14px;padding:14px;box-shadow:var(--sombra);min-width:0}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
-.kpi b{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.2}
-.kpi span{color:var(--mut);font-size:13px}
-.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
-button,.btn{font:inherit;font-weight:600;border:1px solid var(--lin);background:var(--card);color:var(--fg);border-radius:10px;padding:10px 14px;cursor:pointer}
-button.pri{background:var(--cor);border-color:var(--cor);color:#fff}
+html{scroll-behavior:smooth;scroll-padding-top:64px;background:#eef3e6}
+body{margin:0;color:var(--pine);font:16px/1.4 var(--texto);background:linear-gradient(180deg,#bfdbe6 0,#dbe9d8 340px,#eef3e6 100%) no-repeat;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+main{max-width:1040px;margin:0 auto;padding:0 14px 48px}
+.topo{background:linear-gradient(135deg,#5aa3cf 0,#4f8a45 100%);border-radius:0 0 26px 26px;padding:calc(env(safe-area-inset-top) + 14px) 18px 18px;margin:0 -14px;box-shadow:var(--shadow);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.topo img{width:104px;height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.28));flex:none}
+.topo .tit{flex:1 1 180px;min-width:0;color:#fbf8ee}
+.topo h1{font-family:var(--display);font-weight:800;font-size:28px;line-height:1.05;margin:0;letter-spacing:-.01em}
+.topo .sub{font-size:13px;opacity:.9;margin-top:4px}
+.acoes{display:flex;gap:8px}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:10px 16px;cursor:pointer;background:var(--panel);color:var(--pine);box-shadow:var(--shadow)}
+button:hover:not(:disabled){background:#fff}
+button.sol{background:var(--sun);color:var(--pine)}
+button.fino{background:rgba(255,255,255,.2);color:#fbf8ee;box-shadow:none}
 button:disabled{opacity:.6;cursor:default}
-.acoes{display:flex;gap:8px;flex-wrap:wrap}
-input{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--lin);background:var(--bg);color:var(--fg);width:100%}
-#entrar{max-width:420px;margin:12vh auto 0;display:grid;gap:12px}
-.msg{font-size:14px;min-height:1.2em}
-.msg.erro{color:var(--bad)}
+.nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 0;margin:0 -14px;padding-left:14px;padding-right:14px;background:linear-gradient(180deg,rgba(191,219,230,.96),rgba(191,219,230,.8));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--pine);text-decoration:none;background:var(--panel);padding:8px 14px;border-radius:999px;box-shadow:0 1px 3px rgba(28,44,36,.12)}
+.nav a:hover{background:#fff}
+section{margin-top:18px}
+.rot{font-family:var(--display);font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 8px 4px}
+h2{font-family:var(--display);font-weight:800;font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+.card{background:var(--panel);border-radius:18px;box-shadow:var(--shadow);padding:16px;min-width:0}
+.mut{color:var(--muted);font-size:13px}
+.msg{font-size:14px;min-height:1.2em}.msg.erro{color:var(--danger);font-weight:600}
+.resumo{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{position:relative;overflow:hidden}
+.kpi b{display:block;font-family:var(--display);font-weight:800;font-size:30px;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.kpi span{display:block;color:var(--muted);font-size:13px;font-weight:600;margin-top:2px}
+.kpi.ouro{background:linear-gradient(135deg,#f8cf5b,#f2b632);color:var(--pine)}
+.kpi.ouro b{font-size:40px}.kpi.ouro span{color:#5b3f05}
+.kpi.verde{background:linear-gradient(135deg,#5b9c50,#2f5f2c);color:#fbf8ee}.kpi.verde span{color:#dcebd5}
+.kpi.azul{background:linear-gradient(135deg,#4f98c6,#3f6f98);color:#fbf8ee}.kpi.azul span{color:#d9e8f3}
+.kpi:not(.ouro):not(.verde):not(.azul)::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--leaf)}
+.kpi.risco::before{background:var(--danger)!important}.kpi.espera::before{background:var(--sun)!important}
+.grade{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:760px){.grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media (min-width:900px){#kpisJog{grid-template-columns:repeat(5,1fr)}}
+.grande{grid-column:1/-1}
 svg{display:block;width:100%;height:auto}
-svg text{fill:var(--mut);font-size:11px}
-.barra{height:10px;border-radius:5px;background:var(--lin);overflow:hidden;margin-top:4px}
-.barra i{display:block;height:100%;background:var(--cor)}
-.barra.alto i{background:var(--bad)}
-.lin{display:flex;justify-content:space-between;gap:8px;font-size:14px;flex-wrap:wrap}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--lin)}
-th{color:var(--mut);font-weight:600;font-size:12px}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.st{font-weight:600}.st.approved{color:var(--ok)}.st.refunded,.st.cancelled{color:var(--bad)}.st.pending{color:var(--cor2)}
-.vazio{color:var(--mut);font-size:14px;padding:8px 0}
-.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:4px}
-.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+svg text{fill:var(--muted);font-size:11px;font-family:var(--texto)}
+svg rect.b{cursor:pointer}
+.detalhe{font-size:13px;font-weight:600;min-height:1.3em;margin-top:6px;color:var(--leaf-deep)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.faixa{display:grid;grid-template-columns:118px 1fr 28px;align-items:center;gap:8px;font-size:14px;margin:8px 0}
+.faixa .tr{height:14px;border-radius:7px;background:var(--chip);overflow:hidden}
+.faixa .tr i{display:block;height:100%;border-radius:7px;background:var(--leaf)}
+.faixa.teto .tr i{background:var(--sun)}
+.faixa b{text-align:right;font-variant-numeric:tabular-nums}
+.lim{margin:12px 0}
+.lim .lin{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:600}
+.barra{height:12px;border-radius:6px;background:var(--chip);overflow:hidden;margin-top:6px}
+.barra i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--leaf),#7bb36a)}
+.barra.alto i{background:linear-gradient(90deg,var(--sun),var(--danger))}
+.compra{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.compra:last-child{border-bottom:0}
+.pilula{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--chip);color:var(--pine)}
+.pilula.approved{background:#dbeed3;color:#245a22}.pilula.refunded,.pilula.cancelled,.pilula.rejected{background:#f6dcd5;color:#8a2f1d}.pilula.pending{background:#fbeab9;color:#7a5606}
+.valor{font-family:var(--display);font-weight:800;font-variant-numeric:tabular-nums}
+.vazio{color:var(--muted);font-size:14px;padding:8px 0}
+#entrar{max-width:420px;margin:0 auto;padding-top:6vh}
+#entrar .card{display:grid;gap:12px;text-align:center}
+#entrar img{width:200px;margin:0 auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+#entrar h1{font-family:var(--display);font-weight:800;font-size:26px;margin:0}
+input{font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--pine);width:100%}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:no-preference){.carrega{animation:p 1s ease-in-out infinite}@keyframes p{50%{opacity:.5}}}
+@media (max-width:760px){.resumo{grid-template-columns:1fr 1fr}.resumo .kpi.ouro{grid-column:1/-1}.topo img{width:84px}.topo h1{font-size:24px}}
+@media (prefers-reduced-motion:no-preference){.carrega{animation:p 1s ease-in-out infinite}@keyframes p{50%{opacity:.55}}}
 </style>
 </head>
 <body>
 <main>
 <section id="entrar" class="card" hidden>
-  <h1>Painel · Brazuka City</h1>
-  <p class="mut">Área do dono. Entre com a sua conta.</p>
-  <button class="pri" id="bGoogle" type="button">Entrar com Google</button>
-  <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="ou digite o seu e-mail">
-  <button id="bEmail" type="button">Receber link por e-mail</button>
-  <p class="msg" id="msgEntrar" role="status"></p>
+  <div class="card">
+    <img src="logo.webp" alt="Brazuka City" width="420" height="367">
+    <h1>Painel do dono</h1>
+    <p class="mut">Entre com a sua conta de administrador.</p>
+    <button class="sol" id="bGoogle" type="button">Entrar com Google</button>
+    <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="ou digite o seu e-mail">
+    <button id="bEmail" type="button">Receber link por e-mail</button>
+    <p class="msg" id="msgEntrar" role="status"></p>
+  </div>
 </section>
 
 <div id="painel" hidden>
-<header>
-  <div><h1>Painel · Brazuka City</h1><div class="mut" id="atualizado" role="status">Carregando…</div></div>
-  <div class="acoes"><button id="bAtualizar" type="button">Atualizar</button><button id="bSair" type="button">Sair</button></div>
+<header class="topo">
+  <img src="logo.webp" alt="Brazuka City" width="420" height="367">
+  <div class="tit"><h1>Painel</h1><div class="sub" id="atualizado" role="status">Carregando…</div></div>
+  <div class="acoes"><button class="sol" id="bAtualizar" type="button">Atualizar</button><button class="fino" id="bSair" type="button">Sair</button></div>
 </header>
+<nav class="nav" aria-label="Seções"><a href="#resumo">Resumo</a><a href="#vendas">Vendas</a><a href="#jogadores">Jogadores</a><a href="#sistema">Sistema</a></nav>
 <p class="msg erro" id="msgPainel" role="alert"></p>
-<section class="kpis" id="kpis"></section>
-<section class="grade">
-  <div class="card"><h2>Vendas por dia</h2><div id="gVendas"></div><div class="leg"><span><i style="background:var(--cor)"></i>Aprovadas</span><span><i style="background:var(--cor2)"></i>Devolvidas</span></div></div>
-  <div class="card"><h2>Contas criadas por dia</h2><div id="gContas"></div></div>
-  <div class="card"><h2>Cidades salvas por tamanho</h2><div class="mut">A demonstração para em 599 moradores.</div><div id="gFaixas"></div></div>
-  <div class="card"><h2>Limites do plano Free (Supabase)</h2><div id="limites"></div><div class="mut">500 MB de banco e 50.000 usuários ativos por mês. Confira os valores atuais no Supabase.</div></div>
+
+<section id="resumo">
+  <p class="rot">Resumo</p>
+  <div class="resumo" id="kpisResumo"></div>
 </section>
-<section class="card"><h2>Últimas compras</h2><div id="ultimas"></div></section>
-<section class="card"><h2>Ainda não aparece aqui</h2><p class="mut">Acessos ao site (Cloudflare Web Analytics) e uso do plano do Cloudflare entram numa próxima etapa. Hoje os acessos você vê no próprio Cloudflare.</p></section>
+
+<section id="vendas">
+  <p class="rot">Vendas</p>
+  <div class="dois" id="kpisVendas"></div>
+  <div class="grade">
+    <div class="card grande"><h2>Vendas por dia</h2><div class="mut">Aprovadas e devolvidas. Toque numa barra para ver o dia.</div><div id="gVendas"></div><div class="detalhe" id="dVendas" role="status"></div><div class="leg"><span><i style="background:var(--leaf)"></i>Aprovadas</span><span><i style="background:var(--sun)"></i>Devolvidas</span></div></div>
+    <div class="card"><h2>Últimas compras</h2><div class="mut">As 10 mais recentes, sem nome de comprador.</div><div id="ultimas"></div></div>
+    <div class="card"><h2>Funil</h2><div class="mut">De conta criada até jogo completo.</div><div id="funil"></div></div>
+  </div>
+</section>
+
+<section id="jogadores">
+  <p class="rot">Jogadores</p>
+  <div class="kpis" id="kpisJog"></div>
+  <div class="grade" style="margin-top:12px">
+    <div class="card"><h2>Contas criadas por dia</h2><div id="gContas"></div><div class="detalhe" id="dContas" role="status"></div></div>
+    <div class="card"><h2>Cidades por tamanho</h2><div class="mut">A demonstração para em 599 moradores.</div><div id="gFaixas"></div></div>
+  </div>
+</section>
+
+<section id="sistema">
+  <p class="rot">Sistema</p>
+  <div class="grade">
+    <div class="card"><h2>Limites do plano Free (Supabase)</h2><div id="limites"></div><div class="mut">500 MB de banco e 50.000 usuários ativos por mês. Confira os valores atuais no Supabase.</div></div>
+    <div class="card"><h2>Ainda não aparece aqui</h2><p class="mut">Acessos ao site (Cloudflare Web Analytics) e uso do plano do Cloudflare entram numa próxima etapa. Hoje os acessos você vê no próprio Cloudflare.</p></div>
+  </div>
+</section>
 </div>
 </main>
 <script>
@@ -88,6 +153,7 @@ const $ = (s) => document.querySelector(s);
 const FMT = new Intl.NumberFormat('pt-BR');
 const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const dm = (d) => String(d).slice(8, 10) + '/' + String(d).slice(5, 7);
+const ROT = { approved: 'Aprovada', pending: 'Pendente', refunded: 'Devolvida', cancelled: 'Cancelada', rejected: 'Recusada' };
 let sessao = null;
 try { sessao = JSON.parse(localStorage.getItem(CH) || 'null'); } catch (e) { sessao = null; }
 function guarda(s) { sessao = s; try { s ? localStorage.setItem(CH, JSON.stringify(s)) : localStorage.removeItem(CH); } catch (e) {} }
@@ -115,8 +181,7 @@ async function renova() {
   } catch (e) { return false; }
 }
 async function chamaPainel() {
-  const r = await fetch(SB + '/rest/v1/rpc/painel', { method: 'POST', headers: { apikey: CHAVE, Authorization: 'Bearer ' + sessao.access_token, 'Content-Type': 'application/json' }, body: '{}' });
-  return r;
+  return fetch(SB + '/rest/v1/rpc/painel', { method: 'POST', headers: { apikey: CHAVE, Authorization: 'Bearer ' + sessao.access_token, 'Content-Type': 'application/json' }, body: '{}' });
 }
 async function carrega() {
   const msg = $('#msgPainel'); msg.textContent = '';
@@ -133,58 +198,72 @@ async function carrega() {
   } finally { $('#atualizado').classList.remove('carrega'); $('#bAtualizar').disabled = false; }
 }
 
-function kpi(rot, val) { return el('div', { className: 'card kpi' }, el('b', { textContent: val }), el('span', { textContent: rot })); }
-function barras(box, rows, x, series, fmtx) {
-  box.replaceChildren();
+function kpi(rot, val, cls) { return el('div', { className: 'card kpi' + (cls ? ' ' + cls : '') }, el('b', { textContent: val }), el('span', { textContent: rot })); }
+// barras verticais; tocar (ou passar o mouse) numa barra mostra o dia por extenso na linha de detalhe
+function barras(box, det, rows, x, series, fmtx) {
+  box.replaceChildren(); det.textContent = '';
   if (!rows.length) { box.append(el('div', { className: 'vazio', textContent: 'Sem registros ainda.' })); return; }
-  const W = 320, H = 170, m = { t: 8, r: 6, b: 24, l: 28 };
+  const W = Math.max(260, Math.round(box.clientWidth || 640)), H = 200, m = { t: 20, r: 8, b: 26, l: 30 };
   const mx = Math.max(1, ...rows.flatMap((r) => series.map((s) => Number(r[s.f]))));
-  const bw = (W - m.l - m.r) / rows.length, sw = bw * 0.7 / series.length;
+  const bw = (W - m.l - m.r) / rows.length, sw = Math.min(34, bw * 0.78 / series.length);
   const s = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'gráfico com ' + rows.length + ' dias' });
   const y = (v) => H - m.b - (v / mx) * (H - m.b - m.t);
-  s.append(svgEl('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: 'var(--lin)' }));
-  const top = svgEl('text', { x: m.l - 4, y: m.t + 8, 'text-anchor': 'end' }); top.textContent = FMT.format(mx); s.append(top);
+  for (const f of [0, 0.5, 1]) { const yy = y(mx * f); s.append(svgEl('line', { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: 'rgba(34,53,44,.12)' })); const tx = svgEl('text', { x: m.l - 5, y: yy + 4, 'text-anchor': 'end' }); tx.textContent = FMT.format(Math.round(mx * f * 10) / 10); s.append(tx); }
+  const mostra = (r) => { det.textContent = (fmtx ? fmtx(r[x]) : r[x]) + ' · ' + series.map((se) => se.l + ': ' + FMT.format(Number(r[se.f]))).join(' · '); };
   rows.forEach((r, i) => {
+    const cx = m.l + i * bw + bw / 2, ini = cx - (sw * series.length) / 2;
     series.forEach((se, k) => {
-      const v = Number(r[se.f]), h = H - m.b - y(v);
-      const rc = svgEl('rect', { x: m.l + i * bw + bw * 0.15 + k * sw, y: y(v), width: Math.max(1, sw - 1), height: Math.max(0, h), fill: se.cor, rx: 2 });
-      const t = svgEl('title', {}); t.textContent = (fmtx ? fmtx(r[x]) : r[x]) + ' · ' + se.l + ': ' + FMT.format(v); rc.append(t); s.append(rc);
+      const v = Number(r[se.f]), h = Math.max(v > 0 ? 3 : 0, H - m.b - y(v));
+      const rc = svgEl('rect', { class: 'b', x: ini + k * sw, y: H - m.b - h, width: Math.max(2, sw - 2), height: h, fill: se.cor, rx: 4, tabindex: 0, 'aria-label': (fmtx ? fmtx(r[x]) : r[x]) + ' ' + se.l + ' ' + v });
+      rc.addEventListener('click', () => mostra(r)); rc.addEventListener('mouseenter', () => mostra(r)); rc.addEventListener('focus', () => mostra(r)); s.append(rc);
+      if (v > 0 && rows.length <= 12) { const t = svgEl('text', { x: ini + k * sw + sw / 2 - 1, y: H - m.b - h - 5, 'text-anchor': 'middle', style: 'font-weight:700;fill:var(--pine)' }); t.textContent = FMT.format(v); s.append(t); }
     });
-    if (rows.length <= 8 || i % Math.ceil(rows.length / 6) === 0) { const tx = svgEl('text', { x: m.l + i * bw + bw / 2, y: H - 8, 'text-anchor': 'middle' }); tx.textContent = fmtx ? fmtx(r[x]) : r[x]; s.append(tx); }
+    if (rows.length <= 8 || i % Math.ceil(rows.length / 7) === 0) { const tx = svgEl('text', { x: cx, y: H - 8, 'text-anchor': 'middle' }); tx.textContent = fmtx ? fmtx(r[x]) : r[x]; s.append(tx); }
   });
-  box.append(s);
+  box.append(s); mostra(rows[rows.length - 1]);
 }
 function limite(box, nome, usado, lim, un) {
   const pct = usado / lim * 100;
   const linha = el('div', { className: 'lin' }, el('span', { textContent: nome }), el('span', { textContent: FMT.format(Math.round(usado * 10) / 10) + ' de ' + FMT.format(lim) + un + ' (' + FMT.format(Math.round(pct * 10) / 10) + '%)' }));
-  const b = el('div', { className: 'barra' + (pct >= 80 ? ' alto' : '') }, el('i', { style: 'width:' + Math.max(1, Math.min(100, pct)) + '%' }));
-  box.append(el('div', { style: 'margin-bottom:12px' }, linha, b));
+  box.append(el('div', { className: 'lim' }, linha, el('div', { className: 'barra' + (pct >= 80 ? ' alto' : '') }, el('i', { style: 'width:' + Math.max(1, Math.min(100, pct)) + '%' }))));
+}
+function passo(box, nome, val, base) {
+  const w = base ? Math.max(val > 0 ? 3 : 0, Math.min(100, val / base * 100)) : 0;
+  box.append(el('div', { className: 'faixa' }, el('span', { textContent: nome }), el('div', { className: 'tr' }, el('i', { style: 'width:' + w + '%' })), el('b', { textContent: FMT.format(val) })));
 }
 function desenha(d) {
+  ultimo = d;
   $('#atualizado').textContent = 'Atualizado às ' + new Date(d.gerado).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  const k = $('#kpis'); k.replaceChildren(
-    kpi('Receita (aprovadas)', BRL.format(Number(d.receita))), kpi('Vendas aprovadas', FMT.format(d.vendas)), kpi('Devoluções', FMT.format(d.devolucoes)),
-    kpi('Pix pendentes', FMT.format(d.pendentes)), kpi('Contas de login', FMT.format(d.contas)), kpi('Com jogo completo', FMT.format(d.completos)),
-    kpi('Cidades na nuvem', FMT.format(d.cidades)), kpi('Jogaram em 24 h', FMT.format(d.ativos_24h)), kpi('Jogaram em 7 dias', FMT.format(d.ativos_7d)),
-    kpi('Conversão', d.contas ? FMT.format(Math.round(d.completos / d.contas * 1000) / 10) + '%' : '—'));
-  barras($('#gVendas'), d.vendas_dia, 'dia', [{ f: 'aprovadas', l: 'Aprovadas', cor: 'var(--cor)' }, { f: 'devolvidas', l: 'Devolvidas', cor: 'var(--cor2)' }], dm);
-  barras($('#gContas'), d.contas_dia, 'dia', [{ f: 'contas', l: 'Contas', cor: 'var(--cor)' }], dm);
-  barras($('#gFaixas'), d.faixas, 'faixa', [{ f: 'cidades', l: 'Cidades', cor: 'var(--cor)' }]);
+  $('#kpisResumo').replaceChildren(
+    kpi('Receita (aprovadas)', BRL.format(Number(d.receita)), 'ouro'),
+    kpi('Vendas aprovadas', FMT.format(d.vendas), 'verde'),
+    kpi('Conversão', d.contas ? FMT.format(Math.round(d.completos / d.contas * 1000) / 10) + '%' : '—', 'azul'));
+  $('#kpisJog').replaceChildren(
+    kpi('Contas de login', FMT.format(d.contas)), kpi('Com jogo completo', FMT.format(d.completos)),
+    kpi('Cidades na nuvem', FMT.format(d.cidades)), kpi('Jogaram em 24 h', FMT.format(d.ativos_24h)), kpi('Jogaram em 7 dias', FMT.format(d.ativos_7d)));
+  $('#kpisVendas').replaceChildren(kpi('Devoluções', FMT.format(d.devolucoes), d.devolucoes ? 'risco' : ''), kpi('Pix pendentes', FMT.format(d.pendentes), d.pendentes ? 'espera' : ''));
+  barras($('#gVendas'), $('#dVendas'), d.vendas_dia, 'dia', [{ f: 'aprovadas', l: 'Aprovadas', cor: '#4f8a45' }, { f: 'devolvidas', l: 'Devolvidas', cor: '#f2b632' }], dm);
+  barras($('#gContas'), $('#dContas'), d.contas_dia, 'dia', [{ f: 'contas', l: 'Contas', cor: '#3f86b8' }], dm);
+  const fx = $('#gFaixas'); fx.replaceChildren(); const mxF = Math.max(1, ...d.faixas.map((f) => Number(f.cidades)));
+  if (!d.faixas.length) fx.append(el('div', { className: 'vazio', textContent: 'Sem cidades salvas ainda.' }));
+  for (const f of d.faixas) { const l = el('div', { className: 'faixa' + (/^599/.test(f.faixa) ? ' teto' : '') }, el('span', { textContent: f.faixa }), el('div', { className: 'tr' }, el('i', { style: 'width:' + Math.max(3, Number(f.cidades) / mxF * 100) + '%' })), el('b', { textContent: FMT.format(f.cidades) })); fx.append(l); }
+  const fu = $('#funil'); fu.replaceChildren(); passo(fu, 'Contas', d.contas, d.contas); passo(fu, 'Jogaram 7 dias', d.ativos_7d, d.contas); passo(fu, 'Jogo completo', d.completos, d.contas);
   const l = $('#limites'); l.replaceChildren();
   limite(l, 'Banco de dados', Number(d.bytes_db) / 1048576, 500, ' MB'); limite(l, 'Usuários ativos', d.contas, 50000, '');
   const u = $('#ultimas'); u.replaceChildren();
   if (!d.ultimas.length) { u.append(el('div', { className: 'vazio', textContent: 'Nenhuma compra ainda.' })); return; }
-  const t = el('table'); t.append(el('thead', {}, el('tr', {}, el('th', { textContent: 'Quando' }), el('th', { textContent: 'Situação' }), el('th', { className: 'n', textContent: 'Valor' }))));
-  const tb = el('tbody'); const rot = { approved: 'Aprovada', pending: 'Pendente', refunded: 'Devolvida', cancelled: 'Cancelada', rejected: 'Recusada' };
-  for (const c of d.ultimas) tb.append(el('tr', {}, el('td', { textContent: new Date(c.criado).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) }), el('td', { className: 'st ' + String(c.status).replace(/[^a-z_]/g, ''), textContent: rot[c.status] || String(c.status) }), el('td', { className: 'n', textContent: BRL.format(Number(c.valor)) })));
-  t.append(tb); u.append(t);
+  for (const c of d.ultimas) {
+    const st = String(c.status).replace(/[^a-z_]/g, '');
+    u.append(el('div', { className: 'compra' }, el('span', { textContent: new Date(c.criado).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) }), el('span', { className: 'pilula ' + st, textContent: ROT[c.status] || String(c.status) }), el('span', { className: 'valor', textContent: BRL.format(Number(c.valor)) })));
+  }
 }
 
+let ultimo = null, tRedim = 0;
+addEventListener('resize', () => { clearTimeout(tRedim); tRedim = setTimeout(() => { if (ultimo && !$('#painel').hidden) desenha(ultimo); }, 200); });
 async function iniciar() {
-  const veio = lerRetorno();
+  lerRetorno();
   if (!sessao || !sessao.access_token) { mostra('entrar'); return; }
   mostra('painel'); await carrega();
-  void veio;
 }
 $('#bGoogle').onclick = () => { location.href = SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname); };
 $('#bEmail').onclick = async () => {
