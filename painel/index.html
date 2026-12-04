@@ -88,7 +88,7 @@ input{font:inherit;font-weight:600;padding:12px;border-radius:14px;border:var(--
 input:focus{outline:0;border-color:var(--ouro2);box-shadow:0 0 0 3px rgba(248,184,16,.35)}
 
 /* abas: cada botão abre só a sua seção */
-.abas{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:16px 0 4px}
+.abas{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin:16px 0 4px}
 .abas button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 11px;border-radius:18px;color:#fff;border-color:var(--aco-b);background:linear-gradient(180deg,var(--aco1),var(--aco2));box-shadow:0 5px 0 var(--aco-b),0 10px 16px rgba(0,0,0,.28),inset 0 3px 0 rgba(255,255,255,.3);text-shadow:0 2px 0 var(--aco-b);font-family:var(--display);font-size:14px;letter-spacing:.02em;position:relative}
 .abas button:active:not(:disabled){box-shadow:0 1px 0 var(--aco-b)}
 .abas button svg{width:26px;height:26px;fill:currentColor;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
@@ -99,7 +99,7 @@ input:focus{outline:0;border-color:var(--ouro2);box-shadow:0 0 0 3px rgba(248,18
 .abas button.on em{background:#fff;color:var(--tinta);border-color:var(--ouro-b)}
 .aba{animation:abaEntra .3s cubic-bezier(.2,1,.3,1) both}
 @keyframes abaEntra{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@media (max-width:760px){.abas{grid-template-columns:repeat(3,1fr)}.abas button{font-size:13px}}
+@media (max-width:760px){.abas{grid-template-columns:repeat(4,1fr)}.abas button span{font-size:12px}.abas button{font-size:13px}}
 .kpis .kpi b,.kpis .kpi.ouro b{font-size:clamp(22px,6.4vw,32px);white-space:nowrap}
 @media (max-width:520px){.faixa{grid-template-columns:92px minmax(40px,1fr) auto}}
 .kpi small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:4px}
@@ -164,6 +164,7 @@ input[type=search]{margin:6px 0 10px}
 </header>
 <nav class="abas" role="tablist" aria-label="Seções do painel">
   <button type="button" role="tab" data-aba="resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zm0 7h6v-5H4zm10 0h6v-9h-6zm0-16v5h6V4z"/></svg><span>Resumo</span></button>
+  <button type="button" role="tab" data-aba="acessos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg><span>Acessos</span><em id="nAce"></em></button>
   <button type="button" role="tab" data-aba="vendas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zm2 2v8h14V8zm7 1.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></svg><span>Vendas</span><em id="nVendas"></em></button>
   <button type="button" role="tab" data-aba="jogadores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3.3 3.1-6 7-6s7 2.7 7 6zm15.5 0c0-2-.8-3.8-2.1-5.1.5-.1 1-.1 1.6-.1 3.3 0 5 2.2 5 5.2z"/></svg><span>Jogadores</span><em id="nJog"></em></button>
   <button type="button" role="tab" data-aba="cidades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l5-3v3l5-3v4h3V3h5v18zm4-3h2v-2H7zm5 0h2v-2h-2zm6 0h2v-2h-2zm0-4h2v-2h-2zm0-4h2V8h-2z"/></svg><span>Cidades</span><em id="nCid"></em></button>
@@ -181,6 +182,20 @@ input[type=search]{margin:6px 0 10px}
     <div class="card grande"><h2>Jogadores ativos por dia</h2><div class="mut">Quem salvou a cidade em cada dia (últimos 14 dias).</div><div id="gAtivos"></div><div class="detalhe" id="dAtivos" role="status"></div></div>
     <div class="card"><h2>Funil</h2><div class="mut">De conta criada até jogo completo.</div><div id="funil"></div></div>
     <div class="card"><h2>Últimas compras</h2><div class="mut">As mais recentes. A lista inteira fica em Vendas.</div><div id="ultimas"></div></div>
+  </div>
+</section>
+
+<section id="acessos" class="aba" role="tabpanel" hidden>
+  <p class="rot">Visitas ao site (Cloudflare)</p>
+  <p class="msg" id="msgAce" role="status"></p>
+  <div class="kpis" id="kpisAce"></div>
+  <div class="grade" style="margin-top:14px">
+    <div class="card grande"><h2>Visitas por dia</h2><div class="mut">Últimos 30 dias, no jogo e no painel. Toque numa barra para ver o dia.</div><div id="gAce"></div><div class="detalhe" id="dAce" role="status"></div></div>
+    <div class="card"><h2>Do clique à compra</h2><div class="mut">Últimos 30 dias: visitas ao site, contas novas e vendas.</div><div id="funilSite"></div></div>
+    <div class="card"><h2>De onde vêm</h2><div class="mut">Site que mandou a visita. "Direto" é link digitado, salvo ou aberto de app (Instagram e WhatsApp quase sempre aparecem assim).</div><div id="gOrigem"></div></div>
+    <div class="card"><h2>Aparelho e navegador</h2><div id="gAparelho"></div><div id="gNavegador" style="margin-top:12px"></div></div>
+    <div class="card"><h2>País</h2><div id="gPais"></div></div>
+    <div class="card grande"><h2>Páginas mais abertas</h2><div id="gPaginas"></div></div>
   </div>
 </section>
 
@@ -240,7 +255,6 @@ input[type=search]{margin:6px 0 10px}
       <p class="msg" id="msgAvisos" role="status"></p>
     </div>
     <div class="card"><h2>Limites do plano Free (Supabase)</h2><div id="limites"></div><div class="mut">500 MB de banco e 50.000 usuários ativos por mês. Confira os valores atuais no Supabase.</div></div>
-    <div class="card grande"><h2>Ainda não aparece aqui</h2><p class="mut">Acessos ao site (Cloudflare Web Analytics) entram numa próxima etapa. Hoje os acessos você vê no próprio Cloudflare.</p></div>
   </div>
 </section>
 </div>
@@ -305,13 +319,14 @@ async function carrega() {
     if (!r.ok) { const t = await r.text(); if (/sem acesso|42501/.test(t)) throw new Error('Esta conta não é administradora do painel.'); throw new Error('Não deu para carregar os dados agora (' + r.status + ').'); }
     desenha(await r.json());
     await carregaDetalhe();
+    carregaAcessos();
   } catch (e) {
     msg.textContent = e.message || 'Não deu para carregar os dados agora.'; $('#atualizado').textContent = 'Sem dados';
   } finally { $('#atualizado').classList.remove('carrega'); $('#bAtualizar').disabled = false; }
 }
 
 // ---------- abas: cada botão do topo abre só a sua seção ----------
-const ABAS = ['resumo', 'vendas', 'jogadores', 'cidades', 'ranking', 'sistema'];
+const ABAS = ['resumo', 'acessos', 'vendas', 'jogadores', 'cidades', 'ranking', 'sistema'];
 let aba = 'resumo';
 try { const a = sessionStorage.getItem('bcp:aba'); if (ABAS.includes(a)) aba = a; } catch (e) {}
 function abre(qual) {
@@ -321,6 +336,7 @@ function abre(qual) {
   for (const id of ABAS) $('#' + id).hidden = id !== qual;
   // gráfico desenhado escondido não sabe a largura: redesenha ao abrir
   if (ultimo) desenha(ultimo);
+  if (ace) desenhaAcessos();
   scrollTo(0, 0);
 }
 for (const b of document.querySelectorAll('.abas [data-aba]')) b.addEventListener('click', () => abre(b.dataset.aba));
@@ -392,6 +408,55 @@ function compraLinha(c, comEmail) {
   if (quem) linha.append(quem);
   linha.append(el('span', { className: 'pilula ' + st, textContent: ROT[c.status] || String(c.status) }), el('span', { className: 'valor', textContent: BRL.format(Number(c.valor)) }));
   return linha;
+}
+
+
+// ---------- acessos ao site (Cloudflare Web Analytics, função painel-acessos) ----------
+let ace = null;
+const APARELHO = { mobile: 'Celular', desktop: 'Computador', tablet: 'Tablet' };
+const NAVEG = { ChromeMobile: 'Chrome (celular)', Chrome: 'Chrome', MobileSafari: 'Safari (iPhone)', Safari: 'Safari', SamsungBrowser: 'Samsung Internet', Firefox: 'Firefox', Edge: 'Edge', ChromeMobileWebView: 'Dentro de app (Instagram, etc.)', FacebookApp: 'Dentro do app do Facebook/Instagram' };
+const PAISES = { BR: 'Brasil', PT: 'Portugal', US: 'Estados Unidos', AR: 'Argentina', JP: 'Japão' };
+function origemNome(h) {
+  h = String(h || '').toLowerCase();
+  if (!h) return 'Direto ou app';
+  if (/instagram/.test(h)) return 'Instagram';
+  if (/(^|\.)google\./.test(h) && !/accounts\.google/.test(h)) return 'Google (busca)';
+  if (/accounts\.google/.test(h)) return 'Volta do login Google';
+  if (/whatsapp|wa\.me/.test(h)) return 'WhatsApp';
+  if (/facebook|fb\.com/.test(h)) return 'Facebook';
+  if (/youtube|youtu\.be/.test(h)) return 'YouTube';
+  if (/tiktok/.test(h)) return 'TikTok';
+  if (/brazukacity|pages\.dev/.test(h)) return 'O próprio site';
+  if (/supabase/.test(h)) return 'Volta do login por e-mail';
+  return h;
+}
+// junta as linhas que viram o mesmo nome (ex.: dois endereços do Google)
+function junta(l, nome) { const m = new Map(); for (const x of l || []) { const k = nome(x.nome); m.set(k, (m.get(k) || 0) + Number(x.visitas)); } return [...m].map(([nome, val]) => ({ nome, val })).sort((a, b) => b.val - a.val); }
+async function carregaAcessos() {
+  try {
+    const r = await fetch(SB + '/functions/v1/painel-acessos', { method: 'POST', headers: { apikey: CHAVE, Authorization: 'Bearer ' + sessao.access_token, 'Content-Type': 'application/json' }, body: '{}' });
+    ace = r.ok ? await r.json() : { ativo: true, erro: true, msg: 'Não deu para buscar as visitas agora (' + r.status + ').' };
+  } catch (e) { ace = { ativo: true, erro: true, msg: 'Não deu para buscar as visitas agora.' }; }
+  desenhaAcessos();
+}
+function desenhaAcessos() {
+  const a = ace || {}, n = (v) => FMT.format(Number(v) || 0), msg = $('#msgAce');
+  msg.textContent = a.msg || ''; msg.className = 'msg' + (a.erro || a.ativo === false ? ' erro' : '');
+  $('#nAce').textContent = a.ativo && !a.erro ? n(a.visitas_24h) : '';
+  if (!a.ativo || a.erro) { for (const id of ['#kpisAce', '#gAce', '#funilSite', '#gOrigem', '#gAparelho', '#gNavegador', '#gPais', '#gPaginas']) $(id).replaceChildren(); $('#dAce').textContent = ''; return; }
+  const d = ultimo || {};
+  $('#kpisAce').replaceChildren(
+    kpi('Visitas em 24 h', n(a.visitas_24h), 'ouro', n(a.paginas_24h) + ' páginas abertas'), kpi('Visitas em 30 dias', n(a.visitas_30d), 'verde'),
+    kpi('Visita que vira conta', pct(d.novos_30d, a.visitas_30d), 'azul', 'contas novas ÷ visitas, 30 dias'), kpi('Visita que vira compra', pct(d.vendas, a.visitas_30d), '', 'vendas aprovadas ÷ visitas'));
+  const m = new Map((a.dias || []).map((x) => [x.dia, x]));
+  const dias = []; for (let i = 29; i >= 0; i--) { const k = new Date(Date.now() - i * 86400000).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }); const x = m.get(k); dias.push({ dia: k, visitas: x ? x.visitas : 0, paginas: x ? x.paginas : 0 }); }
+  barras($('#gAce'), $('#dAce'), dias, 'dia', [{ f: 'visitas', l: 'Visitas', cor: '#f8b810' }], dm);
+  horiz($('#funilSite'), [{ nome: 'Visitas', val: a.visitas_30d }, { nome: 'Contas novas', val: d.novos_30d || 0 }, { nome: 'Vendas', val: d.vendas || 0, teto: true }]);
+  horiz($('#gOrigem'), junta(a.origem, origemNome));
+  horiz($('#gAparelho'), junta(a.aparelho, (x) => APARELHO[x] || x || 'Outro'));
+  horiz($('#gNavegador'), junta(a.navegador, (x) => NAVEG[x] || x || 'Outro'));
+  horiz($('#gPais'), junta(a.pais, (x) => PAISES[x] || x || 'Desconhecido'));
+  horiz($('#gPaginas'), junta(a.paginas, (x) => (x === '/' || x === '/index.html') ? 'O jogo (página inicial)' : /^\/painel/.test(x) ? 'Este painel' : x));
 }
 
 // ---------- totais ----------
