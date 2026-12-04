@@ -17,7 +17,7 @@
 <style>
 :root{--ouro1:#f8e444;--ouro2:#f8b810;--ouro-b:#a86e08;--aco1:#7f9bb8;--aco2:#4a647f;--aco-b:#22374c;--noite1:#5d7790;--noite2:#33485c;--noite-b:#182532;--creme:#fffbe8;--creme-b:#e3d4a6;--tinta:#3b2400;--danger:#c4513a;--ok:#3f7d3a;--pine:#22352c;--muted:#6b6a55;--chip:#f1e7c4;--bw:2px;--display:"Bricolage Grotesque","Montserrat","Trebuchet MS",system-ui,sans-serif;--texto:"Figtree","Montserrat",system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:70px;background:#22374c}
+html{background:#22374c}
 body{margin:0;color:var(--tinta);font:16px/1.4 var(--texto);background:radial-gradient(ellipse at 50% 0%,#5d7f9d 0,#33485c 55%,#22374c 100%) no-repeat;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
 main{max-width:1040px;margin:0 auto;padding:0 14px 48px}
 .topo{background:linear-gradient(180deg,var(--aco1),var(--aco2));border:var(--bw) solid var(--aco-b);border-top:0;border-radius:0 0 28px 28px;padding:calc(env(safe-area-inset-top) + 14px) 18px 18px;margin:0 -2px;box-shadow:0 5px 0 var(--aco-b),0 16px 28px rgba(0,0,0,.35),inset 0 -3px 0 rgba(255,255,255,.18);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -32,11 +32,6 @@ button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--
 button.fino{color:#fff;border-color:var(--aco-b);background:linear-gradient(180deg,var(--noite1),var(--noite2));box-shadow:0 5px 0 var(--noite-b),0 10px 16px rgba(0,0,0,.28),inset 0 3px 0 rgba(255,255,255,.3);text-shadow:0 2px 0 var(--noite-b)}
 button.fino:active:not(:disabled){box-shadow:0 1px 0 var(--noite-b)}
 button:disabled{filter:grayscale(.7) brightness(.95);opacity:.85;cursor:default}
-.nav{position:sticky;top:0;z-index:5;display:flex;gap:10px;overflow-x:auto;padding:14px 4px 10px;margin:0 -14px;padding-left:14px;padding-right:14px;scrollbar-width:none;background:linear-gradient(180deg,rgba(34,55,76,.96) 60%,rgba(34,55,76,0))}
-.nav::-webkit-scrollbar{display:none}
-.nav a{flex:none;font-family:var(--display);font-weight:800;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:#dbe7f2;text-decoration:none;background:linear-gradient(180deg,var(--aco2),var(--noite2));border:var(--bw) solid var(--aco-b);padding:8px 16px;border-radius:999px;box-shadow:0 3px 0 var(--aco-b);transition:transform .1s,box-shadow .1s}
-.nav a:hover{transform:translateY(-2px);box-shadow:0 5px 0 var(--aco-b);color:#fff}
-.nav a.on{background:linear-gradient(180deg,var(--ouro1),var(--ouro2));color:var(--tinta);border-color:var(--ouro-b);box-shadow:0 3px 0 var(--ouro-b)}
 section{margin-top:20px}
 .rot{font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#fffbe8;margin:0 0 10px 6px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 h2{font-family:var(--display);font-weight:800;font-size:19px;margin:0 0 4px;color:var(--aco2)}
@@ -44,7 +39,7 @@ h2{font-family:var(--display);font-weight:800;font-size:19px;margin:0 0 4px;colo
 @keyframes entra{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 .mut{color:var(--muted);font-size:13px;font-weight:600}
 .msg{font-size:14px;min-height:1.2em;color:#fffbe8;font-weight:700}.msg.erro{color:#ffd2c7;font-weight:800}
-.avisos{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;margin-bottom:16px}.avisos h2{margin:0 0 2px}.avisos .msg{grid-column:1/-1;margin:0}@media(max-width:560px){.avisos{grid-template-columns:minmax(0,1fr)}.avisos .acoes{flex-wrap:wrap}}
+.avisos{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 14px;align-items:center}.avisos h2{margin:0 0 2px}.avisos .msg{grid-column:1/-1;margin:0}@media(max-width:560px){.avisos{grid-template-columns:minmax(0,1fr)}.avisos .acoes{flex-wrap:wrap}}
 .card .msg{color:var(--tinta)}.card .msg.erro{color:var(--danger)}
 .resumo{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
@@ -69,7 +64,7 @@ svg rect.b{cursor:pointer}
 .detalhe{font-size:13px;font-weight:800;min-height:1.3em;margin-top:6px;color:var(--aco2)}
 .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--muted);margin-top:6px}
 .leg i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:5px;vertical-align:-1px;border:1.5px solid rgba(0,0,0,.25)}
-.faixa{display:grid;grid-template-columns:118px 1fr 28px;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:9px 0}
+.faixa{display:grid;grid-template-columns:118px minmax(40px,1fr) auto;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:9px 0}
 .faixa .tr{height:16px;border-radius:9px;background:var(--chip);border:1.5px solid var(--creme-b);overflow:hidden}
 .faixa .tr i{display:block;height:100%;border-radius:8px;background:linear-gradient(180deg,var(--aco1),var(--aco2))}
 .faixa.teto .tr i{background:linear-gradient(180deg,var(--ouro1),var(--ouro2))}
@@ -91,6 +86,53 @@ svg rect.b{cursor:pointer}
 #entrar h1{font-family:var(--display);font-weight:800;font-size:26px;margin:0;color:var(--aco2)}
 input{font:inherit;font-weight:600;padding:12px;border-radius:14px;border:var(--bw) solid var(--creme-b);background:#fff;color:var(--tinta);width:100%;box-shadow:inset 0 2px 4px rgba(0,0,0,.08)}
 input:focus{outline:0;border-color:var(--ouro2);box-shadow:0 0 0 3px rgba(248,184,16,.35)}
+
+/* abas: cada botão abre só a sua seção */
+.abas{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:16px 0 4px}
+.abas button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 11px;border-radius:18px;color:#fff;border-color:var(--aco-b);background:linear-gradient(180deg,var(--aco1),var(--aco2));box-shadow:0 5px 0 var(--aco-b),0 10px 16px rgba(0,0,0,.28),inset 0 3px 0 rgba(255,255,255,.3);text-shadow:0 2px 0 var(--aco-b);font-family:var(--display);font-size:14px;letter-spacing:.02em;position:relative}
+.abas button:active:not(:disabled){box-shadow:0 1px 0 var(--aco-b)}
+.abas button svg{width:26px;height:26px;fill:currentColor;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.abas button em{position:absolute;top:6px;right:6px;font-style:normal;font-size:11px;font-weight:800;min-width:22px;padding:2px 6px;border-radius:999px;background:var(--creme);color:var(--aco2);border:1.5px solid var(--aco-b);text-shadow:none}
+.abas button em:empty{display:none}
+.abas button.on{color:var(--tinta);border-color:var(--ouro-b);background:linear-gradient(180deg,var(--ouro1),var(--ouro2));box-shadow:0 5px 0 var(--ouro-b),0 10px 16px rgba(0,0,0,.28),inset 0 3px 0 rgba(255,255,255,.45);text-shadow:0 2px 0 rgba(255,255,255,.55)}
+.abas button.on svg{filter:none}
+.abas button.on em{background:#fff;color:var(--tinta);border-color:var(--ouro-b)}
+.aba{animation:abaEntra .3s cubic-bezier(.2,1,.3,1) both}
+@keyframes abaEntra{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (max-width:760px){.abas{grid-template-columns:repeat(3,1fr)}.abas button{font-size:13px}}
+.kpis .kpi b,.kpis .kpi.ouro b{font-size:clamp(22px,6.4vw,32px);white-space:nowrap}
+@media (max-width:520px){.faixa{grid-template-columns:92px minmax(40px,1fr) auto}}
+.kpi small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:4px}
+.kpi.ouro small{color:#6b4200}.kpi.verde small,.kpi.azul small{color:#dbe7f2}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+button.peq{padding:7px 14px 9px;font-size:14px;border-radius:13px}
+button.mais{width:100%;margin-top:10px}
+input[type=search]{margin:6px 0 10px}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.chip{padding:6px 12px 7px;font-size:13px;border-radius:999px;color:#6b5a2a;background:#f1e7c4;border:2px solid var(--creme-b);box-shadow:0 3px 0 var(--creme-b);text-shadow:none}
+.chip:active:not(:disabled){box-shadow:0 1px 0 var(--creme-b)}
+.chip.on{color:var(--tinta);background:linear-gradient(180deg,var(--ouro1),var(--ouro2));border-color:var(--ouro-b);box-shadow:0 3px 0 var(--ouro-b)}
+.lista{display:grid;gap:10px}
+.jog{background:#fff;border:2px solid var(--creme-b);border-radius:16px;padding:12px 14px;box-shadow:0 3px 0 var(--creme-b)}
+.jtopo{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.apelido{font-family:var(--display);font-weight:800;font-size:17px;color:var(--aco2);margin-right:4px}
+.apelido.sem{color:var(--muted);font-weight:600;font-style:italic;font-size:14px}
+.email{font-weight:700;font-size:14px;color:var(--tinta);word-break:break-all;margin:4px 0 8px;user-select:all}
+.dados{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px}
+.dados small{display:block;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.dados span{font-size:13px;font-weight:700}
+@media (max-width:520px){.dados{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.selo{font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;border:1.5px solid var(--creme-b);background:var(--chip);color:var(--tinta);white-space:nowrap}
+.selo.ouro{background:linear-gradient(180deg,var(--ouro1),var(--ouro2));border-color:var(--ouro-b)}
+.selo.aco{background:var(--aco2);color:#fff;border-color:var(--aco-b)}
+.selo.risco{background:#f6dcd5;color:#8a2f1d;border-color:#e3a99b}
+.selo.leve{background:#eef2f6;color:var(--aco2);border-color:#c9d4df}
+.cid{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:2px dashed var(--creme-b)}
+.cid:last-child{border-bottom:0}
+.pos{font-family:var(--display);font-weight:800;color:var(--aco2);min-width:30px}
+.quem{min-width:0}.quem b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}.quem small{display:block;font-size:12px;font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.compra.com-email{grid-template-columns:auto 1fr auto auto}
+@media (max-width:520px){.compra.com-email{grid-template-columns:1fr auto;}.compra.com-email>span:first-child{grid-column:1/-1;font-size:12px;color:var(--muted)}}
 [hidden]{display:none!important}
 @keyframes logoEntra{from{opacity:0;transform:scale(.6) translateY(-30px)}to{opacity:1;transform:none}}
 @keyframes logoFlutua{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-6px) rotate(.6deg)}}
@@ -120,44 +162,85 @@ input:focus{outline:0;border-color:var(--ouro2);box-shadow:0 0 0 3px rgba(248,18
   <div class="tit"><h1>Painel</h1><div class="sub" id="atualizado" role="status">Carregando…</div></div>
   <div class="acoes"><button class="sol" id="bAtualizar" type="button">Atualizar</button><button class="fino" id="bSair" type="button">Sair</button></div>
 </header>
-<nav class="nav" aria-label="Seções"><a href="#resumo">Resumo</a><a href="#vendas">Vendas</a><a href="#jogadores">Jogadores</a><a href="#sistema">Sistema</a></nav>
+<nav class="abas" role="tablist" aria-label="Seções do painel">
+  <button type="button" role="tab" data-aba="resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zm0 7h6v-5H4zm10 0h6v-9h-6zm0-16v5h6V4z"/></svg><span>Resumo</span></button>
+  <button type="button" role="tab" data-aba="vendas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zm2 2v8h14V8zm7 1.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></svg><span>Vendas</span><em id="nVendas"></em></button>
+  <button type="button" role="tab" data-aba="jogadores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3.3 3.1-6 7-6s7 2.7 7 6zm15.5 0c0-2-.8-3.8-2.1-5.1.5-.1 1-.1 1.6-.1 3.3 0 5 2.2 5 5.2z"/></svg><span>Jogadores</span><em id="nJog"></em></button>
+  <button type="button" role="tab" data-aba="cidades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l5-3v3l5-3v4h3V3h5v18zm4-3h2v-2H7zm5 0h2v-2h-2zm6 0h2v-2h-2zm0-4h2v-2h-2zm0-4h2V8h-2z"/></svg><span>Cidades</span><em id="nCid"></em></button>
+  <button type="button" role="tab" data-aba="ranking"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h4v3a5 5 0 0 1-4.6 5A5 5 0 0 1 13 15.9V18h4v3H7v-3h4v-2.1A5 5 0 0 1 7.6 13 5 5 0 0 1 3 8V5h4zm0 4H5v1a3 3 0 0 0 2 2.8zm10 0v3.8A3 3 0 0 0 19 8V7z"/></svg><span>Ranking</span></button>
+  <button type="button" role="tab" data-aba="sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.8 1.7 1L11 21h4l.4-2.9c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span>Sistema</span></button>
+</nav>
 <p class="msg erro" id="msgPainel" role="alert"></p>
 
-<section id="avisos" class="card avisos">
-  <div><h2>Avisos de venda neste celular</h2><p class="mut" id="avisoTxt">Receba uma notificação a cada venda aprovada, mesmo com o painel fechado.</p></div>
-  <div class="acoes"><button class="sol" id="bAvisos" type="button">Ligar avisos</button><button class="fino" id="bTeste" type="button" hidden>Enviar teste</button></div>
-  <p class="msg" id="msgAvisos" role="status"></p>
-</section>
-
-<section id="resumo">
-  <p class="rot">Resumo</p>
+<section id="resumo" class="aba" role="tabpanel">
+  <p class="rot">Visão geral</p>
   <div class="resumo" id="kpisResumo"></div>
-</section>
-
-<section id="vendas">
-  <p class="rot">Vendas</p>
-  <div class="dois" id="kpisVendas"></div>
-  <div class="grade">
-    <div class="card grande"><h2>Vendas por dia</h2><div class="mut">Aprovadas e devolvidas. Toque numa barra para ver o dia.</div><div id="gVendas"></div><div class="detalhe" id="dVendas" role="status"></div><div class="leg"><span><i style="background:#f8b810"></i>Aprovadas</span><span><i style="background:#c4513a"></i>Devolvidas</span></div></div>
-    <div class="card"><h2>Últimas compras</h2><div class="mut">As 10 mais recentes, sem nome de comprador.</div><div id="ultimas"></div></div>
+  <p class="rot">Hoje</p>
+  <div class="kpis" id="kpisHoje"></div>
+  <div class="grade" style="margin-top:14px">
+    <div class="card grande"><h2>Jogadores ativos por dia</h2><div class="mut">Quem salvou a cidade em cada dia (últimos 14 dias).</div><div id="gAtivos"></div><div class="detalhe" id="dAtivos" role="status"></div></div>
     <div class="card"><h2>Funil</h2><div class="mut">De conta criada até jogo completo.</div><div id="funil"></div></div>
+    <div class="card"><h2>Últimas compras</h2><div class="mut">As mais recentes. A lista inteira fica em Vendas.</div><div id="ultimas"></div></div>
   </div>
 </section>
 
-<section id="jogadores">
-  <p class="rot">Jogadores</p>
+<section id="vendas" class="aba" role="tabpanel" hidden>
+  <p class="rot">Dinheiro</p>
+  <div class="kpis" id="kpisVendas"></div>
+  <div class="grade" style="margin-top:14px">
+    <div class="card grande"><h2>Vendas por dia</h2><div class="mut">Aprovadas e devolvidas. Toque numa barra para ver o dia.</div><div id="gVendas"></div><div class="detalhe" id="dVendas" role="status"></div><div class="leg"><span><i style="background:#f8b810"></i>Aprovadas</span><span><i style="background:#c4513a"></i>Devolvidas</span></div></div>
+    <div class="card"><h2>Vendas por hora do dia</h2><div class="mut">Horário de Brasília. Bom para escolher a hora de postar.</div><div id="gHora"></div><div class="detalhe" id="dHora" role="status"></div></div>
+    <div class="card"><h2>Vendas por preço</h2><div class="mut">Preço cheio e condição especial.</div><div id="gPreco"></div></div>
+    <div class="card grande"><h2>Todas as compras</h2><div class="filtros" id="fCompras"></div><div id="listaCompras" class="lista"></div></div>
+  </div>
+</section>
+
+<section id="jogadores" class="aba" role="tabpanel" hidden>
+  <p class="rot">Contas</p>
   <div class="kpis" id="kpisJog"></div>
-  <div class="grade" style="margin-top:12px">
+  <div class="grade" style="margin-top:14px">
     <div class="card"><h2>Contas criadas por dia</h2><div id="gContas"></div><div class="detalhe" id="dContas" role="status"></div></div>
-    <div class="card"><h2>Cidades por tamanho</h2><div class="mut">A demonstração para em 599 moradores.</div><div id="gFaixas"></div></div>
+    <div class="card"><h2>Como entram</h2><div class="mut">Login por Google ou por link no e-mail.</div><div id="gProv"></div></div>
+    <div class="card grande">
+      <div class="cab"><h2>Contas cadastradas</h2><button class="fino peq" id="bCsv" type="button">Baixar planilha</button></div>
+      <input id="busca" type="search" placeholder="Procurar por apelido ou e-mail" autocomplete="off">
+      <div class="filtros" id="fJog"></div>
+      <div class="mut" id="contaJog"></div>
+      <div id="listaJog" class="lista"></div>
+      <button class="fino mais" id="bMaisJog" type="button" hidden>Mostrar mais</button>
+    </div>
   </div>
 </section>
 
-<section id="sistema">
-  <p class="rot">Sistema</p>
-  <div class="grade">
+<section id="cidades" class="aba" role="tabpanel" hidden>
+  <p class="rot">Cidades na nuvem</p>
+  <div class="kpis" id="kpisCid"></div>
+  <div class="grade" style="margin-top:14px">
+    <div class="card"><h2>Cidades por tamanho</h2><div class="mut">A demonstração para em 599 moradores.</div><div id="gFaixas"></div></div>
+    <div class="card"><h2>Títulos alcançados</h2><div class="mut">Vila, Povoado, Cidade pequena…</div><div id="gTitulo"></div></div>
+    <div class="card"><h2>Modo de jogo</h2><div id="gModo"></div></div>
+    <div class="card"><h2>Mapa e estilo</h2><div id="gMapa"></div><div id="gEstilo" style="margin-top:12px"></div></div>
+    <div class="card grande"><h2>Maiores cidades</h2><input id="buscaCid" type="search" placeholder="Procurar cidade ou dono" autocomplete="off"><div id="listaCid" class="lista"></div><button class="fino mais" id="bMaisCid" type="button" hidden>Mostrar mais</button></div>
+  </div>
+</section>
+
+<section id="ranking" class="aba" role="tabpanel" hidden>
+  <p class="rot">Temporada atual</p>
+  <div class="kpis" id="kpisRank"></div>
+  <div class="card" style="margin-top:14px"><h2>Cidades no Ranqueado</h2><div class="mut">Ordenadas pela maior população da temporada.</div><div id="listaRank" class="lista"></div></div>
+</section>
+
+<section id="sistema" class="aba" role="tabpanel" hidden>
+  <p class="rot">Servidor</p>
+  <div class="kpis" id="kpisSis"></div>
+  <div class="grade" style="margin-top:14px">
+    <div id="avisos" class="card avisos">
+      <div><h2>Avisos de venda neste celular</h2><p class="mut" id="avisoTxt">Receba uma notificação a cada venda aprovada, mesmo com o painel fechado.</p></div>
+      <div class="acoes"><button class="sol" id="bAvisos" type="button">Ligar avisos</button><button class="fino" id="bTeste" type="button" hidden>Enviar teste</button></div>
+      <p class="msg" id="msgAvisos" role="status"></p>
+    </div>
     <div class="card"><h2>Limites do plano Free (Supabase)</h2><div id="limites"></div><div class="mut">500 MB de banco e 50.000 usuários ativos por mês. Confira os valores atuais no Supabase.</div></div>
-    <div class="card"><h2>Ainda não aparece aqui</h2><p class="mut">Acessos ao site (Cloudflare Web Analytics) e uso do plano do Cloudflare entram numa próxima etapa. Hoje os acessos você vê no próprio Cloudflare.</p></div>
+    <div class="card grande"><h2>Ainda não aparece aqui</h2><p class="mut">Acessos ao site (Cloudflare Web Analytics) entram numa próxima etapa. Hoje os acessos você vê no próprio Cloudflare.</p></div>
   </div>
 </section>
 </div>
@@ -197,8 +280,19 @@ async function renova() {
     return true;
   } catch (e) { return false; }
 }
-async function chamaPainel() {
-  return fetch(SB + '/rest/v1/rpc/painel', { method: 'POST', headers: { apikey: CHAVE, Authorization: 'Bearer ' + sessao.access_token, 'Content-Type': 'application/json' }, body: '{}' });
+async function rpc(nome) {
+  return fetch(SB + '/rest/v1/rpc/' + nome, { method: 'POST', headers: { apikey: CHAVE, Authorization: 'Bearer ' + sessao.access_token, 'Content-Type': 'application/json' }, body: '{}' });
+}
+const chamaPainel = () => rpc('painel');
+// listas com apelido e e-mail (painel_detalhe); se falhar, os totais continuam e as listas avisam
+async function carregaDetalhe() {
+  try {
+    let r = await rpc('painel_detalhe');
+    if (r.status === 401 && await renova()) r = await rpc('painel_detalhe');
+    if (!r.ok) throw new Error(String(r.status));
+    det = await r.json();
+  } catch (e) { det = null; }
+  desenhaListas();
 }
 async function carrega() {
   const msg = $('#msgPainel'); msg.textContent = '';
@@ -210,12 +304,52 @@ async function carrega() {
     if (r.status === 403) throw new Error('Esta conta não é administradora do painel.');
     if (!r.ok) { const t = await r.text(); if (/sem acesso|42501/.test(t)) throw new Error('Esta conta não é administradora do painel.'); throw new Error('Não deu para carregar os dados agora (' + r.status + ').'); }
     desenha(await r.json());
+    await carregaDetalhe();
   } catch (e) {
     msg.textContent = e.message || 'Não deu para carregar os dados agora.'; $('#atualizado').textContent = 'Sem dados';
   } finally { $('#atualizado').classList.remove('carrega'); $('#bAtualizar').disabled = false; }
 }
 
-function kpi(rot, val, cls) { return el('div', { className: 'card kpi' + (cls ? ' ' + cls : '') }, el('b', { textContent: val }), el('span', { textContent: rot })); }
+// ---------- abas: cada botão do topo abre só a sua seção ----------
+const ABAS = ['resumo', 'vendas', 'jogadores', 'cidades', 'ranking', 'sistema'];
+let aba = 'resumo';
+try { const a = sessionStorage.getItem('bcp:aba'); if (ABAS.includes(a)) aba = a; } catch (e) {}
+function abre(qual) {
+  if (!ABAS.includes(qual)) qual = 'resumo';
+  aba = qual; try { sessionStorage.setItem('bcp:aba', qual); } catch (e) {}
+  for (const b of document.querySelectorAll('.abas [data-aba]')) { const on = b.dataset.aba === qual; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); }
+  for (const id of ABAS) $('#' + id).hidden = id !== qual;
+  // gráfico desenhado escondido não sabe a largura: redesenha ao abrir
+  if (ultimo) desenha(ultimo);
+  scrollTo(0, 0);
+}
+for (const b of document.querySelectorAll('.abas [data-aba]')) b.addEventListener('click', () => abre(b.dataset.aba));
+
+// ---------- auxiliares ----------
+const TITULOS = ['Vila', 'Povoado', 'Cidade pequena', 'Cidade', 'Metrópole', 'Capital', 'Mega Brazuka'];
+const MODOS = { tranquilo: 'Iniciante', normal: 'Clássico', desafio: 'Ranqueado' };
+const MAPAS = { lago: 'Beira do lago', mar: 'Litoral', interior: 'Interior' };
+const ESTILOS = { classico: 'Tradicional', nordeste: 'Nordeste', mineiro: 'Mineiro' };
+const PROV = { google: 'Google', email: 'E-mail' };
+const pct = (a, b) => b ? FMT.format(Math.round(a / b * 1000) / 10) + '%' : '—';
+const dataHora = (d) => d ? new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+function atras(d) {
+  if (!d) return 'nunca';
+  const s = (Date.now() - new Date(d).getTime()) / 1000;
+  if (s < 90) return 'agora';
+  if (s < 3600) return 'há ' + Math.round(s / 60) + ' min';
+  if (s < 86400) return 'há ' + Math.round(s / 3600) + ' h';
+  const dd = Math.round(s / 86400); return 'há ' + dd + (dd === 1 ? ' dia' : ' dias');
+}
+function kpi(rot, val, cls, dica) { const k = el('div', { className: 'card kpi' + (cls ? ' ' + cls : '') }, el('b', { textContent: val }), el('span', { textContent: rot })); if (dica) k.append(el('small', { textContent: dica })); return k; }
+function selo(txt, cls) { return el('span', { className: 'selo ' + (cls || ''), textContent: txt }); }
+// barras horizontais (faixas, título, modo...): [{nome, val, teto?}]
+function horiz(box, linhas, vazio) {
+  box.replaceChildren();
+  if (!linhas.length) { box.append(el('div', { className: 'vazio', textContent: vazio || 'Sem registros ainda.' })); return; }
+  const mx = Math.max(1, ...linhas.map((l) => Number(l.val)));
+  for (const l of linhas) box.append(el('div', { className: 'faixa' + (l.teto ? ' teto' : '') }, el('span', { textContent: l.nome }), el('div', { className: 'tr' }, el('i', { style: 'width:' + Math.max(Number(l.val) > 0 ? 3 : 0, Number(l.val) / mx * 100) + '%' })), el('b', { textContent: l.txt || FMT.format(l.val) })));
+}
 // barras verticais; tocar (ou passar o mouse) numa barra mostra o dia por extenso na linha de detalhe
 function barras(box, det, rows, x, series, fmtx) {
   box.replaceChildren(); det.textContent = '';
@@ -223,64 +357,201 @@ function barras(box, det, rows, x, series, fmtx) {
   const W = Math.max(260, Math.round(box.clientWidth || 640)), H = 200, m = { t: 20, r: 8, b: 26, l: 30 };
   const mx = Math.max(1, ...rows.flatMap((r) => series.map((s) => Number(r[s.f]))));
   const bw = (W - m.l - m.r) / rows.length, sw = Math.min(34, bw * 0.78 / series.length);
-  const s = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'gráfico com ' + rows.length + ' dias' });
+  const s = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'gráfico com ' + rows.length + ' barras' });
   const y = (v) => H - m.b - (v / mx) * (H - m.b - m.t);
   for (const f of [0, 0.5, 1]) { const yy = y(mx * f); s.append(svgEl('line', { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: 'rgba(59,36,0,.14)' })); const tx = svgEl('text', { x: m.l - 5, y: yy + 4, 'text-anchor': 'end' }); tx.textContent = FMT.format(Math.round(mx * f * 10) / 10); s.append(tx); }
   const mostra = (r) => { det.textContent = (fmtx ? fmtx(r[x]) : r[x]) + ' · ' + series.map((se) => se.l + ': ' + FMT.format(Number(r[se.f]))).join(' · '); };
+  const passoRot = Math.max(1, Math.ceil(rows.length / Math.max(4, Math.floor(W / 56))));
   rows.forEach((r, i) => {
     const cx = m.l + i * bw + bw / 2, ini = cx - (sw * series.length) / 2;
     series.forEach((se, k) => {
       const v = Number(r[se.f]), h = Math.max(v > 0 ? 3 : 0, H - m.b - y(v));
       const rc = svgEl('rect', { class: 'b', x: ini + k * sw, y: H - m.b - h, width: Math.max(2, sw - 2), height: h, fill: se.cor, rx: 4, tabindex: 0, 'aria-label': (fmtx ? fmtx(r[x]) : r[x]) + ' ' + se.l + ' ' + v });
       rc.addEventListener('click', () => mostra(r)); rc.addEventListener('mouseenter', () => mostra(r)); rc.addEventListener('focus', () => mostra(r)); s.append(rc);
-      if (v > 0 && rows.length <= 12) { const t = svgEl('text', { x: ini + k * sw + sw / 2 - 1, y: H - m.b - h - 5, 'text-anchor': 'middle', style: 'font-weight:800;fill:#3b2400' }); t.textContent = FMT.format(v); s.append(t); }
+      if (v > 0 && rows.length <= 14) { const t = svgEl('text', { x: ini + k * sw + sw / 2 - 1, y: H - m.b - h - 5, 'text-anchor': 'middle', style: 'font-weight:800;fill:#3b2400' }); t.textContent = FMT.format(v); s.append(t); }
     });
-    if (rows.length <= 8 || i % Math.ceil(rows.length / 7) === 0) { const tx = svgEl('text', { x: cx, y: H - 8, 'text-anchor': 'middle' }); tx.textContent = fmtx ? fmtx(r[x]) : r[x]; s.append(tx); }
+    if (i % passoRot === 0) { const tx = svgEl('text', { x: cx, y: H - 8, 'text-anchor': 'middle' }); tx.textContent = fmtx ? fmtx(r[x]) : r[x]; s.append(tx); }
   });
   box.append(s); mostra(rows[rows.length - 1]);
 }
 function limite(box, nome, usado, lim, un) {
-  const pct = usado / lim * 100;
-  const linha = el('div', { className: 'lin' }, el('span', { textContent: nome }), el('span', { textContent: FMT.format(Math.round(usado * 10) / 10) + ' de ' + FMT.format(lim) + un + ' (' + FMT.format(Math.round(pct * 10) / 10) + '%)' }));
-  box.append(el('div', { className: 'lim' }, linha, el('div', { className: 'barra' + (pct >= 80 ? ' alto' : '') }, el('i', { style: 'width:' + Math.max(1, Math.min(100, pct)) + '%' }))));
+  const p = usado / lim * 100;
+  const linha = el('div', { className: 'lin' }, el('span', { textContent: nome }), el('span', { textContent: FMT.format(Math.round(usado * 10) / 10) + ' de ' + FMT.format(lim) + un + ' (' + FMT.format(Math.round(p * 10) / 10) + '%)' }));
+  box.append(el('div', { className: 'lim' }, linha, el('div', { className: 'barra' + (p >= 80 ? ' alto' : '') }, el('i', { style: 'width:' + Math.max(1, Math.min(100, p)) + '%' }))));
 }
-function passo(box, nome, val, base) {
-  const w = base ? Math.max(val > 0 ? 3 : 0, Math.min(100, val / base * 100)) : 0;
-  box.append(el('div', { className: 'faixa' }, el('span', { textContent: nome }), el('div', { className: 'tr' }, el('i', { style: 'width:' + w + '%' })), el('b', { textContent: FMT.format(val) })));
+// últimos 14 dias com zero nos dias sem registro
+function dias14(rows, campo) {
+  const m = new Map(rows.map((r) => [r.dia, Number(r[campo])])), out = [];
+  for (let i = 13; i >= 0; i--) { const d = new Date(Date.now() - i * 86400000).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }); out.push({ dia: d, [campo]: m.get(d) || 0 }); }
+  return out;
 }
+function compraLinha(c, comEmail) {
+  const st = String(c.status).replace(/[^a-z_]/g, '');
+  const quem = comEmail ? el('div', { className: 'quem' }, el('b', { textContent: c.apelido || (c.email ? c.email.split('@')[0] : '—') }), el('small', { textContent: c.email || '' })) : null;
+  const linha = el('div', { className: 'compra' + (comEmail ? ' com-email' : '') }, el('span', { textContent: new Date(c.criado).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) }));
+  if (quem) linha.append(quem);
+  linha.append(el('span', { className: 'pilula ' + st, textContent: ROT[c.status] || String(c.status) }), el('span', { className: 'valor', textContent: BRL.format(Number(c.valor)) }));
+  return linha;
+}
+
+// ---------- totais ----------
 function desenha(d) {
   ultimo = d;
   $('#atualizado').textContent = 'Atualizado às ' + new Date(d.gerado).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const n = (v) => FMT.format(Number(v) || 0), din = (v) => BRL.format(Number(v) || 0);
+  $('#nVendas').textContent = n(d.vendas); $('#nJog').textContent = n(d.contas); $('#nCid').textContent = n(d.cidades);
+  // resumo
   $('#kpisResumo').replaceChildren(
-    kpi('Receita (aprovadas)', BRL.format(Number(d.receita)), 'ouro'),
-    kpi('Vendas aprovadas', FMT.format(d.vendas), 'verde'),
-    kpi('Conversão', d.contas ? FMT.format(Math.round(d.completos / d.contas * 1000) / 10) + '%' : '—', 'azul'));
-  $('#kpisJog').replaceChildren(
-    kpi('Contas de login', FMT.format(d.contas)), kpi('Com jogo completo', FMT.format(d.completos)),
-    kpi('Cidades na nuvem', FMT.format(d.cidades)), kpi('Jogaram em 24 h', FMT.format(d.ativos_24h)), kpi('Jogaram em 7 dias', FMT.format(d.ativos_7d)));
-  $('#kpisVendas').replaceChildren(kpi('Devoluções', FMT.format(d.devolucoes), d.devolucoes ? 'risco' : ''), kpi('Pix pendentes', FMT.format(d.pendentes), d.pendentes ? 'espera' : ''));
+    kpi('Receita (aprovadas)', din(d.receita), 'ouro'),
+    kpi('Vendas aprovadas', n(d.vendas), 'verde'),
+    kpi('Conversão', pct(d.completos, d.contas), 'azul'));
+  $('#kpisHoje').replaceChildren(
+    kpi('Contas novas hoje', n(d.novos_hoje)), kpi('Vendas hoje', n(d.vendas_hoje)), kpi('Receita hoje', din(d.receita_hoje)), kpi('Jogaram em 24 h', n(d.ativos_24h)));
+  barras($('#gAtivos'), $('#dAtivos'), dias14(d.ativos_dia || [], 'ativos'), 'dia', [{ f: 'ativos', l: 'Jogadores', cor: '#4a647f' }], dm);
+  horiz($('#funil'), [{ nome: 'Contas', val: d.contas }, { nome: 'Fizeram cidade', val: Math.max(0, d.contas - (d.sem_cidade || 0)) }, { nome: 'Jogaram 7 dias', val: d.ativos_7d }, { nome: 'Jogo completo', val: d.completos, teto: true }]);
+  const u = $('#ultimas'); u.replaceChildren();
+  if (!d.ultimas.length) u.append(el('div', { className: 'vazio', textContent: 'Nenhuma compra ainda.' }));
+  for (const c of d.ultimas.slice(0, 5)) u.append(compraLinha(c, false));
+  // vendas
+  const ticket = d.vendas ? Number(d.receita) / d.vendas : 0;
+  $('#kpisVendas').replaceChildren(
+    kpi('Receita em 7 dias', din(d.receita_7d), 'ouro'), kpi('Receita em 30 dias', din(d.receita_30d), 'verde'),
+    kpi('Ticket médio', d.vendas ? din(ticket) : '—'), kpi('Conversão do Pix', pct(d.vendas, d.pix_criados), '', n(d.pix_criados) + ' Pix gerados'),
+    kpi('Devoluções', n(d.devolucoes), d.devolucoes ? 'risco' : '', din(d.devolvido_valor) + ' devolvidos'), kpi('Pix pendentes', n(d.pendentes), d.pendentes ? 'espera' : ''),
+    kpi('Cancelados', n(d.canceladas)), kpi('Tempo até comprar', d.horas_ate_compra == null ? '—' : (Number(d.horas_ate_compra) < 1 ? Math.round(Number(d.horas_ate_compra) * 60) + ' min' : FMT.format(d.horas_ate_compra) + ' h'), '', 'média, da conta criada ao pagamento'));
   barras($('#gVendas'), $('#dVendas'), d.vendas_dia, 'dia', [{ f: 'aprovadas', l: 'Aprovadas', cor: '#f8b810' }, { f: 'devolvidas', l: 'Devolvidas', cor: '#c4513a' }], dm);
+  const hm = new Map((d.vendas_hora || []).map((h) => [Number(h.hora), Number(h.vendas)]));
+  barras($('#gHora'), $('#dHora'), Array.from({ length: 24 }, (_, h) => ({ hora: h, vendas: hm.get(h) || 0 })), 'hora', [{ f: 'vendas', l: 'Vendas', cor: '#f8b810' }], (h) => h + 'h');
+  horiz($('#gPreco'), (d.por_preco || []).map((p) => ({ nome: din(p.valor), val: p.vendas, txt: n(p.vendas) + ' · ' + din(p.receita), teto: Number(p.valor) < 8 })), 'Nenhuma venda ainda.');
+  // jogadores
+  $('#kpisJog').replaceChildren(
+    kpi('Contas de login', n(d.contas), 'verde'), kpi('Com jogo completo', n(d.completos), 'ouro'),
+    kpi('Novas em 7 dias', n(d.novos_7d)), kpi('Entraram em 24 h', n(d.logaram_24h)), kpi('Entraram em 7 dias', n(d.logaram_7d)),
+    kpi('Jogaram em 7 dias', n(d.ativos_7d)), kpi('Sem nenhuma cidade', n(d.sem_cidade), d.sem_cidade ? 'espera' : '', 'criaram conta e não salvaram'), kpi('Com apelido', n(d.com_apelido), '', 'apelido do ranking'));
   barras($('#gContas'), $('#dContas'), d.contas_dia, 'dia', [{ f: 'contas', l: 'Contas', cor: '#4a647f' }], dm);
-  const fx = $('#gFaixas'); fx.replaceChildren(); const mxF = Math.max(1, ...d.faixas.map((f) => Number(f.cidades)));
-  if (!d.faixas.length) fx.append(el('div', { className: 'vazio', textContent: 'Sem cidades salvas ainda.' }));
-  for (const f of d.faixas) { const l = el('div', { className: 'faixa' + (/^599/.test(f.faixa) ? ' teto' : '') }, el('span', { textContent: f.faixa }), el('div', { className: 'tr' }, el('i', { style: 'width:' + Math.max(3, Number(f.cidades) / mxF * 100) + '%' })), el('b', { textContent: FMT.format(f.cidades) })); fx.append(l); }
-  const fu = $('#funil'); fu.replaceChildren(); passo(fu, 'Contas', d.contas, d.contas); passo(fu, 'Jogaram 7 dias', d.ativos_7d, d.contas); passo(fu, 'Jogo completo', d.completos, d.contas);
+  horiz($('#gProv'), (d.por_provedor || []).map((p) => ({ nome: PROV[p.provedor] || p.provedor, val: p.contas })));
+  // cidades
+  $('#kpisCid').replaceChildren(
+    kpi('Cidades salvas', n(d.cidades), 'verde'), kpi('Moradores somados', n(d.pop_total), 'ouro'),
+    kpi('Média por cidade', n(d.pop_media)), kpi('Maior cidade (moradores)', n(d.maior_pop)), kpi('Cidades por jogador', FMT.format(Number(d.cidades_por_jogador) || 0)));
+  horiz($('#gFaixas'), d.faixas.map((f) => ({ nome: f.faixa, val: f.cidades, teto: /^599/.test(f.faixa) })), 'Sem cidades salvas ainda.');
+  horiz($('#gTitulo'), (d.por_titulo || []).map((t) => ({ nome: TITULOS[t.titulo] || 'Título ' + t.titulo, val: t.cidades })));
+  horiz($('#gModo'), (d.por_modo || []).map((t) => ({ nome: MODOS[t.modo] || t.modo, val: t.cidades, teto: t.modo === 'desafio' })));
+  horiz($('#gMapa'), (d.por_mapa || []).map((t) => ({ nome: MAPAS[t.mapa] || t.mapa, val: t.cidades })));
+  horiz($('#gEstilo'), (d.por_estilo || []).map((t) => ({ nome: ESTILOS[t.estilo] || t.estilo, val: t.cidades })));
+  // ranking
+  const rk = d.ranking || {};
+  $('#kpisRank').replaceChildren(
+    kpi('Temporada', rk.tema || '—', 'ouro', rk.temporada ? rk.temporada.slice(5) + '/' + rk.temporada.slice(0, 4) : ''),
+    kpi('Cidades participando', n(rk.participantes), 'verde'), kpi('Marcadas como suspeitas', n(rk.suspeitos), rk.suspeitos ? 'risco' : ''));
+  // sistema
+  $('#kpisSis').replaceChildren(
+    kpi('Downloads do pacote', n(d.baixas_total), '', n(d.baixas_24h) + ' nas últimas 24 h'), kpi('Celulares com avisos', n(d.aparelhos_avisos)),
+    kpi('Administradores', n(d.admins)), kpi('Tamanho dos saves', FMT.format(Math.round((Number(d.saves_bytes) || 0) / 1024)) + ' KB'));
   const l = $('#limites'); l.replaceChildren();
   limite(l, 'Banco de dados', Number(d.bytes_db) / 1048576, 500, ' MB'); limite(l, 'Usuários ativos', d.contas, 50000, '');
-  const u = $('#ultimas'); u.replaceChildren();
-  if (!d.ultimas.length) { u.append(el('div', { className: 'vazio', textContent: 'Nenhuma compra ainda.' })); return; }
-  for (const c of d.ultimas) {
-    const st = String(c.status).replace(/[^a-z_]/g, '');
-    u.append(el('div', { className: 'compra' }, el('span', { textContent: new Date(c.criado).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) }), el('span', { className: 'pilula ' + st, textContent: ROT[c.status] || String(c.status) }), el('span', { className: 'valor', textContent: BRL.format(Number(c.valor)) })));
-  }
 }
 
+// ---------- listas (apelido, e-mail, compras, cidades) ----------
+let det, filtroJog = 'todos', filtroCompra = 'todas', verJog = 40, verCid = 30;
+const FILTROS_JOG = [['todos', 'Todos'], ['completo', 'Jogo completo'], ['ativos', 'Jogaram em 7 dias'], ['sem', 'Sem cidade'], ['apelido', 'Com apelido']];
+const FILTROS_COMPRA = [['todas', 'Todas'], ['approved', 'Aprovadas'], ['refunded', 'Devolvidas'], ['outras', 'Pendentes e canceladas']];
+function chips(box, lista, atual, ao) {
+  box.replaceChildren(...lista.map(([id, nome]) => { const b = el('button', { type: 'button', className: 'chip' + (id === atual ? ' on' : ''), textContent: nome }); b.dataset.f = id; b.onclick = () => ao(id); return b; }));
+}
+function jogadoresFiltrados() {
+  if (!det) return [];
+  const q = ($('#busca').value || '').trim().toLowerCase(), sete = Date.now() - 7 * 86400000;
+  return det.jogadores.filter((j) => {
+    if (q && !((j.email || '').toLowerCase().includes(q) || (j.apelido || '').toLowerCase().includes(q))) return false;
+    if (filtroJog === 'completo') return j.completo;
+    if (filtroJog === 'ativos') return j.ultimo_jogo && new Date(j.ultimo_jogo).getTime() > sete;
+    if (filtroJog === 'sem') return !Number(j.cidades);
+    if (filtroJog === 'apelido') return !!j.apelido;
+    return true;
+  });
+}
+function cartaoJogador(j) {
+  const topo = el('div', { className: 'jtopo' }, el('b', { className: 'apelido' + (j.apelido ? '' : ' sem'), textContent: j.apelido || 'sem apelido' }));
+  if (j.completo) topo.append(selo('Jogo completo', 'ouro'));
+  if (j.admin) topo.append(selo('Admin', 'aco'));
+  if (j.devolvidas) topo.append(selo('Devolveu', 'risco'));
+  for (const p of String(j.provedor || '').split(', ').filter(Boolean)) topo.append(selo(PROV[p] || p, 'leve'));
+  const dado = (rot, val) => el('div', {}, el('small', { textContent: rot }), el('span', { textContent: val }));
+  return el('div', { className: 'jog' }, topo, el('div', { className: 'email', textContent: j.email || '—' }),
+    el('div', { className: 'dados' },
+      dado('Conta criada', dataHora(j.criado)), dado('Último login', atras(j.ultimo_login)), dado('Último jogo', atras(j.ultimo_jogo)),
+      dado('Cidades', FMT.format(j.cidades) + (Number(j.maior_pop) ? ' · maior ' + FMT.format(j.maior_pop) + ' hab.' : '')),
+      dado('Compras', j.compras_ok ? FMT.format(j.compras_ok) + ' · ' + BRL.format(Number(j.gasto)) : 'nenhuma'),
+      dado('Completo desde', j.completo && j.desde ? dataHora(j.desde) : '—')));
+}
+function desenhaJog() {
+  const box = $('#listaJog'); box.replaceChildren();
+  if (!det) { box.append(el('div', { className: 'vazio', textContent: 'Não deu para carregar a lista de contas agora. Toque em Atualizar.' })); $('#contaJog').textContent = ''; $('#bMaisJog').hidden = true; return; }
+  const lista = jogadoresFiltrados();
+  $('#contaJog').textContent = FMT.format(lista.length) + (lista.length === 1 ? ' conta' : ' contas') + (lista.length > verJog ? ' · mostrando ' + verJog : '');
+  if (!lista.length) box.append(el('div', { className: 'vazio', textContent: 'Nenhuma conta com esse filtro.' }));
+  for (const j of lista.slice(0, verJog)) box.append(cartaoJogador(j));
+  $('#bMaisJog').hidden = lista.length <= verJog;
+}
+function desenhaCompras() {
+  const box = $('#listaCompras'); box.replaceChildren();
+  if (!det) { box.append(el('div', { className: 'vazio', textContent: 'Não deu para carregar as compras agora.' })); return; }
+  const l = det.compras.filter((c) => filtroCompra === 'todas' || (filtroCompra === 'outras' ? !['approved', 'refunded'].includes(c.status) : c.status === filtroCompra));
+  if (!l.length) box.append(el('div', { className: 'vazio', textContent: 'Nenhuma compra com esse filtro.' }));
+  for (const c of l) box.append(compraLinha(c, true));
+}
+function desenhaCid() {
+  const box = $('#listaCid'); box.replaceChildren();
+  if (!det) { box.append(el('div', { className: 'vazio', textContent: 'Não deu para carregar as cidades agora.' })); $('#bMaisCid').hidden = true; return; }
+  const q = ($('#buscaCid').value || '').trim().toLowerCase();
+  const l = det.cidades.filter((c) => !q || (c.nome || '').toLowerCase().includes(q) || (c.dono || '').toLowerCase().includes(q));
+  if (!l.length) box.append(el('div', { className: 'vazio', textContent: 'Nenhuma cidade encontrada.' }));
+  l.slice(0, verCid).forEach((c, i) => box.append(el('div', { className: 'cid' },
+    el('span', { className: 'pos', textContent: (i + 1) + 'º' }),
+    el('div', { className: 'quem' }, el('b', { textContent: c.nome || 'Sem nome' }), el('small', { textContent: c.dono + ' · ' + (TITULOS[c.titulo] || '—') + ' · ' + (MODOS[c.modo] || c.modo || '—') + ' · ' + (MAPAS[c.mapa] || c.mapa || '—') + ' · ' + atras(c.atualizado) })),
+    el('span', { className: 'valor', textContent: FMT.format(c.pop) + ' hab.' }))));
+  $('#bMaisCid').hidden = l.length <= verCid;
+}
+function desenhaRank() {
+  const box = $('#listaRank'); box.replaceChildren();
+  if (!det) { box.append(el('div', { className: 'vazio', textContent: 'Não deu para carregar o ranking agora.' })); return; }
+  if (!det.ranking.length) box.append(el('div', { className: 'vazio', textContent: 'Ninguém no Ranqueado nesta temporada ainda.' }));
+  det.ranking.forEach((r, i) => {
+    const q = el('div', { className: 'quem' }, el('b', { textContent: (r.apelido || 'sem apelido') + ' · ' + (r.nome || 'Sem nome') }), el('small', { textContent: (TITULOS[r.titulo] || '—') + ' · ' + FMT.format(r.feliz) + '% feliz · ' + FMT.format(r.envios) + ' envios' + (r.recusas ? ' · ' + FMT.format(r.recusas) + ' recusados' : '') + ' · ' + atras(r.atualizado) }));
+    const linha = el('div', { className: 'cid' }, el('span', { className: 'pos', textContent: (i + 1) + 'º' }), q, el('span', { className: 'valor', textContent: FMT.format(r.pop_max) + ' hab.' }));
+    if (r.suspeito) q.firstChild.append(' ', selo('Suspeito', 'risco'));
+    box.append(linha);
+  });
+}
+function desenhaListas() {
+  chips($('#fJog'), FILTROS_JOG, filtroJog, (f) => { filtroJog = f; verJog = 40; desenhaListas(); });
+  chips($('#fCompras'), FILTROS_COMPRA, filtroCompra, (f) => { filtroCompra = f; desenhaListas(); });
+  desenhaJog(); desenhaCompras(); desenhaCid(); desenhaRank();
+}
+$('#busca').addEventListener('input', () => { verJog = 40; desenhaJog(); });
+$('#buscaCid').addEventListener('input', () => { verCid = 30; desenhaCid(); });
+$('#bMaisJog').onclick = () => { verJog += 40; desenhaJog(); };
+$('#bMaisCid').onclick = () => { verCid += 30; desenhaCid(); };
+// planilha (CSV) das contas do filtro atual; célula que começa com = + - @ ganha ' para a planilha não executar fórmula
+$('#bCsv').onclick = () => {
+  const l = jogadoresFiltrados(); if (!l.length) return;
+  const cel = (v) => { let s = v == null ? '' : String(v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const cab = ['Apelido', 'E-mail', 'Login por', 'Conta criada', 'Último login', 'Último jogo', 'Cidades', 'Maior cidade', 'Jogo completo', 'Compras', 'Gasto (R$)', 'Devoluções'];
+  const linhas = l.map((j) => [j.apelido, j.email, j.provedor, dataHora(j.criado), dataHora(j.ultimo_login), dataHora(j.ultimo_jogo), j.cidades, j.maior_pop, j.completo ? 'sim' : 'não', j.compras_ok, String(Number(j.gasto).toFixed(2)).replace('.', ','), j.devolvidas].map(cel).join(';'));
+  const blob = new Blob(['﻿' + [cab.map(cel).join(';'), ...linhas].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = el('a', { href: URL.createObjectURL(blob), download: 'brazuka-city-contas-' + new Date().toLocaleDateString('sv-SE') + '.csv' });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
 let ultimo = null, tRedim = 0;
-addEventListener('resize', () => { clearTimeout(tRedim); tRedim = setTimeout(() => { if (ultimo && !$('#painel').hidden) desenha(ultimo); }, 200); });
+let largura = innerWidth;
+// só redesenha quando a largura muda (no celular a barra de endereço muda a altura ao rolar)
+addEventListener('resize', () => { if (innerWidth === largura) return; largura = innerWidth; clearTimeout(tRedim); tRedim = setTimeout(() => { if (ultimo && !$('#painel').hidden) desenha(ultimo); }, 200); });
 async function iniciar() {
   lerRetorno();
   if (!sessao || !sessao.access_token) { mostra('entrar'); return; }
-  mostra('painel'); if (temPush()) estadoAvisos().catch(() => {}); await carrega();
+  mostra('painel'); abre(aba); if (temPush()) estadoAvisos().catch(() => {}); await carrega();
 }
 $('#bGoogle').onclick = () => { location.href = SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname); };
 $('#bEmail').onclick = async () => {
@@ -326,7 +597,7 @@ $('#bAvisos').onclick = async () => {
       try { await rpcAvisos(sub.toJSON(), true); } catch (e) { await sub.unsubscribe(); throw e; }
       m.textContent = 'Pronto! Toque em "Enviar teste" para ver como chega.';
     }
-  } catch (x) { m.className = 'msg erro'; m.textContent = /permiss/.test(x.message) ? 'Sem permissão para notificar. Libere as notificações e tente de novo.' : 'Não deu para mudar os avisos agora (' + (x.name || 'erro') + ': ' + (x.message || '') + ').'; }
+  } catch (x) { m.className = 'msg erro'; m.textContent = /permiss/.test(x.message) ? 'Sem permissão para notificar. Libere as notificações e tente de novo.' : 'Não deu para mudar os avisos agora.'; }
   finally { $('#bAvisos').disabled = false; estadoAvisos(); }
 };
 $('#bTeste').onclick = async () => {
