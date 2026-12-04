@@ -751,7 +751,8 @@ body.cartoon .mode{background:#f1e7c4;color:#6b5a2a;border:2px solid var(--creme
 body.cartoon .mode:hover{background:#f8efd0;color:var(--tinta)}
 body.cartoon .mode.on{background:linear-gradient(180deg,var(--ouro1),var(--ouro2));color:var(--tinta);border-color:var(--ouro-b);box-shadow:0 3px 0 var(--ouro-b)}
 body.cartoon .mode.on.danger{background:linear-gradient(180deg,#e8806a,var(--danger));color:#fff;border-color:#8a2c1b;box-shadow:0 3px 0 #8a2c1b}
-body.cartoon .tabs button{border-radius:999px}
+/* a aba não encolhe (o overflow da ondinha zerava a largura mínima e cortava o nome); as que sobram rolam com o degradê */
+body.cartoon .tabs button{border-radius:999px;flex:none}
 body.cartoon .tabs button.on{background:linear-gradient(180deg,var(--aco1),var(--aco2));color:#fff;box-shadow:0 3px 0 var(--aco-b);text-shadow:0 1px 0 var(--aco-b)}
 body.cartoon .item{background:var(--creme);border:var(--bw) solid var(--creme-b);box-shadow:0 3px 0 var(--creme-b);transition:transform .1s,box-shadow .1s}
 body.cartoon .item:hover{box-shadow:0 5px 0 var(--ouro-b);border-color:var(--ouro2);transform:translateY(-2px)}
@@ -1002,7 +1003,7 @@ body.cartoon .tut-wcard h2{color:var(--aco2)}
 </div>
 <script>document.body.classList.add('cartoon')</script>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.35.0"};</script>
+<script>window.__BUILD_DEMO={versao:"0.35.1"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
