@@ -231,7 +231,7 @@ input[type=search]{margin:6px 0 10px}
   <p class="rot">Cidades na nuvem</p>
   <div class="kpis" id="kpisCid"></div>
   <div class="grade" style="margin-top:14px">
-    <div class="card"><h2>Cidades por tamanho</h2><div class="mut">A demonstração para em 599 moradores.</div><div id="gFaixas"></div></div>
+    <div class="card"><h2>Cidades por tamanho</h2><div class="mut">A demonstração para em 1.499 moradores (os de 599 a 1.498 são da Cidade pequena).</div><div id="gFaixas"></div></div>
     <div class="card"><h2>Títulos alcançados</h2><div class="mut">Vila, Povoado, Cidade pequena…</div><div id="gTitulo"></div></div>
     <div class="card"><h2>Modo de jogo</h2><div id="gModo"></div></div>
     <div class="card"><h2>Mapa e estilo</h2><div id="gMapa"></div><div id="gEstilo" style="margin-top:12px"></div></div>
@@ -499,7 +499,7 @@ function desenha(d) {
   $('#kpisCid').replaceChildren(
     kpi('Cidades salvas', n(d.cidades), 'verde'), kpi('Moradores somados', n(d.pop_total), 'ouro'),
     kpi('Média por cidade', n(d.pop_media)), kpi('Maior cidade (moradores)', n(d.maior_pop)), kpi('Cidades por jogador', FMT.format(Number(d.cidades_por_jogador) || 0)));
-  horiz($('#gFaixas'), d.faixas.map((f) => ({ nome: f.faixa, val: f.cidades, teto: /^599/.test(f.faixa) })), 'Sem cidades salvas ainda.');
+  horiz($('#gFaixas'), d.faixas.map((f) => ({ nome: f.faixa, val: f.cidades, teto: /^1\.499/.test(f.faixa) })), 'Sem cidades salvas ainda.');
   horiz($('#gTitulo'), (d.por_titulo || []).map((t) => ({ nome: TITULOS[t.titulo] || 'Título ' + t.titulo, val: t.cidades })));
   horiz($('#gModo'), (d.por_modo || []).map((t) => ({ nome: MODOS[t.modo] || t.modo, val: t.cidades, teto: t.modo === 'desafio' })));
   horiz($('#gMapa'), (d.por_mapa || []).map((t) => ({ nome: MAPAS[t.mapa] || t.mapa, val: t.cidades })));
