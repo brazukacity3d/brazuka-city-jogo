@@ -681,6 +681,143 @@ body.tut-cine #hud,body.tut-cine #tray,body.tut-cine #cam,body.tut-cine #hint,bo
 .rank-lista .rn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .rank-premios{margin:0 0 6px;padding-left:18px;line-height:1.5}
 @media (max-width:640px){.rank-pos{grid-template-columns:repeat(2,1fr)}}
+
+/* DEC-044: visual cartoon na paleta do logotipo (ouro, azul-aço e creme): botões grossos com borda de baixo, entrada em escada, transições e resposta ao clique */
+body.cartoon{--ouro1:#f8e444;--ouro2:#f8b810;--ouro-b:#a86e08;--aco1:#7f9bb8;--aco2:#4a647f;--aco-b:#22374c;--noite1:#5d7790;--noite2:#33485c;--noite-b:#182532;--creme:#fffbe8;--creme-b:#e3d4a6;--tinta:#3b2400;--bw:2px;--sb:5px}
+/* menu */
+body.cartoon .brand p{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.01em;text-shadow:0 2px 0 rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.4)}
+body.cartoon .brand img{animation:logoEntra .8s cubic-bezier(.2,1.4,.4,1) both,logoFlutua 4s ease-in-out .8s infinite}
+@keyframes logoEntra{from{opacity:0;transform:scale(.6) translateY(-30px)}to{opacity:1;transform:none}}
+@keyframes logoFlutua{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-8px) rotate(.6deg)}}
+body.cartoon .big{--c1:var(--aco1);--c2:var(--aco2);--borda:var(--aco-b);--tx:#fff;--tx2:rgba(255,255,255,.88);
+  position:relative;overflow:hidden;isolation:isolate;border-radius:24px;padding:15px 20px 17px;border:var(--bw) solid var(--borda);
+  background:linear-gradient(180deg,var(--c1) 0%,var(--c2) 100%);
+  box-shadow:0 5px 0 var(--borda),0 14px 24px rgba(0,0,0,.35),inset 0 3px 0 rgba(255,255,255,.45);
+  transition:transform .12s,box-shadow .12s,filter .12s}
+body.cartoon .big b{color:var(--tx);font-size:22px;letter-spacing:.01em;text-shadow:0 2px 0 var(--borda),0 3px 6px rgba(0,0,0,.25)}
+body.cartoon .big small{color:var(--tx2);font-weight:700;text-shadow:0 1px 0 var(--borda)}
+body.cartoon .big::after{content:"";position:absolute;top:0;bottom:0;width:38%;left:-60%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);z-index:-1}
+body.cartoon .big:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 7px 0 var(--borda),0 18px 28px rgba(0,0,0,.38),inset 0 3px 0 rgba(255,255,255,.5);filter:brightness(1.06)}
+body.cartoon .big:hover:not(:disabled)::after{left:130%;transition:left .6s ease}
+body.cartoon .big:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--borda),0 5px 10px rgba(0,0,0,.3),inset 0 3px 0 rgba(255,255,255,.35);filter:brightness(.98)}
+body.cartoon .big.primary{--c1:var(--ouro1);--c2:var(--ouro2);--borda:var(--ouro-b);--tx:var(--tinta);--tx2:#6b4200}
+body.cartoon .big.primary b{text-shadow:0 2px 0 rgba(255,255,255,.6)}
+body.cartoon .big.primary small{text-shadow:0 1px 0 rgba(255,255,255,.5)}
+body.cartoon #btnLoad{--c1:var(--noite1);--c2:var(--noite2);--borda:var(--noite-b)}
+body.cartoon .big:disabled{filter:grayscale(.7) brightness(.95);opacity:.85;box-shadow:0 5px 0 var(--borda),0 10px 18px rgba(0,0,0,.28)}
+body.cartoon #menuMain{gap:16px}
+body.cartoon #menuMain>.big{animation:botaoEntra .55s cubic-bezier(.2,1.3,.4,1) both}
+body.cartoon #menuMain>.big:nth-of-type(1){animation-delay:.10s}body.cartoon #menuMain>.big:nth-of-type(2){animation-delay:.18s}
+body.cartoon #menuMain>.big:nth-of-type(3){animation-delay:.26s}body.cartoon #menuMain>.big:nth-of-type(4){animation-delay:.34s}
+@keyframes botaoEntra{from{opacity:0;transform:translateY(26px) scale(.92)}to{opacity:1;transform:none}}
+body.cartoon .pills .pill-ico{width:46px;height:46px;justify-content:center;padding:0;border-radius:50%;background:linear-gradient(180deg,#fff,var(--creme));color:var(--aco2);border:var(--bw) solid var(--aco-b);box-shadow:0 4px 0 var(--aco-b);backdrop-filter:none;transition:transform .12s,box-shadow .12s}
+body.cartoon .pills .pill-ico:hover{transform:translateY(-3px) rotate(-6deg);box-shadow:0 5px 0 var(--aco-b)}
+body.cartoon .pills .pill-ico:active{transform:translateY(3px);box-shadow:0 1px 0 var(--aco-b)}
+body.cartoon .pills-redes{gap:12px}
+/* abertura */
+body.cartoon #loading{background:radial-gradient(ellipse at 50% 35%,#5d7f9d 0%,#33485c 60%,#182532 100%);gap:18px}
+body.cartoon .load-logo{animation:logoEntra .9s cubic-bezier(.2,1.4,.4,1) both,logoFlutua 3.6s ease-in-out .9s infinite;filter:drop-shadow(0 12px 22px rgba(0,0,0,.5))}
+body.cartoon .load-bar{height:20px;border-radius:12px;background:#182532;border:var(--bw) solid #0e1822;box-shadow:0 4px 0 #0e1822,inset 0 3px 6px rgba(0,0,0,.5);overflow:hidden}
+body.cartoon .load-bar i{border-radius:9px;background:repeating-linear-gradient(115deg,rgba(255,255,255,.28) 0 10px,transparent 10px 20px),linear-gradient(180deg,var(--ouro1),var(--ouro2));background-size:28px 100%,100% 100%;animation:barraAnda .8s linear infinite;transition:width .45s ease}
+@keyframes barraAnda{to{background-position:28px 0,0 0}}
+body.cartoon #loading p{color:#fffbe8;font-weight:700;text-shadow:0 2px 0 rgba(0,0,0,.4);max-width:min(420px,86vw)}
+/* transições entre telas */
+body.cartoon #menu:not([hidden]){animation:telaEntra .4s ease both}
+body.cartoon #maps:not([hidden]),body.cartoon .overlay-page:not([hidden]){animation:telaSobe .38s cubic-bezier(.2,1,.3,1) both}
+body.cartoon #panel:not([hidden]){animation:painelEntra .26s cubic-bezier(.2,1,.3,1) both}
+@keyframes telaEntra{from{opacity:0}to{opacity:1}}
+@keyframes telaSobe{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes painelEntra{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+body.cartoon .map-card,body.cartoon .conta-card,body.cartoon .city-list li{animation:cartaoEntra .45s cubic-bezier(.2,1.2,.4,1) both}
+body.cartoon .map-card:nth-child(2),body.cartoon .city-list li:nth-child(2){animation-delay:.06s}body.cartoon .map-card:nth-child(3),body.cartoon .city-list li:nth-child(3){animation-delay:.12s}
+body.cartoon .map-card:nth-child(4){animation-delay:.18s}body.cartoon .map-card:nth-child(5){animation-delay:.24s}
+@keyframes cartaoEntra{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+/* resposta ao clique: ondinha */
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:translate(-50%,-50%) scale(0);pointer-events:none;animation:onda .55s ease-out forwards;z-index:0}
+@keyframes onda{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+body.cartoon .round,body.cartoon .mode,body.cartoon .seg button,body.cartoon .btn,body.cartoon .tabs button,body.cartoon .item,body.cartoon .pill-ico{position:relative;overflow:hidden}
+/* dentro do jogo */
+body.cartoon .hud-card,body.cartoon .tray,body.cartoon #panel{background:rgba(255,251,232,.97);border:var(--bw) solid var(--aco-b);box-shadow:0 5px 0 var(--aco-b),0 14px 28px rgba(0,0,0,.28)}
+body.cartoon .city-name{color:var(--aco2);font-weight:800}
+body.cartoon .round{background:linear-gradient(180deg,var(--aco1),var(--aco2));color:#fff;border:var(--bw) solid var(--aco-b);box-shadow:0 4px 0 var(--aco-b),0 8px 14px rgba(0,0,0,.25);transition:transform .1s,box-shadow .1s}
+body.cartoon .round:hover{background:linear-gradient(180deg,#9bb4cc,var(--aco2));color:#fff;transform:translateY(-2px);box-shadow:0 4px 0 var(--aco-b),0 10px 16px rgba(0,0,0,.25)}
+body.cartoon .round:active{transform:translateY(3px);box-shadow:0 1px 0 var(--aco-b)}
+body.cartoon .round.on{background:linear-gradient(180deg,var(--ouro1),var(--ouro2));color:var(--tinta);border-color:var(--ouro-b);box-shadow:0 4px 0 var(--ouro-b),0 8px 14px rgba(0,0,0,.25)}
+body.cartoon .seg{background:linear-gradient(180deg,var(--aco2),var(--noite2));border:var(--bw) solid var(--aco-b);box-shadow:0 4px 0 var(--aco-b),0 8px 14px rgba(0,0,0,.25)}
+body.cartoon .seg button{color:#dbe7f2}
+body.cartoon .seg button:hover{background:rgba(255,255,255,.16)}
+body.cartoon .seg button.on{background:linear-gradient(180deg,var(--ouro1),var(--ouro2));color:var(--tinta);box-shadow:0 2px 0 var(--ouro-b)}
+body.cartoon .mode{background:#f1e7c4;color:#6b5a2a;border:2px solid var(--creme-b);box-shadow:0 3px 0 var(--creme-b)}
+body.cartoon .mode:hover{background:#f8efd0;color:var(--tinta)}
+body.cartoon .mode.on{background:linear-gradient(180deg,var(--ouro1),var(--ouro2));color:var(--tinta);border-color:var(--ouro-b);box-shadow:0 3px 0 var(--ouro-b)}
+body.cartoon .mode.on.danger{background:linear-gradient(180deg,#e8806a,var(--danger));color:#fff;border-color:#8a2c1b;box-shadow:0 3px 0 #8a2c1b}
+/* a aba não encolhe (o overflow da ondinha zerava a largura mínima e cortava o nome); as que sobram rolam com o degradê */
+body.cartoon .tabs button{border-radius:999px;flex:none}
+body.cartoon .tabs button.on{background:linear-gradient(180deg,var(--aco1),var(--aco2));color:#fff;box-shadow:0 3px 0 var(--aco-b);text-shadow:0 1px 0 var(--aco-b)}
+body.cartoon .item{background:var(--creme);border:var(--bw) solid var(--creme-b);box-shadow:0 3px 0 var(--creme-b);transition:transform .1s,box-shadow .1s}
+body.cartoon .item:hover{box-shadow:0 5px 0 var(--ouro-b);border-color:var(--ouro2);transform:translateY(-2px)}
+body.cartoon .item.on{background:#fff3c2;border-color:var(--ouro2);box-shadow:0 3px 0 var(--ouro-b),0 0 0 3px rgba(248,184,16,.35)}
+body.cartoon .btn.dark{background:linear-gradient(180deg,var(--aco1),var(--aco2));border:var(--bw) solid var(--aco-b);box-shadow:0 4px 0 var(--aco-b);color:#fff;text-shadow:0 1px 0 var(--aco-b)}
+body.cartoon .btn.dark:hover{background:linear-gradient(180deg,#9bb4cc,var(--aco2))}
+body.cartoon .btn.dark:active{transform:translateY(3px);box-shadow:0 1px 0 var(--aco-b)}
+body.cartoon .btn.soft{background:#f1e7c4;border:2px solid var(--creme-b);box-shadow:0 3px 0 var(--creme-b)}
+body.cartoon .panel-head h3{color:var(--aco2)}
+body.cartoon .switch{background:#cbbf9a}
+body.cartoon .switch[aria-checked="true"]{background:linear-gradient(180deg,var(--ouro1),var(--ouro2))}
+/* telas do menu */
+body.cartoon #maps,body.cartoon .overlay-page{background:radial-gradient(ellipse at 50% 0%,rgba(93,127,157,.96),rgba(34,55,76,.97))}
+body.cartoon .maps-head h2,body.cartoon .overlay-page h2{color:#fffbe8;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+body.cartoon .maps-head p,body.cartoon .overlay-page>p{color:#dbe7f2}
+body.cartoon #mapsBack{background:linear-gradient(180deg,var(--ouro1),var(--ouro2));color:var(--tinta);border:var(--bw) solid var(--ouro-b);box-shadow:0 4px 0 var(--ouro-b);border-radius:14px}
+body.cartoon .mode-opt{background:var(--creme);border:var(--bw) solid var(--creme-b);border-radius:18px;box-shadow:0 4px 0 var(--creme-b);transition:transform .12s,box-shadow .12s}
+body.cartoon .mode-opt:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--creme-b)}
+body.cartoon .mode-opt b{color:var(--aco2)}
+body.cartoon .mode-opt.on{background:#fff3c2;border-color:var(--ouro2);box-shadow:0 4px 0 var(--ouro-b)}
+body.cartoon .map-card{background:var(--creme);border:var(--bw) solid var(--aco-b);border-radius:24px;box-shadow:0 4px 0 var(--aco-b),0 16px 28px rgba(0,0,0,.3)}
+body.cartoon .map-card h3{color:var(--aco2)}
+body.cartoon .pick-tit{color:#fffbe8;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+body.cartoon .estilo-opt{background:var(--creme);border:var(--bw) solid var(--creme-b);border-radius:18px;box-shadow:0 4px 0 var(--creme-b)}
+body.cartoon .estilo-opt b{color:var(--aco2)}
+body.cartoon .estilo-opt.on{background:#fff3c2;border-color:var(--ouro2);box-shadow:0 4px 0 var(--ouro-b)}
+body.cartoon .tut-wcard{background:var(--creme);border:var(--bw) solid var(--aco-b);box-shadow:0 5px 0 var(--aco-b),0 20px 40px rgba(0,0,0,.4);animation:cartaoEntra .5s cubic-bezier(.2,1.2,.4,1) both}
+body.cartoon .tut-wcard h2{color:var(--aco2)}
+/* telas baixas (celular deitado): botões do menu mais compactos para caber sem rolar (T124) */
+@media (max-height:700px){body.cartoon #menuMain{gap:10px}body.cartoon .big{padding:9px 16px 11px;border-radius:18px}body.cartoon .big b{font-size:19px}body.cartoon .big small{font-size:12px}body.cartoon .pills .pill-ico{width:40px;height:40px}}
+@media (max-height:480px){body.cartoon #menuMain{gap:7px}body.cartoon .big{padding:5px 14px 8px;box-shadow:0 3px 0 var(--borda),0 6px 10px rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.4)}body.cartoon .big b{font-size:17px}body.cartoon .big small{display:none}body.cartoon .pills .pill-ico{width:34px;height:34px}}
+/* DEC-045: condição especial ao sair da compra sem pagar */
+#promo{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px));background:rgba(16,28,40,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:telaEntra .25s ease both;overflow:auto}
+.promo-card{width:min(420px,100%);background:#fffbe8;border:2px solid #22374c;border-radius:24px;box-shadow:0 6px 0 #22374c,0 22px 44px rgba(0,0,0,.4);padding:22px 22px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;animation:cartaoEntra .5s cubic-bezier(.2,1.3,.4,1) both}
+.promo-tag{background:linear-gradient(180deg,#f8e444,#f8b810);color:#3b2400;border:2px solid #a86e08;font-weight:800;font-size:13px;padding:3px 12px;border-radius:999px;transform:rotate(-3deg)}
+.promo-card h2{margin:0;font-family:var(--display);font-weight:800;font-size:26px;line-height:1.1;color:#4a647f}
+.promo-card p{margin:0;color:#5b5a4c;font-size:15px;line-height:1.45}
+.promo-preco{display:flex;align-items:baseline;gap:12px}
+.promo-preco s{color:#8a8576;font-weight:700;font-size:18px}
+.promo-preco b{font-family:var(--display);font-weight:800;font-size:44px;color:#22374c;line-height:1}
+.promo-relogio{display:flex;align-items:center;gap:8px;background:#22374c;color:#fffbe8;border-radius:12px;padding:6px 14px}
+.promo-relogio small{font-weight:700;font-size:12px;opacity:.85}
+.promo-relogio b{font-family:var(--display);font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;color:#f8e444}
+.promo-card .big{width:100%}
+.promo-nao{background:none;border:0;color:#6b6a5c;font-weight:700;font-size:14px;text-decoration:underline;padding:6px 10px;min-height:36px}
+.promo-fino{font-size:12px!important;color:#8a8576!important}
+.promo-de{color:#8a8576;font-weight:700;margin-right:4px}
+.promo-faixa{background:#fff3c2;border:1.5px solid #f8b810;border-radius:10px;padding:5px 10px;font-weight:700;color:#6b4200;display:inline-block}
+.promo-faixa b{font-variant-numeric:tabular-nums}
+@media (max-height:480px){.promo-card{padding:12px 16px 8px;gap:6px}.promo-card h2{font-size:20px}.promo-card p{font-size:13px}.promo-preco b{font-size:32px}.promo-tag{font-size:11px}}
+@media (prefers-reduced-motion:reduce){body.cartoon .brand img,body.cartoon .load-logo,body.cartoon #menuMain>.big,body.cartoon .load-bar i,body.cartoon .map-card,body.cartoon .conta-card,body.cartoon .city-list li,body.cartoon #maps,body.cartoon .overlay-page,body.cartoon #panel,body.cartoon #menu{animation:none}}
+
+@media (max-width:700px){body.cartoon{--bw:1.5px}
+ body.cartoon .big{border-radius:20px;padding:12px 16px 14px;box-shadow:0 4px 0 var(--borda),0 9px 16px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.4)}
+ body.cartoon .big:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--borda)}
+ body.cartoon .hud-card,body.cartoon .tray,body.cartoon #panel,body.cartoon .map-card{box-shadow:0 3px 0 var(--aco-b),0 8px 16px rgba(0,0,0,.25)}
+ body.cartoon .round,body.cartoon .seg,body.cartoon .mode,body.cartoon .item,body.cartoon .mode-opt,body.cartoon .estilo-opt,body.cartoon .pills .pill-ico,body.cartoon .btn.dark,body.cartoon .btn.soft{box-shadow:0 2px 0 var(--aco-b)}
+ body.cartoon .mode,body.cartoon .item,body.cartoon .mode-opt,body.cartoon .estilo-opt,body.cartoon .btn.soft{box-shadow:0 2px 0 var(--creme-b)}
+ body.cartoon .round.on,body.cartoon .mode.on,body.cartoon .item.on,body.cartoon .mode-opt.on,body.cartoon .estilo-opt.on{box-shadow:0 2px 0 var(--ouro-b)}
+ /* no celular a borda vira anel de sombra: não ocupa altura e a bandeja segue baixa (T124) */
+ body.cartoon .tray{border-width:0;box-shadow:0 0 0 1.5px var(--aco-b),0 3px 0 1.5px var(--aco-b),0 8px 16px rgba(0,0,0,.25)}
+ body.cartoon .item,body.cartoon .mode{border-width:0;box-shadow:inset 0 0 0 1.5px var(--creme-b),0 2px 0 var(--creme-b)}
+ body.cartoon .item.on{box-shadow:inset 0 0 0 1.5px var(--ouro2),0 2px 0 var(--ouro-b)}
+ body.cartoon .mode.on{box-shadow:inset 0 0 0 1.5px var(--ouro-b),0 2px 0 var(--ouro-b)}
+}
 </style>
 <canvas id="gl" aria-label="Vale em 3D"></canvas>
 <div id="fx"></div>
@@ -773,7 +910,7 @@ body.tut-cine #hud,body.tut-cine #tray,body.tut-cine #cam,body.tut-cine #hint,bo
       <span class="pills-redes">
       <a class="pill pill-ico" id="lnkYoutube" href="https://www.youtube.com/@brazukacity3d" target="_blank" rel="noopener" aria-label="YouTube do Brazuka City" title="YouTube"><span data-i="video"></span></a>
       <a class="pill pill-ico" id="lnkInstagram" href="https://www.instagram.com/brazukacity3d" target="_blank" rel="noopener" aria-label="Instagram do Brazuka City" title="Instagram"><span data-i="camera"></span></a>
-      <a class="pill pill-ico" id="lnkWhatsapp" href="https://chat.whatsapp.com/HyX3FRZIQNvENtqUKeolmC" target="_blank" rel="noopener" aria-label="Grupo do Brazuka City no WhatsApp" title="Grupo no WhatsApp"><span data-i="chat"></span></a>
+      <a class="pill pill-ico" id="lnkWhatsapp" href="https://chat.whatsapp.com/Iv2xw3RaHTaAFcmbXafw4f" target="_blank" rel="noopener" aria-label="Grupo do Brazuka City no WhatsApp" title="Grupo no WhatsApp"><span data-i="chat"></span></a>
       </span>
     </div>
     <div id="menuOculto" hidden>
@@ -883,8 +1020,9 @@ body.tut-cine #hud,body.tut-cine #tray,body.tut-cine #cam,body.tut-cine #hint,bo
     <button class="girar-fica" id="girarFica">Jogar em pé mesmo</button>
   </div>
 </div>
+<script>document.body.classList.add('cartoon')</script>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.34.1"};</script>
+<script>window.__BUILD_DEMO={versao:"0.36.1"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -1084,8 +1222,11 @@ function noiseHit(dur,vol,type,f0,f1,when=0,q=1,dest){
 let lastCoin=0;
 const SFX={
   ok(){return AU.ctx&&prefs.sfx},
-  click(){if(this.ok())tone('sine',920,640,.07,.12)},
-  open(){if(this.ok()){noiseHit(.18,.05,'bandpass',600,2400,0,1.2);tone('sine',520,780,.12,.06)}},
+  // DEC-044: som dos botões e das telas tem chave própria (Sons dos botões), ligada por padrão; o ambiente e as obras seguem em Efeitos e ambiente
+  ui(){return AU.ctx&&prefs.ui!==false},
+  tap(){if(this.ui())tone('triangle',700,980,.06,.10)},
+  click(){if(this.ui())tone('sine',920,640,.07,.12)},
+  open(){if(this.ui()){noiseHit(.18,.05,'bandpass',600,2400,0,1.2);tone('sine',520,780,.12,.06)}},
   place(kind){if(!this.ok())return;
     if(kind==='road'){noiseHit(.16,.22,'lowpass',900,300,0,.8);tone('sine',140,70,.14,.14)}
     else if(kind==='nature'){noiseHit(.12,.12,'bandpass',2500,1200,0,2);tone('triangle',660,990,.09,.06,.02)}
@@ -5994,9 +6135,10 @@ function renderPanel(){const b=$('#panelBody'),title=$('#panelTitle');
       <p class="land-det">${upgradeGain(u.from,u.to).det}</p><p class="land-price"><span class="coin"></span><b>${brl(u.cost)}</b></p>
       ${u.why?`<p class="land-why${unlocked(u.to)?'':' lock'}">${unlocked(u.to)?'':icon('lock')}${esc(u.why)}</p>`:''}<button class="btn dark" id="obraUp"${u.ok?'':' disabled'}>Melhorar</button></div>`:'');
     const bt=$('#obraUp');if(bt)bt.onclick=()=>{if(doUpgrade(i))renderPanel()};return}
-  if(panelKind==='settings'){title.textContent='Ajustes';b.innerHTML=sw('swMusic',prefs.music,'Música')+sw('swCidade',prefs.cidade,'Som da cidade','Trânsito, buzinas, gente conversando, crianças no parque e bichos na roça, baixinho; fica mais alto quando você chega perto.')+sw('swSfx',prefs.sfx,'Efeitos e ambiente','Chuva, neblina e nuvens na tela, passarinhos, grilos e sons de obra. Desligado, o céu fica limpo (o clima de verdade continua no topo e na economia).')+`<div class="setting"><div>Volume</div><input type="range" id="vol" min="0" max="1" step=".05" value="${prefs.vol}" aria-label="Volume"></div>`+sw('swDia',prefs.luz==='dia','Sempre de dia','Melhor para ver o mapa. Desligado, a luz segue o sol de Brasília. A economia usa sempre o sol real.')+sw('swGfx',prefs.gfx==='alto','Gráficos de alta qualidade','Desligue se o jogo ficar lento ou esquentar o celular')+sw('swShadows',prefs.shadows,'Sombras','Desligue se o jogo ficar lento')+sw('swGrid',prefs.grid,'Grade de construção','Aparece ao construir (tecla G)')+(nuvemOk()?`<button class="big" id="setConta"><b>${logado()?'Conta e nuvem':'Entrar na conta'}</b><small>${demoAtiva()?'Jogo completo e cidades na nuvem':'Guarde suas cidades na nuvem'}</small></button><button class="big" id="setRank"><b>Ranking</b><small>Disputa do mês no modo Ranqueado</small></button>`:'')+sw('swEnfeites',enfeitesOn(),'Enfeites das festas','Luzinhas, varais de luz, Papai Noel e fogos no Natal, Carnaval e Festa Junina. As construções de época continuam na bandeja.')+`<div class="setting"><div>Atalhos<small>Botão direito e arrastar gira e inclina · Q/E giram · Espaço pausa a economia · 1, 2, 3 ritmo · X remove · Esc volta a olhar</small></div></div>`;
+  if(panelKind==='settings'){title.textContent='Ajustes';b.innerHTML=sw('swMusic',prefs.music,'Música')+sw('swCidade',prefs.cidade,'Som da cidade','Trânsito, buzinas, gente conversando, crianças no parque e bichos na roça, baixinho; fica mais alto quando você chega perto.')+sw('swUi',prefs.ui!==false,'Sons dos botões','Cliques e telas abrindo. Separado dos efeitos de ambiente.')+sw('swSfx',prefs.sfx,'Efeitos e ambiente','Chuva, neblina e nuvens na tela, passarinhos, grilos e sons de obra. Desligado, o céu fica limpo (o clima de verdade continua no topo e na economia).')+`<div class="setting"><div>Volume</div><input type="range" id="vol" min="0" max="1" step=".05" value="${prefs.vol}" aria-label="Volume"></div>`+sw('swDia',prefs.luz==='dia','Sempre de dia','Melhor para ver o mapa. Desligado, a luz segue o sol de Brasília. A economia usa sempre o sol real.')+sw('swGfx',prefs.gfx==='alto','Gráficos de alta qualidade','Desligue se o jogo ficar lento ou esquentar o celular')+sw('swShadows',prefs.shadows,'Sombras','Desligue se o jogo ficar lento')+sw('swGrid',prefs.grid,'Grade de construção','Aparece ao construir (tecla G)')+(nuvemOk()?`<button class="big" id="setConta"><b>${logado()?'Conta e nuvem':'Entrar na conta'}</b><small>${demoAtiva()?'Jogo completo e cidades na nuvem':'Guarde suas cidades na nuvem'}</small></button><button class="big" id="setRank"><b>Ranking</b><small>Disputa do mês no modo Ranqueado</small></button>`:'')+sw('swEnfeites',enfeitesOn(),'Enfeites das festas','Luzinhas, varais de luz, Papai Noel e fogos no Natal, Carnaval e Festa Junina. As construções de época continuam na bandeja.')+`<div class="setting"><div>Atalhos<small>Botão direito e arrastar gira e inclina · Q/E giram · Espaço pausa a economia · 1, 2, 3 ritmo · X remove · Esc volta a olhar</small></div></div>`;
     $('#swMusic').onclick=()=>{prefs.music=!prefs.music;if(prefs.music)prefs.mute=false;savePrefs();applyAudioPrefs();renderPanel();syncSoundBtn()};
     $('#swCidade').onclick=()=>{prefs.cidade=!prefs.cidade;savePrefs();renderPanel()};
+    $('#swUi').onclick=()=>{prefs.ui=prefs.ui===false;savePrefs();renderPanel();SFX.click()};
     $('#swSfx').onclick=()=>{prefs.sfx=!prefs.sfx;savePrefs();applyAudioPrefs();renderPanel();syncSoundBtn()};
     $('#vol').oninput=e=>{prefs.vol=+e.target.value;savePrefs();applyAudioPrefs()};
     $('#swDia').onclick=()=>{prefs.luz=prefs.luz==='dia'?'real':'dia';savePrefs();renderPanel()};
@@ -6282,6 +6424,10 @@ function exitFullscreen(){const ex=document.exitFullscreen||document.webkitExitF
 function toggleFullscreen(){audioInit();SFX.click();if(!FS_OK){openPanel('telacheia');return}if(fsEl())exitFullscreen();else enterFullscreen()}
 function syncFullBtn(){const on=!!fsEl();$('#btnFull').innerHTML=icon(on?'shrink':'expand');$('#btnFull').title=on?'Sair da tela cheia':'Tela cheia';$('#btnFull').setAttribute('aria-label',$('#btnFull').title);
   $('#pillFull').querySelector('svg').outerHTML=icon(on?'shrink':'expand');$('#pillFullTxt').textContent=on?'Sair da tela cheia':'Tela cheia'}
+// DEC-044: ondinha e som de toque nos botões
+document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('.big,.btn,.round,.mode,.seg button,.tabs button,.item,.pill-ico');if(!el||el.disabled)return;
+  const r=el.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,s=document.createElement('span');s.className='ripple';s.style.cssText=`left:${e.clientX-r.left}px;top:${e.clientY-r.top}px;width:${d}px;height:${d}px`;el.appendChild(s);setTimeout(()=>s.remove(),600);
+  if(el.classList.contains('pill-ico'))SFX.tap()},true);
 // DEC-028: aberto como app (ícone na tela de início) o jogo já ocupa a tela toda: o botão sai
 const APP_MODE=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 // DEC-028: link próprio do jogo (GitHub Pages); dentro da moldura do claude.ai, links novos não abrem, então o painel oferece copiar
@@ -6493,14 +6639,14 @@ function tutFesta(){const fx=$('#fx');if(!fx)return;const cores=['#f2b632','#4f8
 'use strict';
 /* ================= Conta, save na nuvem e jogo completo (DEC-032) =================
    Conta do jogador no Supabase (Google ou link por e-mail), cidades guardadas na nuvem e a venda do jogo completo
-   por R$ 4,90 num pagamento único por Pix (Mercado Pago). Tudo fica desligado até o servidor ser configurado:
+   por R$ 8,90 num pagamento único por Pix (Mercado Pago). Tudo fica desligado até o servidor ser configurado:
    sem `NUVEM.url`, nada disso aparece; com `NUVEM.venda` falso, ninguém tem trava de demonstração.
    O servidor (tabelas e funções) fica em tools/supabase/, com o passo a passo para ligar. */
 
 // configuração: projeto do Supabase em São Paulo (a chave é a pública, "publishable"; a venda continua desligada)
 // DEC-033: no arquivo de demonstração (tools/pago.mjs) o conteúdo pago vem do servidor; ali a venda está sempre ligada
 const BUILD_DEMO=typeof window!=='undefined'&&!!window.__BUILD_DEMO;
-const NUVEM=Object.assign({url:'https://swvsviatoyfsiwldrkat.supabase.co',chave:'sb_publishable_iH2kiU47EXFtArINHR9F3w_SxC9n214',venda:false,preco:4.90,hosts:['brazukacity3d.github.io','brazukacity.com','www.brazukacity.com','localhost','127.0.0.1'],forca:false},(typeof window!=='undefined'&&window.__NUVEM)||{});
+const NUVEM=Object.assign({url:'https://swvsviatoyfsiwldrkat.supabase.co',chave:'sb_publishable_iH2kiU47EXFtArINHR9F3w_SxC9n214',venda:false,preco:8.90,promo:4.90,hosts:['brazukacity3d.github.io','brazukacity.com','www.brazukacity.com','localhost','127.0.0.1'],forca:false},(typeof window!=='undefined'&&window.__NUVEM)||{});
 if(BUILD_DEMO)NUVEM.venda=true;
 // a página do jogo no claude.ai não deixa falar com outros servidores: a conta só aparece no link próprio
 const nuvemOk=()=>!!(NUVEM.url&&NUVEM.chave&&(NUVEM.forca||NUVEM.hosts.includes(location.hostname)));
@@ -6538,15 +6684,40 @@ async function sair(){try{if(logado())await nuvem('/auth/v1/logout',{method:'POS
 const uid=()=>CONTA.sessao&&CONTA.sessao.user&&CONTA.sessao.user.id;
 
 /* ---------- jogo completo ---------- */
-async function lerJogador(){if(!logado()||!uid())return null;try{const r=await nuvem(`/rest/v1/jogadores?select=completo,desde&user_id=eq.${uid()}`);CONTA.jogador=r&&r[0]||{completo:false};
+async function lerJogador(){if(!logado()||!uid())return null;try{const r=await nuvem(`/rest/v1/jogadores?select=completo,desde,promo_ate&user_id=eq.${uid()}`);CONTA.jogador=r&&r[0]||{completo:false};
     marcaCompleto(!!CONTA.jogador.completo)}catch(e){}return CONTA.jogador}
 function marcaCompleto(v){const antes=CONTA.completo;CONTA.completo=v;store.set('bc:completo',v);if(v&&BUILD_DEMO&&!PACOTE.carregado)baixarPacote();if(v&&!antes){if(typeof renderItems==='function'&&game.active)renderItems();renderPillConta()}}
 // cria o Pix no servidor (função criar-pix) e espera a confirmação do pagamento
-async function pagarPix(){if(!logado())throw new Error('Entre na sua conta para comprar.');const r=await nuvem('/functions/v1/criar-pix',{method:'POST',body:{}});
-  CONTA.pix={id:r.id,qr:r.qr_code,img:r.qr_code_base64,expira:r.expira||null,t0:Date.now()};renderConta();esperarPagamento();return CONTA.pix}
+async function pagarPix(promo){if(!logado())throw new Error('Entre na sua conta para comprar.');const r=await nuvem('/functions/v1/criar-pix',{method:'POST',body:promo?{promo:true}:{}});
+  CONTA.pix={valor:r.valor||(promo?NUVEM.promo:NUVEM.preco),id:r.id,qr:r.qr_code,img:r.qr_code_base64,expira:r.expira||null,t0:Date.now()};renderConta();esperarPagamento();return CONTA.pix}
 function esperarPagamento(){clearInterval(CONTA.poll);CONTA.poll=setInterval(async()=>{if(!CONTA.pix){clearInterval(CONTA.poll);return}
   const j=await lerJogador();if(j&&j.completo){clearInterval(CONTA.poll);CONTA.pix=null;renderConta();if(typeof news==='function'&&game.active)news('Jogo completo liberado! Obrigado por apoiar o Brazuka City.');toast('Pronto! O jogo completo está liberado.')}
   else if(Date.now()-CONTA.pix.t0>30*60*1000){clearInterval(CONTA.poll);CONTA.pix=null;renderConta()}},+(NUVEM.pollMs||5000))}
+
+/* ---------- condição especial (DEC-045) ----------
+   Quem entra na compra, não paga e sai recebe, uma vez por conta, o jogo completo por R$ 4,90 durante 10 minutos.
+   O prazo é aberto e guardado pelo servidor (criar-pix, acao 'promo'); aqui só se mostra o relógio. */
+const promoAte=()=>{const a=CONTA.jogador&&CONTA.jogador.promo_ate;return a?Date.parse(a):0};
+const promoAtiva=()=>!CONTA.completo&&promoAte()>Date.now();
+const relogioPromo=()=>{const s=Math.max(0,Math.ceil((promoAte()-Date.now())/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+// pode oferecer: venda ligada, logado, sem jogo completo, sem Pix gerado e a conta nunca recebeu a condição
+const podePromo=()=>nuvemOk()&&NUVEM.venda&&logado()&&!CONTA.completo&&!CONTA.pix&&CONTA.jogador&&!CONTA.jogador.promo_ate&&!CONTA.promoPedida;
+function tickPromo(){clearInterval(CONTA.promoT);CONTA.promoT=setInterval(()=>{const ativa=promoAtiva();
+  document.querySelectorAll('[data-relogio]').forEach(e=>e.textContent=relogioPromo());
+  if(!ativa){clearInterval(CONTA.promoT);const m=$('#promo');if(m)m.remove();if(!CONTA.pix)renderConta()}},500)}
+async function abrirPromo(){CONTA.promoPedida=true;let r;try{r=await nuvem('/functions/v1/criar-pix',{method:'POST',body:{acao:'promo'}})}catch(e){return false}
+  if(!r||!r.promo_ate)return false;CONTA.jogador=Object.assign(CONTA.jogador||{},{promo_ate:r.promo_ate});if(!promoAtiva())return false;
+  const de=brl(NUVEM.preco,true),por=brl(NUVEM.promo,true),m=document.createElement('section');m.id='promo';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','promoTit');
+  m.innerHTML=`<div class="promo-card"><span class="promo-tag">Espera aí!</span><h2 id="promoTit">Uma condição especial pra você</h2>
+    <p>A gente sabe que você curtiu construir a sua cidade. Por isso, antes de você ir, liberamos o jogo completo por um preço especial, que só aparece uma vez.</p>
+    <div class="promo-preco"><s>${de}</s><b>${por}</b></div>
+    <div class="promo-relogio"><small>Termina em</small><b data-relogio>${relogioPromo()}</b></div>
+    <button class="big primary" id="promoSim"><b>Quero por ${por}</b><small>Pagamento único por Pix</small></button>
+    <button class="promo-nao" id="promoNao">Não, obrigado</button><p class="promo-fino">Vale uma vez só nesta conta.</p></div>`;
+  document.body.appendChild(m);tickPromo();if(typeof SFX!=='undefined')SFX.open();
+  $('#promoSim').onclick=()=>{m.remove();abrirConta()};
+  $('#promoNao').onclick=()=>{m.remove();fecharConta()};
+  return true}
 
 /* ---------- cidades na nuvem ---------- */
 async function guardarNaNuvem(ids){if(!logado()||!uid())return 0;const L=cityList().filter(e=>!ids||ids.includes(e.id));let n=0;
@@ -6564,13 +6735,14 @@ function nuvemDepoisDeSalvar(){if(!logado()||!game.active||!W)return;
 
 /* ---------- tela da conta ---------- */
 function abrirConta(motivo){$('#menu').hidden=true;$('#conta').hidden=false;CONTA.motivo=motivo||null;renderConta();if(logado())lerJogador().then(renderConta)}
-function fecharConta(){$('#conta').hidden=true;CONTA.motivo=null;if(!game.active)$('#menu').hidden=false}
+function fecharConta(){if(podePromo()){$('#conta').hidden=true;abrirPromo().then(ok=>{if(!ok)fecharConta()});return}
+  $('#conta').hidden=true;CONTA.motivo=null;if(!game.active)$('#menu').hidden=false}
 // aviso de "isso é do jogo completo" (abre a conta na parte da compra)
 function ofertaCompleto(motivo){if(!demoAtiva())return false;abrirConta(motivo);return true}
 const LIBERA=['Todos os títulos, da Vila à Mega Brazuka (sem limite de 599 moradores)','Todas as construções, os mundos prontos e os terrenos à venda','Até 12 cidades salvas','Os estilos Nordeste e Mineiro e os que vierem','As construções do Natal, do Carnaval e da Festa Junina','O modo Ranqueado: ranking do mês e prêmios exclusivos'];
 async function renderConta(){const box=$('#contaBody');if(!box||$('#conta').hidden)return;
   if(!nuvemOk()){box.innerHTML=`<div class="conta-card"><p>A conta e a compra funcionam no link próprio do jogo (brazukacity.com).</p></div>`;return}
-  const comp=CONTA.completo,venda=NUVEM.venda,preco=brl(NUVEM.preco,true);let h='';
+  const comp=CONTA.completo,venda=NUVEM.venda,promo=promoAtiva()&&!(CONTA.pix&&CONTA.pix.valor>NUVEM.promo),preco=brl(promo?NUVEM.promo:NUVEM.preco,true);let h='';if(promo)tickPromo();
   if(CONTA.motivo)h+=`<div class="conta-aviso">Isso faz parte do jogo completo: <b>${esc(CONTA.motivo)}</b>.</div>`;
   if(!logado()){h+=`<div class="conta-card"><h3>Entrar</h3><p>Com a conta, suas cidades ficam guardadas na nuvem e você continua de outro aparelho.</p>
       <button class="big primary" id="contaGoogle"><b>Entrar com Google</b></button>
@@ -6578,7 +6750,7 @@ async function renderConta(){const box=$('#contaBody');if(!box||$('#conta').hidd
   else{const u=CONTA.sessao.user||{};h+=`<div class="conta-card"><h3>Sua conta</h3><p>${esc(u.email||'Conta conectada')} · <b id="contaStatus">${comp?'Jogo completo':venda?'Demonstração':'Conta conectada'}</b></p>
       <div class="conta-row"><button class="big" id="contaGuardar"><b>Guardar minhas cidades na nuvem</b><small>${CONTA.ultimo?'Guardado agora há pouco':'Também guarda sozinho quando você salva'}</small></button><button class="big" id="contaSair"><b>Sair</b></button></div>
       <h4>Na nuvem</h4><div id="contaNuvem" class="conta-lista"><p class="conta-msg">Carregando…</p></div></div>`}
-  if(venda&&!comp){h+=`<div class="conta-card conta-venda"><h3>Jogo completo por ${preco}</h3><p>Pagamento único por Pix. Sem assinatura: é seu para sempre, com tudo o que vier depois.</p><div class="conta-rank"><b>Modo Ranqueado</b><p>Dispute todo mês com outros jogadores. Seu apelido entra no ranking e, no fim de cada temporada, os melhores levam prêmios exclusivos da temporada, como títulos e medalhas que nunca mais voltam.</p><small>Os prêmios são visuais e não mudam a economia do jogo.</small></div><ul>${LIBERA.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+  if(venda&&!comp){h+=`<div class="conta-card conta-venda"><h3>Jogo completo por ${promo?`<s class="promo-de">${brl(NUVEM.preco,true)}</s> `:''}${preco}</h3>${promo?`<p class="promo-faixa">Condição especial · termina em <b data-relogio>${relogioPromo()}</b></p>`:''}<p>Pagamento único por Pix. Sem assinatura: é seu para sempre, com tudo o que vier depois.</p><div class="conta-rank"><b>Modo Ranqueado</b><p>Dispute todo mês com outros jogadores. Seu apelido entra no ranking e, no fim de cada temporada, os melhores levam prêmios exclusivos da temporada, como títulos e medalhas que nunca mais voltam.</p><small>Os prêmios são visuais e não mudam a economia do jogo.</small></div><ul>${LIBERA.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
     if(CONTA.pix){h+=`<div class="pix"><img id="pixImg" alt="QR Code do Pix" src="data:image/png;base64,${esc(CONTA.pix.img||'')}"><div><p>Abra o app do seu banco, escolha <b>Pix › Ler QR Code</b> ou use o Pix copia e cola:</p><textarea id="pixCodigo" readonly rows="3">${esc(CONTA.pix.qr||'')}</textarea><button class="big" id="pixCopiar"><b>Copiar código</b></button><p class="conta-msg" id="pixEspera" role="status">Aguardando o pagamento… O jogo libera sozinho assim que o Pix cair.</p></div></div>`}
     else h+=`<label class="conta-chk"><input type="checkbox" id="contaMaior"> Tenho 18 anos ou mais</label><button class="big primary" id="contaPagar" ${logado()?'':'disabled'}><b>Pagar ${preco} com Pix</b><small>${logado()?'O QR Code aparece aqui':'Entre na sua conta primeiro'}</small></button><p class="conta-msg" id="contaPagarMsg" role="status"></p><p class="conta-fino">Arrependeu? Em até 7 dias devolvemos o valor (Código de Defesa do Consumidor, art. 49).</p>`;
     h+=`</div>`}
@@ -6595,7 +6767,7 @@ function ligaConta(){const on=(s,f)=>{const el=$(s);if(el)el.onclick=f};
   on('#contaPagar',async()=>{const m=$('#contaPagarMsg'),bt=$('#contaPagar');if(!$('#contaMaior').checked){m.textContent='A compra é só para maiores de 18 anos.';return}
     // gerando: botão trava com uma roda girando até o QR Code chegar (ou o erro voltar o botão ao normal)
     const antes=bt.innerHTML;bt.classList.add('gerando');bt.disabled=true;bt.setAttribute('aria-busy','true');bt.innerHTML='<b><span class="roda" aria-hidden="true"></span>Gerando o seu Pix…</b><small>Aguarde um instante, o QR Code já vem</small>';m.textContent='';
-    try{await pagarPix()}catch(e){bt.classList.remove('gerando');bt.disabled=false;bt.removeAttribute('aria-busy');bt.innerHTML=antes;m.textContent=e.message||'Não deu para gerar o Pix agora.'}});
+    try{await pagarPix(promoAtiva())}catch(e){if(e&&/terminou/.test(e.message||'')){CONTA.jogador.promo_ate=new Date(0).toISOString()}bt.classList.remove('gerando');bt.disabled=false;bt.removeAttribute('aria-busy');bt.innerHTML=antes;m.textContent=e.message||'Não deu para gerar o Pix agora.'}});
   on('#pixCopiar',async()=>{try{await navigator.clipboard.writeText(CONTA.pix.qr);toast('Código copiado.')}catch(e){const t=$('#pixCodigo');t.select();toast('Selecionei o código: copie com Ctrl+C.')}})}
 // botão da conta no menu (só aparece com o servidor ligado)
 function renderPillConta(){const p=$('#pillConta');if(!p)return;p.hidden=!nuvemOk();if(p.hidden)return;$('#pillContaTxt').textContent=logado()?(CONTA.completo||!NUVEM.venda?'Sua conta':'Jogo completo'):'Entrar';
@@ -6796,8 +6968,11 @@ async function boot(hotData){
   // BUG-036: o fundo do menu olha para a vila (m.col/m.row estão na área inicial)
   cam.target.set(m.col+OFF-HALF+2,0,m.row+OFF-HALF);cam.zoom=1;
   $('#loadBar').style.width='100%';
+  // DEC-044: dica sorteada na abertura
+  {const dicas=['Dica: a chuva faz todas as plantações crescerem mais rápido.','Dica: moradores felizes pagam mais e chegam mais rápido.','Dica: ligue as ruas antes de construir casas e comércios.','Dica: casas perto de parques e praças deixam a cidade mais feliz.','Dica: arraste com o botão direito para girar e inclinar a câmera.','Dica: cada título novo libera construções novas na bandeja.'];const t=$('#loadTip');if(t)t.textContent=dicas[Math.floor(Math.random()*dicas.length)]}
   applyShadows();syncSoundBtn();refreshMenu();$('#menu').hidden=false;iniciaConta();iniciaRanking();
-  setTimeout(()=>{$('#loading').style.opacity='0';setTimeout(()=>$('#loading').remove(),500)},250);
+  // DEC-044: a abertura fica pelo menos 1,6 s no primeiro acesso (nos testes, 0,25 s)
+  setTimeout(()=>{$('#loading').style.opacity='0';setTimeout(()=>$('#loading').remove(),500)},Math.max(250,(navigator.webdriver?250:1600)-performance.now()));
   requestAnimationFrame(frame);
   RV.booted=true;
   if(hotData&&hotData.save){try{startGame(deserialize(hotData.save),false)}catch(e){}}
