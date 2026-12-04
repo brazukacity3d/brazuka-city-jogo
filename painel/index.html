@@ -88,7 +88,7 @@ input{font:inherit;font-weight:600;padding:12px;border-radius:14px;border:var(--
 input:focus{outline:0;border-color:var(--ouro2);box-shadow:0 0 0 3px rgba(248,184,16,.35)}
 
 /* abas: cada botão abre só a sua seção */
-.abas{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin:16px 0 4px}
+.abas{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin:16px 0 4px}
 .abas button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 11px;border-radius:18px;color:#fff;border-color:var(--aco-b);background:linear-gradient(180deg,var(--aco1),var(--aco2));box-shadow:0 5px 0 var(--aco-b),0 10px 16px rgba(0,0,0,.28),inset 0 3px 0 rgba(255,255,255,.3);text-shadow:0 2px 0 var(--aco-b);font-family:var(--display);font-size:14px;letter-spacing:.02em;position:relative}
 .abas button:active:not(:disabled){box-shadow:0 1px 0 var(--aco-b)}
 .abas button svg{width:26px;height:26px;fill:currentColor;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
@@ -133,6 +133,17 @@ input[type=search]{margin:6px 0 10px}
 .quem{min-width:0}.quem b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}.quem small{display:block;font-size:12px;font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .compra.com-email{grid-template-columns:auto 1fr auto auto}
 @media (max-width:520px){.compra.com-email{grid-template-columns:1fr auto;}.compra.com-email>span:first-child{grid-column:1/-1;font-size:12px;color:var(--muted)}}
+.troca{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted);margin:2px 0 4px}
+.troca input{width:18px;height:18px;accent-color:#f8b810}
+.acoes.rec{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.confirma{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:10px;border-radius:12px;background:#fff6d6;border:2px dashed var(--ouro2);font-weight:800;font-size:14px}
+.modelos summary{list-style:none;cursor:pointer;display:grid;gap:2px}
+.modelos summary::-webkit-details-marker{display:none}
+.modelos summary h2::after{content:" ▸";color:var(--muted)}
+.modelos[open] summary h2::after{content:" ▾"}
+.campo{display:grid;gap:4px;font-size:13px;font-weight:800;color:var(--muted);margin-top:10px}
+.campo select,.campo textarea{font:inherit;font-weight:600;padding:10px 12px;border-radius:14px;border:var(--bw) solid var(--creme-b);background:#fff;color:var(--tinta);width:100%}
+.campo textarea{resize:vertical;line-height:1.45}
 [hidden]{display:none!important}
 @keyframes logoEntra{from{opacity:0;transform:scale(.6) translateY(-30px)}to{opacity:1;transform:none}}
 @keyframes logoFlutua{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-6px) rotate(.6deg)}}
@@ -166,6 +177,7 @@ input[type=search]{margin:6px 0 10px}
   <button type="button" role="tab" data-aba="resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zm0 7h6v-5H4zm10 0h6v-9h-6zm0-16v5h6V4z"/></svg><span>Resumo</span></button>
   <button type="button" role="tab" data-aba="acessos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg><span>Acessos</span><em id="nAce"></em></button>
   <button type="button" role="tab" data-aba="vendas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zm2 2v8h14V8zm7 1.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></svg><span>Vendas</span><em id="nVendas"></em></button>
+  <button type="button" role="tab" data-aba="recuperar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7zm0 2.9V17h14V9.9l-7 4.5z"/></svg><span>Recuperar</span><em id="nRec"></em></button>
   <button type="button" role="tab" data-aba="jogadores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3.3 3.1-6 7-6s7 2.7 7 6zm15.5 0c0-2-.8-3.8-2.1-5.1.5-.1 1-.1 1.6-.1 3.3 0 5 2.2 5 5.2z"/></svg><span>Jogadores</span><em id="nJog"></em></button>
   <button type="button" role="tab" data-aba="cidades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l5-3v3l5-3v4h3V3h5v18zm4-3h2v-2H7zm5 0h2v-2h-2zm6 0h2v-2h-2zm0-4h2v-2h-2zm0-4h2V8h-2z"/></svg><span>Cidades</span><em id="nCid"></em></button>
   <button type="button" role="tab" data-aba="ranking"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h4v3a5 5 0 0 1-4.6 5A5 5 0 0 1 13 15.9V18h4v3H7v-3h4v-2.1A5 5 0 0 1 7.6 13 5 5 0 0 1 3 8V5h4zm0 4H5v1a3 3 0 0 0 2 2.8zm10 0v3.8A3 3 0 0 0 19 8V7z"/></svg><span>Ranking</span></button>
@@ -208,6 +220,31 @@ input[type=search]{margin:6px 0 10px}
     <div class="card"><h2>Vendas por preço</h2><div class="mut">Preço cheio e condição especial.</div><div id="gPreco"></div></div>
     <div class="card grande"><h2>Todas as compras</h2><div class="filtros" id="fCompras"></div><div id="listaCompras" class="lista"></div></div>
   </div>
+</section>
+
+<section id="recuperar" class="aba" role="tabpanel" hidden>
+  <p class="rot">Quem tem conta e ainda não comprou</p>
+  <div class="kpis" id="kpisRec"></div>
+  <div class="card" style="margin-top:14px">
+    <div class="cab"><h2>Lista para contato</h2><span class="mut" id="contaRec"></span></div>
+    <div class="mut">Do grupo mais quente ao mais frio. Toque em "Escrever no Gmail": o e-mail abre pronto e você só revisa e envia. Depois marque como enviado para não repetir.</div>
+    <div class="filtros" id="fRec"></div>
+    <label class="troca"><input type="checkbox" id="soNovos" checked> Esconder quem já foi contatado nos últimos 7 dias</label>
+    <input id="buscaRec" type="search" placeholder="Procurar por apelido ou e-mail" autocomplete="off">
+    <p class="msg" id="msgRec" role="status"></p>
+    <div id="listaRec" class="lista"></div>
+    <button class="fino mais" id="bMaisRec" type="button" hidden>Mostrar mais</button>
+  </div>
+  <details class="card modelos" style="margin-top:14px">
+    <summary><h2>Modelos de e-mail</h2><span class="mut">Edite o texto de cada grupo. Fica salvo neste aparelho.</span></summary>
+    <label class="campo">Grupo<select id="mGrupo"></select></label>
+    <label class="campo">Assunto<input id="mAssunto" type="text"></label>
+    <label class="campo">Texto<textarea id="mCorpo" rows="12"></textarea></label>
+    <div class="mut">Troca automática: <b>{nome}</b> vira o apelido (ou some, se não houver), <b>{moradores}</b> vira o tamanho da maior cidade e <b>{link}</b> vira o endereço do jogo.</div>
+    <label class="campo">Enviar pela conta do Gmail<input id="mConta" type="email" placeholder="suportebrazukacity@gmail.com"></label>
+    <div class="acoes" style="margin-top:10px"><button class="sol" id="mSalvar" type="button">Salvar modelo</button><button class="fino" id="mPadrao" type="button">Voltar ao texto padrão</button></div>
+    <p class="msg" id="mMsg" role="status"></p>
+  </details>
 </section>
 
 <section id="jogadores" class="aba" role="tabpanel" hidden>
@@ -294,8 +331,8 @@ async function renova() {
     return true;
   } catch (e) { return false; }
 }
-async function rpc(nome) {
-  return fetch(SB + '/rest/v1/rpc/' + nome, { method: 'POST', headers: { apikey: CHAVE, Authorization: 'Bearer ' + sessao.access_token, 'Content-Type': 'application/json' }, body: '{}' });
+async function rpc(nome, corpo) {
+  return fetch(SB + '/rest/v1/rpc/' + nome, { method: 'POST', headers: { apikey: CHAVE, Authorization: 'Bearer ' + sessao.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo || {}) });
 }
 const chamaPainel = () => rpc('painel');
 // listas com apelido e e-mail (painel_detalhe); se falhar, os totais continuam e as listas avisam
@@ -320,13 +357,14 @@ async function carrega() {
     desenha(await r.json());
     await carregaDetalhe();
     carregaAcessos();
+    carregaRecuperar();
   } catch (e) {
     msg.textContent = e.message || 'Não deu para carregar os dados agora.'; $('#atualizado').textContent = 'Sem dados';
   } finally { $('#atualizado').classList.remove('carrega'); $('#bAtualizar').disabled = false; }
 }
 
 // ---------- abas: cada botão do topo abre só a sua seção ----------
-const ABAS = ['resumo', 'acessos', 'vendas', 'jogadores', 'cidades', 'ranking', 'sistema'];
+const ABAS = ['resumo', 'acessos', 'vendas', 'recuperar', 'jogadores', 'cidades', 'ranking', 'sistema'];
 let aba = 'resumo';
 try { const a = sessionStorage.getItem('bcp:aba'); if (ABAS.includes(a)) aba = a; } catch (e) {}
 function abre(qual) {
@@ -458,6 +496,111 @@ function desenhaAcessos() {
   horiz($('#gPais'), junta(a.pais, (x) => PAISES[x] || x || 'Desconhecido'));
   horiz($('#gPaginas'), junta(a.paginas, (x) => (x === '/' || x === '/index.html') ? 'O jogo (página inicial)' : /^\/painel/.test(x) ? 'Este painel' : x));
 }
+
+// ---------- recuperar vendas: quem tem conta e não comprou (DEC-051) ----------
+let rec = null, filtroRec = 'todos', verRec = 30, abertoRec = null;
+const GRUPOS = { pix: 'Pix não pago', teto: 'Chegou aos 1.499', parou: 'Parou de jogar', sem_cidade: 'Sem cidade', jogando: 'Jogando agora' };
+const GRUPO_DICA = { pix: 'Gerou o Pix e não pagou: a melhor chance de venda.', teto: 'Bateu no limite da demonstração e viu a oferta.', parou: 'Tem cidade e não joga há 3 dias ou mais.', sem_cidade: 'Criou a conta e nunca salvou uma cidade.', jogando: 'Joga e ainda não chegou ao limite: espere chegar.' };
+const LINK_JOGO = 'https://brazukacity.com';
+const RODAPE = '\n\nAbraço,\nEquipe Brazuka City\n\nSe não quiser mais receber nossos e-mails, é só responder SAIR.';
+const COMO = 'Para liberar, abra {link}, entre com a mesma conta e toque em Ajustes › Conta e nuvem › Jogo completo. É compra única, R$ 8,90 no Pix, e libera cidade sem limite de moradores, todos os títulos e construções, os estilos de cidade, os eventos do ano e o modo Ranqueado.';
+const MODELOS_PADRAO = {
+  pix: { assunto: 'Seu Pix do Brazuka City ficou para trás', corpo: 'Oi{nome}, tudo bem?\n\nVi que você gerou o Pix para liberar o jogo completo do Brazuka City, mas o pagamento não foi concluído. Aconteceu algum problema? Se travou em alguma etapa, me responde aqui que eu te ajudo.\n\n' + COMO + RODAPE },
+  teto: { assunto: 'Sua cidade chegou a {moradores} moradores!', corpo: 'Oi{nome}, tudo bem?\n\nSua cidade no Brazuka City chegou a {moradores} moradores e bateu no limite da demonstração. Mandou bem! Ela fica guardada do jeitinho que está.\n\n' + COMO + RODAPE },
+  parou: { assunto: 'Sua cidade está esperando por você', corpo: 'Oi{nome}, tudo bem?\n\nFaz uns dias que você não aparece no Brazuka City e a sua cidade continua lá, esperando novos moradores. Tem novidade no jogo desde a sua última visita.\n\nVolte em {link} com a mesma conta. Se alguma coisa te fez parar (travou, ficou difícil, faltou algo), me responde contando: isso ajuda muito a melhorar o jogo.' + RODAPE },
+  sem_cidade: { assunto: 'Bora construir sua primeira cidade?', corpo: 'Oi{nome}, tudo bem?\n\nVocê criou sua conta no Brazuka City, mas ainda não começou uma cidade. Leva só um minuto: abra {link}, toque em Novo jogo e o tutorial te mostra o caminho.\n\nSe deu algum problema para abrir o jogo, me responde aqui que eu te ajudo.' + RODAPE },
+  jogando: { assunto: 'Como está a sua cidade no Brazuka City?', corpo: 'Oi{nome}, tudo bem?\n\nVi que você está construindo sua cidade no Brazuka City. Está curtindo? Se tiver qualquer dúvida ou ideia para o jogo, me responde aqui.\n\nContinue em {link} com a mesma conta.' + RODAPE },
+};
+function modelos() { try { return Object.assign({}, MODELOS_PADRAO, JSON.parse(localStorage.getItem('bcp:modelos') || '{}')); } catch (e) { return MODELOS_PADRAO; } }
+function contaGmail() { try { return localStorage.getItem('bcp:gmail') || 'suportebrazukacity@gmail.com'; } catch (e) { return 'suportebrazukacity@gmail.com'; } }
+function preenche(txt, p) { return String(txt).replace(/\{nome\}/g, p.apelido ? ', ' + p.apelido : '').replace(/\{moradores\}/g, FMT.format(p.maior_pop || 0)).replace(/\{link\}/g, LINK_JOGO); }
+function emailDe(p) { const m = modelos()[p.grupo] || MODELOS_PADRAO.pix; return { assunto: preenche(m.assunto, p), corpo: preenche(m.corpo, p) }; }
+function abreEmail(p, jeito) {
+  const e = emailDe(p);
+  const url = jeito === 'gmail'
+    ? 'https://mail.google.com/mail/?view=cm&fs=1&authuser=' + encodeURIComponent(contaGmail()) + '&to=' + encodeURIComponent(p.email) + '&su=' + encodeURIComponent(e.assunto) + '&body=' + encodeURIComponent(e.corpo)
+    : 'mailto:' + encodeURIComponent(p.email) + '?subject=' + encodeURIComponent(e.assunto) + '&body=' + encodeURIComponent(e.corpo);
+  if (jeito === 'gmail') window.open(url, '_blank', 'noopener'); else location.href = url;
+  abertoRec = p.email; desenhaRec();
+}
+async function carregaRecuperar() {
+  try {
+    let r = await rpc('painel_recuperar');
+    if (r.status === 401 && await renova()) r = await rpc('painel_recuperar');
+    rec = r.ok ? await r.json() : null;
+  } catch (e) { rec = null; }
+  desenhaRec();
+}
+async function marcaContato(p, grupo) {
+  const msg = $('#msgRec'); msg.className = 'msg'; msg.textContent = 'Salvando…';
+  try {
+    const r = await rpc('painel_marcar_contato', { p_email: p.email, p_grupo: grupo });
+    const j = r.ok ? await r.json() : { erro: true };
+    if (j.erro) throw new Error(j.msg || 'falhou');
+    if (grupo === 'sair') p.saiu = true; else { p.contatado_em = j.em || new Date().toISOString(); p.contatos = (Number(p.contatos) || 0) + 1; }
+    abertoRec = null; msg.textContent = grupo === 'sair' ? 'Pronto: ' + p.email + ' não aparece mais para contato.' : 'Marcado como enviado: ' + p.email + '.';
+    desenhaRec();
+  } catch (e) { msg.className = 'msg erro'; msg.textContent = 'Não deu para salvar agora. Tente de novo.'; }
+}
+function listaRecFiltrada() {
+  if (!rec) return [];
+  const q = ($('#buscaRec').value || '').trim().toLowerCase(), so = $('#soNovos').checked, sete = Date.now() - 7 * 86400000;
+  return rec.lista.filter((p) => {
+    if (filtroRec !== 'todos' && p.grupo !== filtroRec) return false;
+    if (q && !((p.email || '').toLowerCase().includes(q) || (p.apelido || '').toLowerCase().includes(q))) return false;
+    if (so && (p.saiu || (p.contatado_em && new Date(p.contatado_em).getTime() > sete)) && p.email !== abertoRec) return false;
+    return true;
+  });
+}
+function cartaoRec(p) {
+  const topo = el('div', { className: 'jtopo' }, el('b', { className: 'apelido' + (p.apelido ? '' : ' sem'), textContent: p.apelido || 'sem apelido' }), selo(GRUPOS[p.grupo] || p.grupo, p.grupo === 'pix' || p.grupo === 'teto' ? 'ouro' : 'leve'));
+  if (p.saiu) topo.append(selo('Pediu para sair', 'risco'));
+  else if (p.contatado_em) topo.append(selo('Contatado ' + atras(p.contatado_em) + (Number(p.contatos) > 1 ? ' (' + p.contatos + 'x)' : ''), 'aco'));
+  const dado = (rot, val) => el('div', {}, el('small', { textContent: rot }), el('span', { textContent: val }));
+  const pix = Number(p.pix_sem_pagar) ? dataHora(p.ultimo_pix) + ' · ' + (ROT[p.status_pix] || p.status_pix || '—') + (Number(p.pix_sem_pagar) > 1 ? ' · ' + p.pix_sem_pagar + ' Pix' : '') : '—';
+  const c = el('div', { className: 'jog' }, topo, el('div', { className: 'email', textContent: p.email }),
+    el('div', { className: 'dados' }, dado('Conta criada', dataHora(p.criado)), dado('Maior cidade', Number(p.cidades) ? FMT.format(p.maior_pop) + ' moradores' : 'nenhuma'), dado('Último jogo', atras(p.ultimo_jogo)), dado('Pix sem pagar', pix)));
+  if (p.saiu) return c;
+  const ac = el('div', { className: 'acoes rec' });
+  const bG = el('button', { type: 'button', className: 'sol peq gmail', textContent: 'Escrever no Gmail' }); bG.onclick = () => abreEmail(p, 'gmail');
+  const bA = el('button', { type: 'button', className: 'fino peq app', textContent: 'App de e-mail' }); bA.onclick = () => abreEmail(p, 'app');
+  ac.append(bG, bA); c.append(ac);
+  if (abertoRec === p.email) {
+    const bOk = el('button', { type: 'button', className: 'sol peq marcar', textContent: 'Enviei, marcar' }); bOk.onclick = () => marcaContato(p, p.grupo);
+    const bSair = el('button', { type: 'button', className: 'fino peq sair', textContent: 'Pediu para sair' }); bSair.onclick = () => marcaContato(p, 'sair');
+    c.append(el('div', { className: 'confirma' }, el('span', { textContent: 'Enviou o e-mail?' }), bOk, bSair));
+  }
+  return c;
+}
+function desenhaRec() {
+  const box = $('#listaRec'); box.replaceChildren();
+  if (!rec) { box.append(el('div', { className: 'vazio', textContent: 'Não deu para carregar a lista agora. Toque em Atualizar.' })); $('#kpisRec').replaceChildren(); $('#bMaisRec').hidden = true; return; }
+  const cont = {}; for (const p of rec.lista) cont[p.grupo] = (cont[p.grupo] || 0) + 1;
+  const sete = Date.now() - 7 * 86400000, contat = rec.lista.filter((p) => p.contatado_em && new Date(p.contatado_em).getTime() > sete).length;
+  $('#kpisRec').replaceChildren(kpi('Pix não pago', FMT.format(cont.pix || 0), 'ouro', 'a melhor chance de venda'), kpi('Chegou aos 1.499', FMT.format(cont.teto || 0), 'verde', 'viu a oferta no limite'), kpi('Parou de jogar', FMT.format(cont.parou || 0), '', '3 dias ou mais sem jogar'), kpi('Sem cidade', FMT.format(cont.sem_cidade || 0)), kpi('Contatados em 7 dias', FMT.format(contat), 'azul'));
+  $('#nRec').textContent = FMT.format((cont.pix || 0) + (cont.teto || 0));
+  chips($('#fRec'), [['todos', 'Todos'], ...Object.entries(GRUPOS).map(([k, v]) => [k, v + ' (' + (cont[k] || 0) + ')'])], filtroRec, (f) => { filtroRec = f; verRec = 30; desenhaRec(); });
+  const l = listaRecFiltrada();
+  $('#contaRec').textContent = FMT.format(l.length) + (l.length === 1 ? ' pessoa' : ' pessoas');
+  if (filtroRec !== 'todos') box.append(el('div', { className: 'mut', textContent: GRUPO_DICA[filtroRec] }));
+  if (!l.length) box.append(el('div', { className: 'vazio', textContent: 'Ninguém para contatar com esse filtro.' }));
+  for (const p of l.slice(0, verRec)) box.append(cartaoRec(p));
+  $('#bMaisRec').hidden = l.length <= verRec;
+}
+function editorModelos() {
+  const sel = $('#mGrupo'); sel.replaceChildren(...Object.entries(GRUPOS).map(([k, v]) => el('option', { value: k, textContent: v })));
+  const mostra = () => { const m = modelos()[sel.value]; $('#mAssunto').value = m.assunto; $('#mCorpo').value = m.corpo; $('#mMsg').textContent = ''; };
+  sel.onchange = mostra; mostra(); $('#mConta').value = contaGmail();
+  $('#mSalvar').onclick = () => {
+    try { const g = JSON.parse(localStorage.getItem('bcp:modelos') || '{}'); g[sel.value] = { assunto: $('#mAssunto').value, corpo: $('#mCorpo').value }; localStorage.setItem('bcp:modelos', JSON.stringify(g)); const c = $('#mConta').value.trim(); if (c) localStorage.setItem('bcp:gmail', c); $('#mMsg').textContent = 'Modelo salvo.'; } catch (e) { $('#mMsg').textContent = 'Não deu para salvar neste aparelho.'; }
+  };
+  $('#mPadrao').onclick = () => { try { const g = JSON.parse(localStorage.getItem('bcp:modelos') || '{}'); delete g[sel.value]; localStorage.setItem('bcp:modelos', JSON.stringify(g)); } catch (e) {} mostra(); $('#mMsg').textContent = 'Texto padrão de volta.'; };
+}
+$('#buscaRec').addEventListener('input', () => { verRec = 30; desenhaRec(); });
+$('#soNovos').addEventListener('change', () => { verRec = 30; desenhaRec(); });
+$('#bMaisRec').onclick = () => { verRec += 30; desenhaRec(); };
+editorModelos();
+
 
 // ---------- totais ----------
 function desenha(d) {
