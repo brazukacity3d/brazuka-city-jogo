@@ -44,6 +44,7 @@ h2{font-family:var(--display);font-weight:800;font-size:19px;margin:0 0 4px;colo
 @keyframes entra{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 .mut{color:var(--muted);font-size:13px;font-weight:600}
 .msg{font-size:14px;min-height:1.2em;color:#fffbe8;font-weight:700}.msg.erro{color:#ffd2c7;font-weight:800}
+.avisos{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;margin-bottom:16px}.avisos h2{margin:0 0 2px}.avisos .msg{grid-column:1/-1;margin:0}@media(max-width:560px){.avisos{grid-template-columns:minmax(0,1fr)}.avisos .acoes{flex-wrap:wrap}}
 .card .msg{color:var(--tinta)}.card .msg.erro{color:var(--danger)}
 .resumo{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
@@ -121,6 +122,12 @@ input:focus{outline:0;border-color:var(--ouro2);box-shadow:0 0 0 3px rgba(248,18
 </header>
 <nav class="nav" aria-label="Seções"><a href="#resumo">Resumo</a><a href="#vendas">Vendas</a><a href="#jogadores">Jogadores</a><a href="#sistema">Sistema</a></nav>
 <p class="msg erro" id="msgPainel" role="alert"></p>
+
+<section id="avisos" class="card avisos">
+  <div><h2>Avisos de venda neste celular</h2><p class="mut" id="avisoTxt">Receba uma notificação a cada venda aprovada, mesmo com o painel fechado.</p></div>
+  <div class="acoes"><button class="sol" id="bAvisos" type="button">Ligar avisos</button><button class="fino" id="bTeste" type="button" hidden>Enviar teste</button></div>
+  <p class="msg" id="msgAvisos" role="status"></p>
+</section>
 
 <section id="resumo">
   <p class="rot">Resumo</p>
@@ -273,7 +280,7 @@ addEventListener('resize', () => { clearTimeout(tRedim); tRedim = setTimeout(() 
 async function iniciar() {
   lerRetorno();
   if (!sessao || !sessao.access_token) { mostra('entrar'); return; }
-  mostra('painel'); await carrega();
+  mostra('painel'); if (temPush()) estadoAvisos().catch(() => {}); await carrega();
 }
 $('#bGoogle').onclick = () => { location.href = SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname); };
 $('#bEmail').onclick = async () => {
@@ -286,6 +293,50 @@ $('#bEmail').onclick = async () => {
     m.textContent = 'Mandamos um link para o seu e-mail. Abra-o neste aparelho.';
   } catch (x) { m.className = 'msg erro'; m.textContent = 'Não deu para enviar o link agora.'; } finally { $('#bEmail').disabled = false; }
 };
+// DEC-046: avisos de venda por notificação (Web Push). A chave pública vem do servidor (painel-aviso-teste); a privada nunca sai de lá.
+async function fnAvisos(corpo) {
+  const r = await fetch(SB + '/functions/v1/painel-aviso-teste', { method: 'POST', headers: { apikey: CHAVE, Authorization: 'Bearer ' + sessao.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  if (r.status === 401 && await renova()) return fnAvisos(corpo);
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.msg || 'falhou ' + r.status); return j;
+}
+const temPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const b64u = (s) => { const p = '='.repeat((4 - s.length % 4) % 4); const b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
+async function rpcAvisos(sub, ativo) {
+  const r = await fetch(SB + '/rest/v1/rpc/painel_push', { method: 'POST', headers: { apikey: CHAVE, Authorization: 'Bearer ' + sessao.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify({ inscricao: sub, ativo }) });
+  if (r.status === 401 && await renova()) return rpcAvisos(sub, ativo);
+  if (!r.ok) throw new Error('falhou ' + r.status);
+}
+async function estadoAvisos() {
+  const b = $('#bAvisos'), t = $('#bTeste'), txt = $('#avisoTxt');
+  if (!temPush()) { b.hidden = true; txt.textContent = 'Este navegador não recebe notificações. No Android, abra o painel pelo Chrome e use "Adicionar à tela inicial".'; return; }
+  if (Notification.permission === 'denied') { b.hidden = true; t.hidden = true; txt.textContent = 'As notificações estão bloqueadas para o painel. Libere em Configurações › Apps › Chrome (ou Painel) › Notificações.'; return; }
+  const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
+  b.hidden = false; b.textContent = sub ? 'Desligar avisos' : 'Ligar avisos'; b.className = sub ? 'fino' : 'sol'; t.hidden = !sub;
+  txt.textContent = sub ? 'Ligados: este celular recebe uma notificação a cada venda aprovada.' : 'Receba uma notificação a cada venda aprovada, mesmo com o painel fechado.';
+}
+$('#bAvisos').onclick = async () => {
+  const m = $('#msgAvisos'); m.className = 'msg'; m.textContent = ''; $('#bAvisos').disabled = true;
+  try {
+    const reg = await navigator.serviceWorker.ready; const atual = await reg.pushManager.getSubscription();
+    if (atual) { await rpcAvisos(atual.toJSON(), false).catch(() => {}); await atual.unsubscribe(); m.textContent = 'Avisos desligados neste celular.'; }
+    else {
+      if (await Notification.requestPermission() !== 'granted') throw new Error('sem permissão');
+      const { publica } = await fnAvisos({ acao: 'chave' });
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(publica) });
+      try { await rpcAvisos(sub.toJSON(), true); } catch (e) { await sub.unsubscribe(); throw e; }
+      m.textContent = 'Pronto! Toque em "Enviar teste" para ver como chega.';
+    }
+  } catch (x) { m.className = 'msg erro'; m.textContent = /permiss/.test(x.message) ? 'Sem permissão para notificar. Libere as notificações e tente de novo.' : 'Não deu para mudar os avisos agora.'; }
+  finally { $('#bAvisos').disabled = false; estadoAvisos(); }
+};
+$('#bTeste').onclick = async () => {
+  const m = $('#msgAvisos'); m.className = 'msg'; m.textContent = 'Enviando…'; $('#bTeste').disabled = true;
+  try {
+    const j = await fnAvisos({}); if (!j.enviados) throw new Error(j.msg || 'falhou');
+    m.textContent = 'Teste enviado. Deve chegar em alguns segundos.';
+  } catch (x) { m.className = 'msg erro'; m.textContent = 'O teste não saiu: ' + x.message; } finally { $('#bTeste').disabled = false; }
+};
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { scope: './' }).then(() => { if (sessao) estadoAvisos(); }).catch(() => {});
 $('#bAtualizar').onclick = carrega;
 $('#bSair').onclick = () => { guarda(null); mostra('entrar'); $('#msgEntrar').textContent = ''; };
 iniciar();
