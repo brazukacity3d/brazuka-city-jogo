@@ -127,6 +127,8 @@ input[type=range]{width:130px;accent-color:var(--leaf)}
 #hint.semDica #hintText{display:none}
 #hint span{pointer-events:none;background:var(--panel);border-radius:12px;padding:7px 14px;font-size:13px;font-weight:600;box-shadow:var(--shadow);text-align:center;max-width:100%}
 #toast{bottom:calc(env(safe-area-inset-bottom,0px) + var(--tray-h,150px) + 66px);display:flex;justify-content:center;z-index:6;pointer-events:none}
+/* BUG-087: no menu e nas telas de conta o aviso ficava por trás dos botões (z-index 10 do menu) */
+body:has(#menu:not([hidden])) #toast,body:has(#conta:not([hidden])) #toast{z-index:60;bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
 #toast>*{pointer-events:none}
 #toast>span{background:var(--pine);color:var(--ink-on-dark);border-radius:14px;padding:10px 16px;font-size:14px;font-weight:600;box-shadow:var(--shadow);max-width:520px;text-align:center;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
 #toast>span.bad{background:var(--danger)}
@@ -1023,7 +1025,7 @@ body.cartoon .tut-wcard h2{color:var(--aco2)}
 </div>
 <script>document.body.classList.add('cartoon')</script>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.38.1"};</script>
+<script>window.__BUILD_DEMO={versao:"0.38.2"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -6956,8 +6958,10 @@ const versaoJogo=()=>BUILD_DEMO&&window.__BUILD_DEMO.versao||'';
 async function baixarPacote(){if(!BUILD_DEMO||PACOTE.carregado)return true;if(PACOTE.carregando)return PACOTE.carregando;
   PACOTE.carregando=(async()=>{let src=null;const cache=store.get('bc:pacote',null);
     if(cache&&cache.uid===uid()&&cache.v===versaoJogo())src=cache.src;
-    if(!src){const h={apikey:NUVEM.chave};if(logado())h.Authorization='Bearer '+CONTA.sessao.access_token;
-      const r=await fetch(NUVEM.url+'/functions/v1/conteudo',{method:'POST',headers:h});if(!r.ok)throw new Error('o servidor não entregou o jogo completo ('+r.status+')');src=await r.text();
+    if(!src){const pede=()=>{const h={apikey:NUVEM.chave};if(logado())h.Authorization='Bearer '+CONTA.sessao.access_token;return fetch(NUVEM.url+'/functions/v1/conteudo',{method:'POST',headers:h})};
+      // BUG-087: depois de recarregar a página a sessão pode estar vencida (401): renova e tenta de novo antes de avisar o jogador
+      let r=await pede();if(r.status===401&&logado()&&await renovar())r=await pede();
+      if(!r.ok)throw new Error('o servidor não entregou o jogo completo ('+r.status+')');src=await r.text();
       const v=(/^\/\*PAGO:([\d.]+)\*\//.exec(src)||[])[1];if(!v)throw new Error('pacote inválido');if(versaoJogo()&&v!==versaoJogo())throw new Error('pacote de outra versão ('+v+')');
       try{store.set('bc:pacote',{uid:uid(),v,src})}catch(e){}}
     rodarPacote(src);aplicarPacote();return true})();
