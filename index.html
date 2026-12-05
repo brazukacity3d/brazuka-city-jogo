@@ -785,7 +785,7 @@ body.cartoon .tut-wcard h2{color:var(--aco2)}
 @media (max-height:700px){body.cartoon #menuMain{gap:10px}body.cartoon .big{padding:9px 16px 11px;border-radius:18px}body.cartoon .big b{font-size:19px}body.cartoon .big small{font-size:12px}body.cartoon .pills .pill-ico{width:40px;height:40px}}
 @media (max-height:480px){body.cartoon #menuMain{gap:7px}body.cartoon .big{padding:5px 14px 8px;box-shadow:0 3px 0 var(--borda),0 6px 10px rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.4)}body.cartoon .big b{font-size:17px}body.cartoon .big small{display:none}body.cartoon .pills .pill-ico{width:34px;height:34px}}
 /* DEC-045: condição especial ao sair da compra sem pagar */
-#promo{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px));background:rgba(16,28,40,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:telaEntra .25s ease both;overflow:auto}
+#promo,#rankAntes{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px));background:rgba(16,28,40,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:telaEntra .25s ease both;overflow:auto}
 .promo-card{width:min(420px,100%);background:#fffbe8;border:2px solid #22374c;border-radius:24px;box-shadow:0 6px 0 #22374c,0 22px 44px rgba(0,0,0,.4);padding:22px 22px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;animation:cartaoEntra .5s cubic-bezier(.2,1.3,.4,1) both}
 .promo-tag{background:linear-gradient(180deg,#f8e444,#f8b810);color:#3b2400;border:2px solid #a86e08;font-weight:800;font-size:13px;padding:3px 12px;border-radius:999px;transform:rotate(-3deg)}
 .promo-card h2{margin:0;font-family:var(--display);font-weight:800;font-size:26px;line-height:1.1;color:#4a647f}
@@ -797,6 +797,7 @@ body.cartoon .tut-wcard h2{color:var(--aco2)}
 .promo-relogio small{font-weight:700;font-size:12px;opacity:.85}
 .promo-relogio b{font-family:var(--display);font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;color:#f8e444}
 .promo-card .big{width:100%}
+#rankAntes form{display:flex;flex-direction:column;gap:10px;width:100%}#rankAntes input{font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid #e3d4a6;background:#fff;width:100%}
 .promo-nao{background:none;border:0;color:#6b6a5c;font-weight:700;font-size:14px;text-decoration:underline;padding:6px 10px;min-height:36px}
 .promo-fino{font-size:12px!important;color:#8a8576!important}
 .promo-de{color:#8a8576;font-weight:700;margin-right:4px}
@@ -1022,7 +1023,7 @@ body.cartoon .tut-wcard h2{color:var(--aco2)}
 </div>
 <script>document.body.classList.add('cartoon')</script>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.38.0"};</script>
+<script>window.__BUILD_DEMO={versao:"0.38.1"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -6484,7 +6485,9 @@ function openMaps(){$('#menu').hidden=true;$('#maps').hidden=false;renderModePic
   Object.keys(MAPS).forEach(k=>{mapSeeds[k]=Math.floor(Math.random()*1e9);drawPreview(k)})}
 $('#mapGrid').addEventListener('click',e=>{const s=e.target.closest('[data-shuffle]'),st=e.target.closest('[data-start]');if(s){const k=s.dataset.shuffle;mapSeeds[k]=Math.floor(Math.random()*1e9);drawPreview(k);SFX.click()}if(st){SFX.place('build');
   // DEC-029: a primeira cidade (ou a pedida pelo botão Tutorial) abre com o tutorial, no mapa e no modo escolhidos
-  newGame(st.dataset.start,mapSeeds[st.dataset.start],pickedMode,{tutorial:typeof tutNaNova==='function'&&tutNaNova(),estilo:pickedEstilo})}});
+  const k=st.dataset.start,seed=mapSeeds[k],modo=pickedMode,ini=()=>newGame(k,seed,modo,{tutorial:typeof tutNaNova==='function'&&tutNaNova(),estilo:pickedEstilo});
+  // BUG-086: no Ranqueado, apelido e cidade do mês são conferidos antes de criar a cidade
+  if(modo==='desafio'&&typeof rankAntesDeComecar==='function')rankAntesDeComecar(ini);else ini()}});
 const CROP_PV={trigo:'#e2c25c',milho:'#c9c24f',girassol:'#f2c623',horta:'#7fb35a',pomar:'#5f9a4c',soja:'#a9b856',tulipas:'#e0607e',lavanda:'#8a63c7',cana:'#8fbf5a',vinhedo:'#6b4f7a',cafe_pe:'#2f6b3a'};
 function drawPreview(k){drawPreviewData($('#pv_'+k),genMap(k,mapSeeds[k]),mapSeeds[k])}
 // DEC-014: a prévia mostra a área inicial (os 48×48 do centro)
@@ -6980,15 +6983,15 @@ const MESES_POR_EXTENSO=['janeiro','fevereiro','março','abril','maio','junho','
 const fmtTempo=h=>{const m=Math.max(0,Math.round(h*2.5/60));return m>=60?`${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}`:`${m} min`};
 const PLACARES=[
   {id:'maior',nome:'Maior cidade',desc:'Quem tem mais moradores no fim do mês.',fmt:v=>`${fmt(v)} moradores`,titulo:'Prefeito'},
-  {id:'cresceu',nome:'Que mais cresceu',desc:'Quem mais ganhou moradores no mês, em %. Quem está começando também ganha.',fmt:v=>`+${fmt(Math.round(v))}%`,titulo:'Destaque'},
-  {id:'feliz',nome:'Mais feliz',desc:'Maior felicidade média no mês (vale cidade com 600 moradores ou mais).',fmt:v=>`${v.toFixed(1).replace('.',',')}%`,titulo:'Cidade Feliz'},
+  {id:'cresceu',nome:'Que mais cresceu',desc:'Quem mais ganhou moradores no mês, em %. Quem está começando também ganha.',fmt:v=>`${v>=0?'+':''}${fmt(Math.round(v))}%`,titulo:'Destaque'},
+  {id:'feliz',nome:'Mais feliz',desc:'Maior felicidade média no mês.',fmt:v=>`${v.toFixed(1).replace('.',',')}%`,titulo:'Cidade Feliz'},
   {id:'rapida',nome:'Mais rápida',desc:null,fmt:v=>fmtTempo(v),titulo:'Mais Rápido'}];
 // o que cada colocação leva (visual apenas: nada muda na economia). Item e skin são feitos com prévia aprovada antes de entrar.
 const PREMIOS=[
   {pos:1,txt:'Título com a temporada, medalha e o item exclusivo da temporada (em preparação)'},
   {pos:2,txt:'Título com a temporada, medalha e uma skin exclusiva (em preparação)'},
   {pos:3,txt:'Título com a temporada e medalha'}];
-const RANK={dados:null,eu:null,aba:'maior',t:0,carregando:null,enviou:0,tentou:0,avisou:{},msg:'',msgApelido:''};
+const RANK={dados:null,eu:null,aba:'maior',t:0,carregando:null,enviou:0,tentou:0,avisou:{},msg:'',msgApelido:'',ultErro:null};
 
 /* ---------- quem pode jogar no Ranqueado ---------- */
 // devolve null (pode) ou a função que abre o que falta: a compra do jogo completo ou o login
@@ -7007,7 +7010,8 @@ async function rankCarregar(forca){if(!nuvemOk())return null;if(!forca&&RANK.dad
 async function rankingEnviar(forca){if(!rankAtivo())return null;if(!forca&&Date.now()-RANK.tentou<300000)return null;RANK.tentou=Date.now();
   const st=computeStats();
   try{const r=await nuvem('/functions/v1/ranking-enviar',{method:'POST',body:{cidade:W.id,nome:W.name,modo:W.mode,mundo:W.world||null,pop:st.pop,feliz:Math.round(st.happy),titulo:W.title|0,horas:+(+W.hours).toFixed(1),tituloEm:W.tituloEm||{}}});
-    if(r&&r.ok){RANK.enviou=Date.now();return r}
+    if(r&&r.ok){RANK.enviou=Date.now();RANK.ultErro=null;return r}
+    RANK.ultErro=r&&r.erro?r:null;
     if(r&&r.erro&&!RANK.avisou[r.erro]){RANK.avisou[r.erro]=1;
       if(r.erro==='sem_apelido')toast('Escolha um apelido em Ranking para aparecer no ranking.');
       else if(r.erro==='outra_cidade')toast('Sua cidade do ranking neste mês é outra. Esta não conta.',true);
@@ -7031,18 +7035,23 @@ function rankLigar(){const a=$('#rankAbrir'),b=$('#rankApelido');if(a)a.onclick=
 /* ---------- tela do ranking ---------- */
 function abrirRanking(aba){if(aba)RANK.aba=aba;$('#menu').hidden=true;$('#rank').hidden=false;renderRanking();
   if(logado()&&!CONTA.completo)lerJogador().then(()=>renderRanking());
-  rankCarregar(true).then(()=>renderRanking())}
+  // BUG-085: a cidade ranqueada aberta vai ao servidor antes de carregar; sem isso a tela dizia "sem cidade" e oferecia criar outra
+  (rankAtivo()?rankingEnviar(true):Promise.resolve()).then(()=>rankCarregar(true)).then(()=>renderRanking())}
 function fecharRanking(){$('#rank').hidden=true;if(!game.active)$('#menu').hidden=false}
 function rankTemporadaTxt(t,agora){if(!t)return'';const[a,m]=t.id.split('-').map(Number);const dias=Math.max(0,Math.ceil((new Date(t.fim)-new Date(agora||Date.now()))/86400000));
   return`Temporada ${esc(t.tema)} · ${MESES_POR_EXTENSO[m-1]} de ${a} · ${dias>1?`faltam ${dias} dias`:dias===1?'termina amanhã':'termina hoje'}`}
 // quando saem os prêmios: no fechamento da temporada (1º do mês seguinte, horário de Brasília), depois de 24 h de conferência
 function rankPremioAviso(t){const[a,m]=t.id.split('-').map(Number);const a2=m===12?a+1:a,m2=m===12?1:m+1;return`Os prêmios desta temporada saem no fechamento, em 1º de ${MESES_POR_EXTENSO[m2-1]} de ${a2}, depois de 24 h de conferência.`}
+// DEC-053: o placar fecha a cada 6 h (00h, 06h, 12h e 18h de Brasília); a cidade do jogador aparece ao vivo, as posições na atualização
+const horaBR=iso=>new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}).format(new Date(iso)).replace(':00','h');
+function rankAtualizTxt(d){const falta=Math.max(0,new Date(d.proxima)-new Date(d.agora||Date.now()));const hh=Math.floor(falta/3600000),mm=Math.round(falta%3600000/60000);
+  return`Placar atualizado às ${horaBR(d.atualizado)} · próxima atualização às ${horaBR(d.proxima)} (em ${hh?hh+'h':''}${String(mm).padStart(hh?2:1,'0')}${hh?'':' min'})`}
 function rankDescPlacar(p,t){return p.id==='rapida'?`Menor tempo de jogo até ${TITLES[(t&&t.titulo_alvo)||3].nome}.`:p.desc}
 function rankPremioTxt(pr){const p=PLACARES.find(x=>x.id===pr.placar);if(!p)return'';const[a,m]=pr.temporada.split('-').map(Number);return`${p.titulo} de ${MESES_POR_EXTENSO[m-1]} ${a}`}
 function renderRanking(){const box=$('#rankBody');if(!box||$('#rank').hidden)return;
   if(!nuvemOk()){box.innerHTML=`<div class="conta-card"><p>O ranking funciona no link próprio do jogo (brazukacity.com).</p></div>`;return}
   const d=RANK.dados,eu=RANK.eu,t=d&&d.temporada;let h='';
-  if(t)h+=`<div class="rank-temp"><b>${rankTemporadaTxt(t,d.agora)}</b><small class="rank-aviso">${rankPremioAviso(t)}</small></div>`;
+  if(t)h+=`<div class="rank-temp"><b>${rankTemporadaTxt(t,d.agora)}</b>${d.atualizado?`<small class="rank-aviso">${esc(rankAtualizTxt(d))}</small>`:''}<small class="rank-aviso">${rankPremioAviso(t)}</small></div>`;
   else h+=`<div class="rank-temp"><b>${RANK.msg?esc(RANK.msg):'Carregando o ranking…'}</b></div>`;
   // o que falta para a pessoa entrar
   if(!logado())h+=`<div class="conta-card"><h3>Entre na sua conta</h3><p>O ranking usa a sua conta. Qualquer pessoa pode ver a tabela, mas só o jogo completo disputa.</p><button class="big primary" id="rankConta"><b>Entrar</b></button></div>`;
@@ -7051,6 +7060,8 @@ function renderRanking(){const box=$('#rankBody');if(!box||$('#rank').hidden)ret
   else{const c=eu.cidade,pos=eu.posicoes||{};
     h+=`<div class="conta-card"><h3>${esc(eu.apelido)}</h3>`;
     if(c){h+=`<p>Sua cidade do mês: <b>${esc(c.nome)}</b> · ${fmt(c.pop)} moradores · felicidade ${c.feliz}%${c.suspeito?' · <b>em análise</b>':''}</p><div class="rank-pos">${PLACARES.map(p=>`<span><small>${p.nome}</small><b>${pos[p.id]?pos[p.id]+'º':'—'}</b></span>`).join('')}</div>`}
+    // BUG-085: jogando uma cidade ranqueada, nunca oferecer criar outra (isso trocaria a cidade do mês)
+    else if(rankAtivo())h+=`<p>Sua cidade <b>${esc(W.name)}</b> ${RANK.ultErro?`não entrou: ${esc(RANK.ultErro.msg||'o servidor recusou.')}`:'está entrando no ranking agora.'}</p><button class="big" id="rankEnviar"><b>Enviar minha cidade de novo</b></button>`;
     else h+=`<p>Você ainda não tem cidade no ranking neste mês. Crie uma cidade no modo Ranqueado (em Novo jogo) e jogue: ela entra sozinha quando você salvar.</p><button class="big primary" id="rankNova"><b>Criar cidade Ranqueada</b></button>`;
     h+=`</div>`}
   // placares
@@ -7059,7 +7070,7 @@ function renderRanking(){const box=$('#rankBody');if(!box||$('#rank').hidden)ret
       <div class="conta-card"><p class="rank-desc">${esc(rankDescPlacar(p,t))} <small>${n} ${n===1?'jogador':'jogadores'} na disputa${n<10?' · premia com 10 ou mais':''}</small></p>
       ${lista.length?`<ol class="rank-lista">${lista.map(l=>`<li class="${eu&&eu.apelido&&l.apelido===eu.apelido?'eu':''}"><span class="rp">${l.pos}º</span><span class="rn">${esc(l.apelido)}</span><b>${esc(p.fmt(l.valor))}</b></li>`).join('')}</ol>`:'<p class="conta-msg">Ninguém neste placar ainda. Seja o primeiro!</p>'}</div>`;
     h+=`<div class="conta-card"><h4>Prêmios da temporada</h4><ul class="rank-premios">${PREMIOS.map(x=>`<li><b>${x.pos}º lugar</b> ${esc(x.txt)}</li>`).join('')}</ul>
-      <p class="conta-fino">Os prêmios são visuais e não mudam a economia do jogo. Cada jogador leva um prêmio só por temporada (o de melhor colocação) e o placar só premia com 10 jogadores ou mais. Os vencedores são conferidos por até 24 horas antes de receber. Só conta cidade Ranqueada criada em mapa gerado.</p></div>`;
+      <p class="conta-fino">Os prêmios são visuais e não mudam a economia do jogo. Cada jogador leva um prêmio só por temporada (o de melhor colocação) e o placar só premia com 10 jogadores ou mais. Todo mundo aparece na tabela, mas para ganhar prêmio a cidade precisa de 200 moradores ou mais (600 no Mais feliz). Os vencedores são conferidos por até 24 horas antes de receber. Só conta cidade Ranqueada criada em mapa gerado.</p></div>`;
     const hl=d.hall&&d.hall.vencedores||[];
     if(hl.length)h+=`<div class="conta-card"><h4>Hall da Fama · ${esc(d.hall.tema||'')} ${esc(d.hall.temporada||'')}</h4><ol class="rank-lista">${hl.map(l=>{const pp=PLACARES.find(x=>x.id===l.placar);return`<li><span class="rp">${l.pos}º</span><span class="rn">${esc(l.apelido)}</span><b>${esc(pp?pp.nome:l.placar)}</b></li>`}).join('')}</ol></div>`;
     const meus=(eu&&eu.premios||[]);
@@ -7069,9 +7080,34 @@ function ligaRanking(){const on=(s,f)=>{const el=$(s);if(el)el.onclick=f};
   on('#rankConta',()=>{fecharRanking();abrirConta()});
   on('#rankCompleto',()=>{fecharRanking();abrirConta('O modo Ranqueado')});
   on('#rankNova',()=>{fecharRanking();pickedMode='desafio';openMaps()});
+  on('#rankEnviar',async()=>{RANK.avisou={};await rankingEnviar(true);await rankCarregar(true);renderRanking()});
   $$('#rankBody [data-rtab]').forEach(b=>b.onclick=()=>{RANK.aba=b.dataset.rtab;SFX.click&&SFX.click();renderRanking()});
   const f=$('#rankApForm');if(f)f.onsubmit=async ev=>{ev.preventDefault();const m=$('#rankApMsg');m.textContent='Salvando…';
-    try{await rankSalvarApelido($('#rankApInput').value);RANK.msgApelido='';toast('Apelido salvo.');await rankCarregar(true);renderRanking();rankingEnviar(true)}catch(e){RANK.msgApelido=e.message;m.textContent=e.message}}}
+    try{await rankSalvarApelido($('#rankApInput').value);RANK.msgApelido='';toast('Apelido salvo.');RANK.avisou={};await rankingEnviar(true);await rankCarregar(true);renderRanking()}catch(e){RANK.msgApelido=e.message;m.textContent=e.message}}}
+/* ---------- antes de começar uma cidade Ranqueada (BUG-086) ----------
+   Pede o apelido logo no começo (sem ele a cidade não entra no ranking) e avisa se já existe cidade do mês (outra não contaria). */
+async function rankAntesDeComecar(seguir){if(!(nuvemOk()&&logado()&&CONTA.completo)){seguir();return}
+  await rankCarregar(true);const eu=RANK.eu||{};
+  if(eu.apelido&&!eu.cidade){seguir();return}
+  const m=document.createElement('section');m.id='rankAntes';m.className='promo';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+  const fecha=()=>m.remove();
+  if(!eu.apelido){m.innerHTML=`<div class="promo-card"><span class="promo-tag">Ranqueado</span><h2>Escolha seu apelido</h2><p>É o nome que aparece no ranking do mês: 3 a 16 letras, números, espaço ou _ . Sem ele a cidade não entra na disputa.</p>
+      <form id="rankAntesForm" class="conta-email"><input id="rankAntesInput" maxlength="16" autocomplete="off" placeholder="Seu apelido" required><button class="big primary" type="submit"><b>Salvar e começar</b></button></form>
+      <p class="promo-fino" id="rankAntesMsg" role="status"></p><button class="promo-nao" id="rankAntesVoltar" type="button">Voltar</button></div>`;
+    document.body.appendChild(m);setTimeout(()=>{const i=$('#rankAntesInput');if(i)i.focus()},60);
+    $('#rankAntesVoltar').onclick=fecha;
+    $('#rankAntesForm').onsubmit=async ev=>{ev.preventDefault();const msg=$('#rankAntesMsg');msg.textContent='Salvando…';
+      try{await rankSalvarApelido($('#rankAntesInput').value);fecha();toast('Apelido salvo. Boa disputa!');RANK.avisou={};rankAntesDeComecar(seguir)}catch(e){msg.textContent=e.message}};
+    return}
+  // já tem cidade do mês: outra cidade Ranqueada não conta
+  const c=eu.cidade;m.innerHTML=`<div class="promo-card"><span class="promo-tag">Ranqueado</span><h2>Você já tem cidade no ranking</h2>
+    <p>Sua cidade deste mês é <b>${esc(c.nome)}</b> (${fmt(c.pop)} moradores). Só uma cidade por mês conta: uma cidade Ranqueada nova não entra no ranking até a próxima temporada.</p>
+    ${cityList().some(x=>x.id===c.id)?`<button class="big primary" id="rankAntesAbrir"><b>Continuar ${esc(c.nome)}</b></button>`:''}
+    <button class="big" id="rankAntesNova"><b>Começar mesmo assim</b><small>A cidade nova não vai contar neste mês</small></button>
+    <button class="promo-nao" id="rankAntesVoltar" type="button">Voltar</button></div>`;
+  document.body.appendChild(m);$('#rankAntesVoltar').onclick=fecha;
+  $('#rankAntesNova').onclick=()=>{fecha();seguir()};
+  const ab=$('#rankAntesAbrir');if(ab)ab.onclick=()=>{fecha();$('#maps').hidden=true;loadCity(c.id)}}
 function iniciaRanking(){const p=$('#pillRank');if(p){p.hidden=!nuvemOk();p.onclick=()=>{audioInit&&audioInit();abrirRanking()}}
   const v=$('#rankBack');if(v)v.onclick=fecharRanking}
 

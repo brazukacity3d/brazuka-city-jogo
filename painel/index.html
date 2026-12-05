@@ -805,7 +805,7 @@ $('#bAvisos').onclick = async () => {
       try { await rpcAvisos(sub.toJSON(), true); } catch (e) { await sub.unsubscribe(); throw e; }
       m.textContent = 'Pronto! Toque em "Enviar teste" para ver como chega.';
     }
-  } catch (x) { m.className = 'msg erro'; m.textContent = /permiss/.test(x.message) ? 'Sem permissão para notificar. Libere as notificações e tente de novo.' : 'Não deu para mudar os avisos agora.'; }
+  } catch (x) { m.className = 'msg erro'; m.textContent = /permiss/.test(x.message) ? 'Sem permissão para notificar. Libere as notificações e tente de novo.' : 'Não deu para mudar os avisos agora (' + (x.name || 'erro') + ': ' + (x.message || '') + ').'; }
   finally { $('#bAvisos').disabled = false; estadoAvisos(); }
 };
 $('#bTeste').onclick = async () => {
