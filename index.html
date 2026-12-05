@@ -821,6 +821,23 @@ body.cartoon .tut-wcard h2{color:var(--aco2)}
  body.cartoon .item.on{box-shadow:inset 0 0 0 1.5px var(--ouro2),0 2px 0 var(--ouro-b)}
  body.cartoon .mode.on{box-shadow:inset 0 0 0 1.5px var(--ouro-b),0 2px 0 var(--ouro-b)}
 }
+/* DEC-055: botão da conta no menu (junto das redes) e etiquetas de Minhas cidades */
+body.cartoon .pills .conta-chip{height:46px;padding:0 16px 0 12px;border-radius:23px;background:linear-gradient(180deg,#fff,var(--creme));color:var(--aco2);border:var(--bw) solid var(--aco-b);box-shadow:0 4px 0 var(--aco-b);backdrop-filter:none;gap:8px;max-width:min(280px,calc(100vw - 32px));cursor:pointer;position:relative;overflow:hidden}
+body.cartoon .pills .conta-chip svg{width:18px;height:18px;flex:none}
+body.cartoon .pills .conta-chip.on{background:linear-gradient(180deg,var(--ouro1),var(--ouro2));border-color:var(--ouro-b);box-shadow:0 4px 0 var(--ouro-b)}
+body.cartoon .pills .conta-chip:active{transform:translateY(3px);box-shadow:0 1px 0 var(--aco-b)}
+.conta-chip-txt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1;min-width:0;text-align:left}
+.conta-chip-txt small{font-size:10px;font-weight:700;opacity:.75}
+.conta-chip-txt b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+@media (max-height:700px){body.cartoon .pills .conta-chip{height:40px}}
+.conta-quem b{word-break:break-all}
+.city-list .ci-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:3px}
+.city-list .ci-tags span{font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px;background:#eef1ea;color:var(--muted)}
+.city-list .tag-modo.modo-desafio{background:linear-gradient(180deg,var(--ouro1),var(--ouro2));color:#4a3300}
+.city-list .tag-modo.modo-normal{background:#dfe8f2;color:#2c4a6b}
+.city-list .tag-modo.modo-tranquilo{background:#dff0e2;color:#2b6b3a}
+.city-list .tag-rank{background:#2c4a6b!important;color:#fff!important}
+.city-list li.rankeada{box-shadow:inset 0 0 0 2px var(--ouro2),var(--shadow)}
 </style>
 <canvas id="gl" aria-label="Vale em 3D"></canvas>
 <div id="fx"></div>
@@ -915,6 +932,7 @@ body.cartoon .tut-wcard h2{color:var(--aco2)}
       <a class="pill pill-ico" id="lnkInstagram" href="https://www.instagram.com/brazukacity3d" target="_blank" rel="noopener" aria-label="Instagram do Brazuka City" title="Instagram"><span data-i="camera"></span></a>
       <a class="pill pill-ico" id="lnkWhatsapp" href="https://chat.whatsapp.com/HyX3FRZIQNvENtqUKeolmC" target="_blank" rel="noopener" aria-label="Grupo do Brazuka City no WhatsApp" title="Grupo no WhatsApp"><span data-i="chat"></span></a>
       </span>
+      <button class="pill conta-chip" id="btnContaMenu" hidden><span data-i="person"></span><span class="conta-chip-txt"><small id="contaChipRot">Conta</small><b id="contaChipTxt">Entrar</b></span></button>
     </div>
     <div id="menuOculto" hidden>
     <button class="big completo" id="btnCompleto" hidden><b>Jogo completo</b><small>Pagamento único por Pix, sem limite de moradores</small></button>
@@ -962,7 +980,7 @@ body.cartoon .tut-wcard h2{color:var(--aco2)}
   <div class="maps-wrap narrow">
     <div class="maps-head">
       <button id="loadsBack" aria-label="Voltar"><span data-i="back"></span></button>
-      <div><h2>Suas cidades</h2><p>Continue de onde parou. Até 12 cidades ficam guardadas neste navegador.</p></div>
+      <div><h2>Suas cidades</h2><p id="loadsSub">Continue de onde parou. Até 12 cidades ficam guardadas neste navegador.</p></div>
     </div>
     <ul class="city-list" id="cityList"></ul>
   </div>
@@ -1025,7 +1043,7 @@ body.cartoon .tut-wcard h2{color:var(--aco2)}
 </div>
 <script>document.body.classList.add('cartoon')</script>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.38.2"};</script>
+<script>window.__BUILD_DEMO={versao:"0.39.0"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -1142,6 +1160,8 @@ function audioInit(){
   AU.music=c.createGain();AU.music.gain.value=prefs.music?.6:0;AU.music.connect(AU.master);
   AU.sfx=c.createGain();AU.sfx.gain.value=prefs.sfx?.7:0;AU.sfx.connect(AU.master);
   AU.amb=c.createGain();AU.amb.gain.value=prefs.sfx?.6:0;AU.amb.connect(AU.master);
+  // BUG-089: o som dos botões tem canal próprio; antes saía pelo dos efeitos, que vem desligado por padrão, e ficava mudo
+  AU.ui=c.createGain();AU.ui.gain.value=prefs.ui!==false?1:0;AU.ui.connect(AU.master);
   buildMusicChain(c);
   const len=c.sampleRate*2,nb=c.createBuffer(1,len,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;AU.noise=nb;
   const loopNoise=()=>{const s=c.createBufferSource();s.buffer=nb;s.loop=true;s.start();return s};
@@ -1227,9 +1247,10 @@ const SFX={
   ok(){return AU.ctx&&prefs.sfx},
   // DEC-044: som dos botões e das telas tem chave própria (Sons dos botões), ligada por padrão; o ambiente e as obras seguem em Efeitos e ambiente
   ui(){return AU.ctx&&prefs.ui!==false},
-  tap(){if(this.ui())tone('triangle',700,980,.06,.10)},
-  click(){if(this.ui())tone('sine',920,640,.07,.12)},
-  open(){if(this.ui()){noiseHit(.18,.05,'bandpass',600,2400,0,1.2);tone('sine',520,780,.12,.06)}},
+  // o toque de qualquer botão já soa no pointerdown (11-interface.js); o click logo em seguida não repete
+  tap(){if(!this.ui())return;AU.tapAt=performance.now();tone('triangle',700,980,.06,.10,0,AU.ui)},
+  click(){if(!this.ui()||performance.now()-(AU.tapAt||-1e9)<250)return;tone('sine',920,640,.07,.12,0,AU.ui)},
+  open(){if(this.ui()){noiseHit(.18,.05,'bandpass',600,2400,0,1.2,AU.ui);tone('sine',520,780,.12,.06,0,AU.ui)}},
   place(kind){if(!this.ok())return;
     if(kind==='road'){noiseHit(.16,.22,'lowpass',900,300,0,.8);tone('sine',140,70,.14,.14)}
     else if(kind==='nature'){noiseHit(.12,.12,'bandpass',2500,1200,0,2);tone('triangle',660,990,.09,.06,.02)}
@@ -1251,10 +1272,12 @@ function ambienceTick(){
   AU.windG.gain.setTargetAtTime(.025+(wk==='nublado'?.03:0)+(wk==='chuva'?.04:0),now,2);
   if(!prefs.sfx)return;
   const night=isNight();
+  // com o som da cidade ligado, passarinhos e grilos vêm das árvores perto da tela (07b-som-cidade.js)
+  if(prefs.cidade&&typeof game!=='undefined'&&game.active)return;
   if(!night&&wk!=='chuva'&&now>AU.birdAt){chirp();AU.birdAt=now+1.4+Math.random()*4}
   if(night&&now>AU.critAt){cricket();AU.critAt=now+.7+Math.random()*1.4}
 }
-function applyAudioPrefs(){if(!AU.ctx)return;const t=AU.ctx.currentTime;AU.master.gain.setTargetAtTime(prefs.mute?0:prefs.vol,t,.05);AU.music.gain.setTargetAtTime(prefs.music?.6:0,t,.3);AU.sfx.gain.setTargetAtTime(prefs.sfx?.7:0,t,.05);AU.amb.gain.setTargetAtTime(prefs.sfx?.6:0,t,.3)}
+function applyAudioPrefs(){if(!AU.ctx)return;const t=AU.ctx.currentTime;AU.master.gain.setTargetAtTime(prefs.mute?0:prefs.vol,t,.05);AU.music.gain.setTargetAtTime(prefs.music?.6:0,t,.3);AU.sfx.gain.setTargetAtTime(prefs.sfx?.7:0,t,.05);AU.amb.gain.setTargetAtTime(prefs.sfx?.6:0,t,.3);if(AU.ui)AU.ui.gain.setTargetAtTime(prefs.ui!==false?1:0,t,.05)}
 
 // Navegadores só liberam o som depois de um toque ou clique. No iPhone o "resume" precisa vir de um toque terminado (touchend/click),
 // e com a chave do silencioso ligada o Web Audio fica mudo; um <audio> silencioso em laço muda a sessão para "reprodução" e destrava.
@@ -2922,7 +2945,13 @@ const caipiraDe=(role,v,k)=>getModel(`p:${role}:${v}:${MCTX.estilo}:j${k}`,()=>c
 
 // fogueira: toras em pirâmide com as chamas (giram devagar e tremem; apagam fora da festa; mais altas na noite de São João)
 const chamaMats=[new THREE.MeshBasicMaterial({color:'#ffb02e'}),new THREE.MeshBasicMaterial({color:'#ff6a1a'}),new THREE.MeshBasicMaterial({color:'#ffe27a'})];
-/* fogueira: no pacote do jogo completo */
+function fogueira(g,x,z,s=1){for(let k=0;k<10;k++){const a=k/10*Math.PI*2;S(g,.05*s,'#8a8580',x+Math.cos(a)*.13*s,0,z+Math.sin(a)*.13*s)}
+  for(let k=0;k<6;k++){const a=k/6*Math.PI*2,t=rod(g,[x+Math.cos(a)*.11*s,.02,z+Math.sin(a)*.11*s],[x+Math.cos(a)*.01*s,.2*s,z+Math.sin(a)*.01*s],.016*s,'#6e4b33')}
+  C(g,.14*s,.03*s,.14*s,'#3b3530',x,.01,z);
+  const f=new THREE.Group();f.position.set(x,.04,z);f.userData.dyn=1;f.userData.spinY=1.7;f.userData.chama=s;g.add(f);
+  // labaredas: várias línguas finas em volta e uma mais alta no meio, de três tons
+  [[.07,.17,0,0,2],[.05,.12,.04,0,1],[.05,.11,-.035,.02,1],[.04,.1,.01,.04,1],[.045,.13,.02,-.035,1],[.035,.08,-.03,-.03,2],[.03,.09,.045,.03,1]].forEach(([w,h,ox,oz,m])=>{const c=new THREE.Mesh(_cone10,chamaMats[m]);c.scale.set(w*s,h*s,w*s);c.position.set(ox*s,h*s/2,oz*s);f.add(c)});
+  return f}
 let _chamaT=0;
 function updateChamas(dt){_chamaT+=dt;if(typeof objs==='undefined'||!W)return;const off=evtOff({evento:'junina'}),sj=!off&&(()=>{const b=brasilia();return b.mo===6&&(b.d===23||b.d===24)})();
   for(const id of['arraia','fogueira_sj']){const L=_porItem(id);for(const o of L)o.traverse(c=>{if(c.userData.festa)c.visible=!off;if(!c.userData.chama)return;c.visible=!off;c.userData.alt=sj?1.3:1;const k=c.userData.alt*(1+Math.sin(_chamaT*11+c.id)*.08);c.scale.set(k,k*(1+Math.sin(_chamaT*17+c.id)*.12),k)})}}
@@ -5375,7 +5404,12 @@ const SOM_DE={parque:'parque',praca:'parque',playground:'parque',diversoes:'parq
   quadra:'quadra',quadra_futebol:'quadra',estadio:'estadio',curral:'vaca',haras:'cavalo',ovelhas:'ovelha',galinheiro:'galinha',celeiro:'roca',silos:'roca',tratores:'roca',moinho:'roca',estufa:'roca',
   igreja:'sino',veterinario:'cachorro',oficina:'oficina',bar:'bar',feira:'gente',mercado:'gente',supermercado:'gente',padaria:'gente',cafe:'gente',pizzaria:'gente',sorveteria:'gente',cinema:'gente',
   fabrica:'fabrica',alimentos:'fabrica',serraria:'fabrica',armazem:'fabrica',reciclagem:'fabrica',usina:'fabrica',usina_grande:'fabrica',usina_nuclear:'fabrica',pesqueiro:'lago',zoologico:'zoo',porto:'porto',aeroporto:'aeroporto',
-  shopping:'gente',arena:'estadio',marina:'lago',resort:'agua_lazer',autodromo:'corrida',sambodromo:'samba',hidreletrica:'cachoeira',porto_conteineres:'porto',museu:'gente',heliponto:'heli',roda_gigante:'parque'};
+  shopping:'gente',arena:'estadio',marina:'lago',resort:'agua_lazer',autodromo:'corrida',sambodromo:'samba',hidreletrica:'cachoeira',porto_conteineres:'porto',museu:'gente',heliponto:'heli',roda_gigante:'parque',
+  // BUG-089: construções que estavam mudas
+  lago:'lago',fonte:'fonte',coreto:'gente',relogio:'sino',universidade:'escola',biblioteca:'gente',academia:'gente',prefeitura:'gente',correios:'gente',farmacia:'gente',loja_celular:'gente',
+  torre_comercial:'gente',concessionaria:'gente',hospital:'gente',posto:'gente',estacao:'gente',metro:'gente',ponto_onibus:'gente',gasolina:'oficina',skate:'skate',turbina:'vento',turbina_grande:'vento',
+  feira_natal:'gente',presepio:'gente',arraia:'forro',barraca_junina:'gente',fogueira_sj:'fogueira',arquibancada:'samba',barraca_fantasia:'gente',
+  arvore:'passaro',pinheiro:'passaro',ipe:'passaro',coqueiro:'passaro',arbusto:'passaro',flores:'passaro'};
 function scBus(){const c=AU.ctx;if(!AU.cid){AU.cid=c.createGain();AU.cid.gain.value=0;AU.cid.connect(AU.master)}return AU.cid}
 function scBrown(){const c=AU.ctx,len=c.sampleRate*3,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}return b}
 function scLoop(buf){const s=AU.ctx.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=Math.random();s.start(0,Math.random()*2);return s}
@@ -5439,7 +5473,15 @@ const SONS={
   motor(o,t){const v=scOsc(o,'sawtooth',620,330,t,1.1,.02,.05,bpf(1300,1));scVib(v,40,8,t,1.1);scOsc(o,'square',310,165,t,1.1,.008,.05,lpf(900))},
   samba(o,t){for(let k=0;k<16;k++){const t0=t+k*.125;if(k%4===0)scOsc(o,'sine',70,45,t0,.18,.05,.003);if(k%2===1)scNoise(o,t0,.05,.012,'highpass',5000,0,.7,.002);if(k===6||k===14)scOsc(o,'triangle',420,380,t0,.08,.02,.003,bpf(900,2))}},
   heli(o,t){for(let k=0;k<14;k++)scNoise(o,t+k*.09,.07,.03,'lowpass',260,140,.8,.004)},
-  trem(o,t){scOsc(o,'sawtooth',311,0,t,.9,.02,.04,lpf(1200));scOsc(o,'sawtooth',370,0,t,.9,.016,.04,lpf(1200))}
+  trem(o,t){scOsc(o,'sawtooth',311,0,t,.9,.02,.04,lpf(1200));scOsc(o,'sawtooth',370,0,t,.9,.016,.04,lpf(1200))},
+  // BUG-089: sirene das viaturas, ambulâncias e bombeiros (só toca com a luz da sirene ligada), passarinho, grilo, fogueira, forró, skate e o vento da turbina
+  sirene(o,t){for(let k=0;k<4;k++){const t0=t+k*.5;scOsc(o,'square',660,930,t0,.25,.012,.02,lpf(1800));scOsc(o,'square',930,660,t0+.25,.25,.012,.02,lpf(1800))}},
+  passaro(o,t){let tt=t;const base=2100+Math.random()*1900;for(let k=0;k<2+Math.floor(Math.random()*4);k++){scOsc(o,'sine',base*(1+Math.random()*.2),base*(.7+Math.random()*.7),tt,.08,.03,.012);tt+=.09+Math.random()*.07}},
+  grilo(o,t){const f=4100+Math.random()*700;let tt=t;for(let r=0;r<3;r++){for(let k=0;k<4;k++){scOsc(o,'sine',f,0,tt,.02,.01,.004);tt+=.026}tt+=.13}},
+  fogueira(o,t){scNoise(o,t,1.6,.02,'lowpass',500,300,.6,.3);for(let k=0;k<5+Math.floor(Math.random()*5);k++)scNoise(o,t+Math.random()*1.5,.025,.03,'highpass',2500,0,.8,.002)},
+  forro(o,t){for(let k=0;k<16;k++){const t0=t+k*.15;if(k%8===0||k%8===3)scOsc(o,'sine',85,55,t0,.16,.05,.003);if(k%2===0)scOsc(o,'sine',4200,0,t0,.05,.006,.002);if(k%4===2)for(const f of[392,494,587])scOsc(o,'sawtooth',f,0,t0,.2,.005,.02,lpf(1500))}},
+  skate(o,t){scNoise(o,t,1,.02,'lowpass',700,400,.7,.1);scNoise(o,t+1,.06,.03,'bandpass',1500,900,1.5,.002)},
+  vento(o,t){scNoise(o,t,1.4,.02,'bandpass',300,500,.7,.6)}
 };
 // toca um som solto vindo de (x, z), se der tempo desde o último do mesmo tipo
 function scToca(tipo,x,z,vol=1,espera=0){const now=AU.ctx.currentTime;if((SC.next[tipo]||0)>now)return false;const r=scRel(x,z);if(r.att<.03)return false;
@@ -5452,13 +5494,16 @@ function somCidadeTick(dt){const c=AU.ctx;if(!c||c.state!=='running')return;cons
   // o que tem por perto: construções (pesadas pela distância), água, carros, gente e trem
   const fonte={},onde={};const ri=Math.ceil(R),x0=Math.max(0,Math.floor(cx-ri)),x1=Math.min(N-1,Math.ceil(cx+ri)),z0=Math.max(0,Math.floor(cz-ri)),z1=Math.min(N-1,Math.ceil(cz+ri));let agua=0;
   for(let z=z0;z<=z1;z+=1)for(let x=x0;x<=x1;x+=1){const i=z*N+x,d=Math.hypot(x-cx,z-cz);if(d>R)continue;const w=Math.pow(1-d/R,1.6);if(W.T[i]===1)agua+=w*.06;const s=W.b[i];if(!s)continue;
-    const it=ITEMS[s.id];const k=SOM_DE[s.id]||(it&&it.crop?'roca':null);if(!k)continue;if(!fonte[k]||w>fonte[k]){fonte[k]=w;onde[k]=i}}
-  let carros=0,perto=null,pd=1e9,onibus=0;for(const cr of cars){const p=cr.m.position,d=Math.hypot(p.x-cam.target.x,p.z-cam.target.z);if(d>R)continue;carros+=Math.pow(1-d/R,1.2);if(d<pd&&(cr.v||0)>.2){pd=d;perto=cr}if(cr.type==='onibus'||cr.type==='caminhao')onibus++}
+    const it=ITEMS[s.id];const k=SOM_DE[s.id]||(it&&it.crop?'roca':null);if(!k)continue;
+    // construção de época fora da festa fica apagada e muda
+    if(it&&it.evento&&typeof evtOff==='function'&&evtOff(it))continue;if(!fonte[k]||w>fonte[k]){fonte[k]=w;onde[k]=i}}
+  let carros=0,perto=null,pd=1e9,onibus=0,sir=null,trio=null;for(const cr of cars){const p=cr.m.position,d=Math.hypot(p.x-cam.target.x,p.z-cam.target.z);if(d>R)continue;
+    if(cr.sirene&&(!sir||d<sir.d))sir={x:p.x,z:p.z,d};if(cr.type==='trio'&&(!trio||d<trio.d))trio={x:p.x,z:p.z,d};carros+=Math.pow(1-d/R,1.2);if(d<pd&&(cr.v||0)>.2){pd=d;perto=cr}if(cr.type==='onibus'||cr.type==='caminhao')onibus++}
   let gente=0;for(const p of peds){const d=Math.hypot(p.x-cam.target.x,p.z-cam.target.z);if(d<R)gente+=1-d/R}
   let trem=0;for(const t of trains){const m=t.cars&&t.cars[0];const p=m&&(m.position||(m.m&&m.m.position));if(!p)continue;const d=Math.hypot(p.x-cam.target.x,p.z-cam.target.z);if(d<R)trem=Math.max(trem,1-d/R)}
   const B=SC.beds,now=c.currentTime,set=(b,v)=>b.g.gain.setTargetAtTime(clamp(v,0,1)*b.max,now,.8);
   set(B.transito,Math.sqrt(carros)/3.2*(noite?.6:1));set(B.pneu,Math.sqrt(carros)/3.5*(chuva?1.6:1));set(B.gente,Math.sqrt(gente)/3.5*(noite?.5:1)+(fonte.bar||0)*.5+(fonte.gente||0)*.3);
-  set(B.agua,agua+(fonte.lago||0)*.4+(fonte.agua_lazer||0)*.3+(fonte.porto||0)*.3+(fonte.cachoeira||0)*1.2);set(B.fabrica,(fonte.fabrica||0)*.9);set(B.trem,trem*1.2);
+  set(B.agua,agua+(fonte.fonte||0)*.6+(fonte.lago||0)*.4+(fonte.agua_lazer||0)*.3+(fonte.porto||0)*.3+(fonte.cachoeira||0)*1.2);set(B.fabrica,(fonte.fabrica||0)*.9);set(B.trem,trem*1.2);
   // sons soltos (cada um com a chance por segundo e um intervalo mínimo; quanto mais perto e mais movimento, mais vezes)
   const P=(k,i)=>{const j=onde[k]??i;return[(j%N)-HALF+.5,((j/N)|0)-HALF+.5]};const sorte=(rate)=>Math.random()<rate*dt;
   if(perto&&pd<R*.5&&sorte(.5))scToca('passa',perto.m.position.x,perto.m.position.z,1,2.5);
@@ -5482,8 +5527,16 @@ function somCidadeTick(dt){const c=AU.ctx;if(!c||c.state!=='running')return;cons
   if(fonte.zoo&&sorte(.04*fonte.zoo))scToca(Math.random()<.5?'cavalo':'crianca',...P('zoo'),.8,8);
   if(fonte.oficina&&!noite&&sorte(.15*fonte.oficina))scToca('oficina',...P('oficina'),1,3);
   if(fonte.bar&&sorte(.1*fonte.bar))scToca(Math.random()<.5?'copo':'risada',...P('bar'),1,3);
-  if(fonte.porto&&sorte(.01))scToca('navio',...P('porto'),1,40);
-  if(fonte.aeroporto&&sorte(.012))scToca('aviao',...P('aeroporto'),1,30);
+  // BUG-089: sirene, trio, avião e navio tocam presos ao que está na tela (antes navio e avião eram sorteados no porto e no aeroporto)
+  if(sir)scToca('sirene',sir.x,sir.z,1,2.1);
+  if(trio)scToca('samba',trio.x,trio.z,1,2);
+  for(const a of airPlanes){const p=a.m.position;if(Math.hypot(p.x-cam.target.x,p.z-cam.target.z)<R*1.3){scToca('aviao',p.x,p.z,1,6);break}}
+  for(const sh of ships){const p=sh.m.position;if(Math.hypot(p.x-cam.target.x,p.z-cam.target.z)<R&&sorte(.06)){scToca('navio',p.x,p.z,1,30);break}}
+  if(fonte.passaro&&!chuva&&sorte((noite?.5:.4)*Math.min(1,fonte.passaro*1.5)))scToca(noite?'grilo':'passaro',...P('passaro'),1,noite?.8:1.5);
+  if(fonte.fogueira&&sorte(.6*fonte.fogueira))scToca('fogueira',...P('fogueira'),1,1.4);
+  if(fonte.forro&&sorte(.5*fonte.forro))scToca('forro',...P('forro'),1,2.4);
+  if(fonte.vento&&!noite&&sorte(.25*fonte.vento))scToca('vento',...P('vento'),1,2);
+  if(fonte.skate&&!noite&&!chuva&&sorte(.2*fonte.skate))scToca('skate',...P('skate'),1,2.5);
   if(fonte.corrida&&sorte(.4*fonte.corrida))scToca('motor',...P('corrida'),1,1.5);
   if(fonte.samba&&typeof EVT!=='undefined'&&EVT.atual==='carnaval'&&sorte(.5*fonte.samba))scToca('samba',...P('samba'),1,2);
   if(fonte.heli&&sorte(.04*fonte.heli))scToca('heli',...P('heli'),1,12);
@@ -5775,7 +5828,7 @@ function saveGame(silent){if(!W||!game.active)return false;const data=serialize(
 const cityKey=id=>'rv:cidade:'+id;
 function cityList(){const l=store.get(CITIES_KEY,[]);return Array.isArray(l)?l.filter(e=>e&&typeof e.id==='string'&&typeof e.name==='string'):[]}
 function saveCitySlot(data){const list=cityList().filter(e=>e.id!==data.id);
-  list.unshift({id:data.id,name:data.name,type:data.type,world:data.world,day:Math.floor(data.hours/24)+1,pop:(data.stats&&data.stats.pop)||0,money:data.money,ts:Date.now()});
+  list.unshift({id:data.id,name:data.name,type:data.type,world:data.world,mode:data.mode||'normal',day:Math.floor(data.hours/24)+1,pop:(data.stats&&data.stats.pop)||0,money:data.money,ts:Date.now()});
   while(list.length>CITIES_MAX){const old=list.pop();try{localStorage.removeItem(cityKey(old.id))}catch(e){}}
   return store.set(cityKey(data.id),data)&&store.set(CITIES_KEY,list)}
 function deleteCity(id){store.set(CITIES_KEY,cityList().filter(e=>e.id!==id));try{localStorage.removeItem(cityKey(id))}catch(e){}
@@ -6240,7 +6293,7 @@ function renderPanel(){const b=$('#panelBody'),title=$('#panelTitle');
   if(panelKind==='settings'){title.textContent='Ajustes';b.innerHTML=sw('swMusic',prefs.music,'Música')+sw('swCidade',prefs.cidade,'Som da cidade','Trânsito, buzinas, gente conversando, crianças no parque e bichos na roça, baixinho; fica mais alto quando você chega perto.')+sw('swUi',prefs.ui!==false,'Sons dos botões','Cliques e telas abrindo. Separado dos efeitos de ambiente.')+sw('swSfx',prefs.sfx,'Efeitos e ambiente','Chuva, neblina e nuvens na tela, passarinhos, grilos e sons de obra. Desligado, o céu fica limpo (o clima de verdade continua no topo e na economia).')+`<div class="setting"><div>Volume</div><input type="range" id="vol" min="0" max="1" step=".05" value="${prefs.vol}" aria-label="Volume"></div>`+sw('swDia',prefs.luz==='dia','Sempre de dia','Melhor para ver o mapa. Desligado, a luz segue o sol de Brasília. A economia usa sempre o sol real.')+sw('swGfx',prefs.gfx==='alto','Gráficos de alta qualidade','Desligue se o jogo ficar lento ou esquentar o celular')+sw('swShadows',prefs.shadows,'Sombras','Desligue se o jogo ficar lento')+sw('swGrid',prefs.grid,'Grade de construção','Aparece ao construir (tecla G)')+(nuvemOk()?`<button class="big" id="setConta"><b>${logado()?'Conta e nuvem':'Entrar na conta'}</b><small>${demoAtiva()?'Jogo completo e cidades na nuvem':'Guarde suas cidades na nuvem'}</small></button><button class="big" id="setRank"><b>Ranking</b><small>Disputa do mês no modo Ranqueado</small></button>`:'')+sw('swEnfeites',enfeitesOn(),'Enfeites das festas','Luzinhas, varais de luz, Papai Noel e fogos no Natal, Carnaval e Festa Junina. As construções de época continuam na bandeja.')+`<div class="setting"><div>Atalhos<small>Botão direito e arrastar gira e inclina · Q/E giram · Espaço pausa a economia · 1, 2, 3 ritmo · X remove · Esc volta a olhar</small></div></div>`;
     $('#swMusic').onclick=()=>{prefs.music=!prefs.music;if(prefs.music)prefs.mute=false;savePrefs();applyAudioPrefs();renderPanel();syncSoundBtn()};
     $('#swCidade').onclick=()=>{prefs.cidade=!prefs.cidade;savePrefs();renderPanel()};
-    $('#swUi').onclick=()=>{prefs.ui=prefs.ui===false;savePrefs();renderPanel();SFX.click()};
+    $('#swUi').onclick=()=>{prefs.ui=prefs.ui===false;savePrefs();applyAudioPrefs();renderPanel();SFX.click()};
     $('#swSfx').onclick=()=>{prefs.sfx=!prefs.sfx;savePrefs();applyAudioPrefs();renderPanel();syncSoundBtn()};
     $('#vol').oninput=e=>{prefs.vol=+e.target.value;savePrefs();applyAudioPrefs()};
     $('#swDia').onclick=()=>{prefs.luz=prefs.luz==='dia'?'real':'dia';savePrefs();renderPanel()};
@@ -6437,7 +6490,8 @@ setTrayMin(prefs.trayMin);
 function refreshMenu(){migrateCities();const s=store.get(SAVE_KEY,null);const b=$('#btnContinue');if(validSave(s)){b.disabled=false;b.hidden=false;const day=Math.floor(s.hours/24)+1;$('#saveInfo').textContent=`${s.name} · ${day}º dia · ${fmt((s.stats&&s.stats.pop)||0)} moradores`}else{b.disabled=true;b.hidden=true;$('#saveInfo').textContent='Nada salvo ainda'}
   // sem cidade para continuar, "Nova cidade" vira o botão principal
   $('#btnNew').classList.toggle('primary',b.hidden);
-  const n=cityList().length;$('#btnLoad').disabled=!n&&!nuvemOk();$('#loadInfo').textContent=n?`${n} ${n===1?'cidade salva':'cidades salvas'}`:(nuvemOk()?'Entre para trazer da nuvem':'Nada salvo ainda')}
+  const n=cityList().length;$('#btnLoad').disabled=!n&&!nuvemOk();const conta=nuvemOk()&&typeof logado==='function'&&logado();
+  $('#loadInfo').textContent=conta?'Do aparelho e da nuvem da sua conta':n?`${n} ${n===1?'cidade salva':'cidades salvas'}`:(nuvemOk()?'Entre para trazer da nuvem':'Nada salvo ainda')}
 // DEC-032: na demonstração dá para ter uma cidade salva
 function acaoNovo(){if(demoAtiva()&&cityList().length>=DEMO.cidades&&ofertaCompleto('Ter mais de uma cidade salva'))return;openMaps()}
 function acaoMundos(){if(ofertaCompleto('Os mundos prontos'))return;openWorlds()}
@@ -6459,17 +6513,34 @@ $('#worldGrid').addEventListener('click',e=>{const b=e.target.closest('[data-wor
 $('#btnLoad').onclick=()=>{audioInit();telaCheiaAuto();SFX.open();exigirLogin('cidades',acaoCidades)};
 $('#loadsBack').onclick=()=>{SFX.click();$('#loads').hidden=true;$('#menu').hidden=false;refreshMenu()};
 function openLoads(){$('#menu').hidden=true;$('#loads').hidden=false;renderCityList()}
-function renderCityList(){const l=cityList();const ul=$('#cityList');
-  ul.innerHTML=l.length?l.map(e=>{const w=e.world&&WORLDS[e.world]?WORLDS[e.world].name:(MAPS[e.type]||{}).name||'';const quando=new Date(e.ts||0);
-    return`<li data-id="${esc(e.id)}"><div class="ci"><b>${esc(e.name)}</b><small>${esc(w)} · ${+e.day||1}º dia · ${fmt(+e.pop||0)} moradores · ${brl(Math.round(+e.money||0))} · ${quando.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})}</small></div><div class="acts"><button class="btn danger" data-del="${esc(e.id)}">${icon('x')}Excluir</button><button class="btn dark" data-open="${esc(e.id)}">Abrir</button></div></li>`}).join(''):'<li class="empty">Nenhuma cidade salva ainda.</li>';
-  // quem já comprou e abriu o jogo em outro aparelho entra aqui para trazer as cidades da nuvem
-  if(nuvemOk()&&typeof logado==='function'&&!logado())ul.insertAdjacentHTML('beforeend','<li class="empty"><button class="btn dark" id="loadsEntrar">Entrar na conta</button><br><small>Traga suas cidades salvas na nuvem.</small></li>')}
-$('#cityList').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');
+// DEC-055: Minhas cidades junta as deste aparelho e as da nuvem da conta, com o modo de cada uma (Ranqueado, Clássico, Iniciante)
+// e a marca da cidade do ranking do mês; a que só está na nuvem abre direto (baixa e começa).
+const MODO_TAG={desafio:'Ranqueado',normal:'Clássico',tranquilo:'Iniciante'};
+function modoLocal(e){if(e.mode)return e.mode;const d=store.get(cityKey(e.id),null);return(d&&d.mode)||'normal'}
+function itemCidade(c){const modo=MODO_TAG[c.modo]||'Clássico',rank=typeof RANK!=='undefined'&&RANK.eu&&RANK.eu.cidade&&RANK.eu.cidade.id===c.id;
+  const onde=c.local?(c.nuvem?'Neste aparelho e na nuvem':'Só neste aparelho'):'Na nuvem';const quando=new Date(c.ts||0);
+  return`<li data-id="${esc(c.id)}" class="${c.modo==='desafio'?'rankeada':''}"><div class="ci"><span class="ci-tags"><span class="tag-modo modo-${esc(c.modo||'normal')}">${esc(modo)}</span>${rank?'<span class="tag-rank">Cidade do ranking do mês</span>':''}<span class="tag-onde">${esc(onde)}</span></span><b>${esc(c.name)}</b><small>${esc(c.lugar)}${c.day?` · ${c.day}º dia`:''} · ${fmt(+c.pop||0)} moradores${c.money!=null?` · ${brl(Math.round(+c.money||0))}`:''} · ${quando.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})}</small></div><div class="acts">${c.local?`<button class="btn danger" data-del="${esc(c.id)}">${icon('x')}Excluir</button>`:''}<button class="btn dark" data-open="${esc(c.id)}">${c.local?'Abrir':'Abrir da nuvem'}</button></div></li>`}
+const lugarDe=(world,type)=>world&&WORLDS[world]?WORLDS[world].name:(MAPS[type]||{}).name||'';
+function renderCityList(){const ul=$('#cityList');const conta=nuvemOk()&&typeof logado==='function'&&logado();
+  const loc=cityList().map(e=>({id:e.id,name:e.name,modo:modoLocal(e),lugar:lugarDe(e.world,e.type),day:+e.day||1,pop:e.pop,money:e.money,ts:e.ts||0,local:true}));
+  const u=conta&&CONTA.sessao.user;$('#loadsSub').textContent=conta?`Deste aparelho e da nuvem da conta ${u&&u.email||''}.`:'Continue de onde parou. Até 12 cidades ficam guardadas neste navegador.';
+  const desenha=(L,extra)=>{L.sort((a,b)=>(b.ts||0)-(a.ts||0));ul.innerHTML=(L.length?L.map(itemCidade).join(''):(extra?'':'<li class="empty">Nenhuma cidade salva ainda.</li>'))+(extra||'')};
+  // quem ainda não entrou é convidado a entrar para trazer as cidades da nuvem
+  if(!conta){desenha(loc,nuvemOk()?'<li class="empty"><button class="btn dark" id="loadsEntrar">Entrar na conta</button><br><small>Traga suas cidades salvas na nuvem.</small></li>':'');return}
+  desenha(loc,'<li class="empty" id="loadsNuvem">Procurando suas cidades na nuvem…</li>');
+  const ver=CONTA.listaVer=(CONTA.listaVer||0)+1;
+  const rk=typeof rankCarregar==='function'&&CONTA.completo?rankCarregar(false).catch(()=>{}):Promise.resolve();
+  Promise.all([listaNuvem(),rk]).then(([N])=>{if(ver!==CONTA.listaVer||$('#loads').hidden)return;const por=new Map(loc.map(c=>[c.id,c]));
+    for(const n of N||[]){const h=+n.horas||0,c=por.get(n.cidade);if(c){c.nuvem=true;continue}
+      por.set(n.cidade,{id:n.cidade,name:n.nome,modo:n.modo||'normal',lugar:lugarDe(n.mundo,n.tipo),day:Math.floor(h/24)+1,pop:n.pop,ts:Date.parse(n.atualizado)||0,local:false,nuvem:true})}
+    desenha([...por.values()])}).catch(e=>{if(ver!==CONTA.listaVer)return;const el=$('#loadsNuvem');if(el)el.innerHTML=`Não deu para ler a nuvem agora (${esc(e.message)}). <button class="btn dark" id="loadsDeNovo">Tentar de novo</button>`})}
+$('#cityList').addEventListener('click',async e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');
   if(e.target.closest('#loadsEntrar')){SFX.click();$('#loads').hidden=true;abrirConta();return}
-  if(o){try{loadCity(o.dataset.open);SFX.open()}catch(err){toast('Não consegui abrir essa cidade.',true);renderCityList()}}
+  if(e.target.closest('#loadsDeNovo')){renderCityList();return}
+  if(o){if(o.disabled)return;o.disabled=true;try{await abrirCidade(o.dataset.open);SFX.open()}catch(err){toast(err&&err.message&&!/^erro /.test(err.message)?err.message:'Não consegui abrir essa cidade.',true);o.disabled=false;renderCityList()}}
   // excluir pede um segundo clique (volta ao normal em 4 s se o jogador desistir)
   if(d){if(!d.classList.contains('sure')){d.classList.add('sure');d.innerHTML=icon('x')+'Confirmar';SFX.click();setTimeout(()=>{if(d.isConnected){d.classList.remove('sure');d.innerHTML=icon('x')+'Excluir'}},4000);return}
-    deleteCity(d.dataset.del);SFX.remove&&SFX.remove();renderCityList();if(!cityList().length){$('#loads').hidden=true;$('#menu').hidden=false;refreshMenu()}}});
+    deleteCity(d.dataset.del);SFX.remove&&SFX.remove();renderCityList()}});
 const mapSeeds={};
 let pickedMode='normal';
 // DEC-030: estilo das moradias da cidade nova, escolhido junto com o modo
@@ -6535,9 +6606,11 @@ function toggleFullscreen(){audioInit();SFX.click();if(!FS_OK){openPanel('telach
 function syncFullBtn(){const on=!!fsEl();$('#btnFull').innerHTML=icon(on?'shrink':'expand');$('#btnFull').title=on?'Sair da tela cheia':'Tela cheia';$('#btnFull').setAttribute('aria-label',$('#btnFull').title);
   $('#pillFull').querySelector('svg').outerHTML=icon(on?'shrink':'expand');$('#pillFullTxt').textContent=on?'Sair da tela cheia':'Tela cheia'}
 // DEC-044: ondinha e som de toque nos botões
-document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('.big,.btn,.round,.mode,.seg button,.tabs button,.item,.pill-ico');if(!el||el.disabled)return;
-  const r=el.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,s=document.createElement('span');s.className='ripple';s.style.cssText=`left:${e.clientX-r.left}px;top:${e.clientY-r.top}px;width:${d}px;height:${d}px`;el.appendChild(s);setTimeout(()=>s.remove(),600);
-  if(el.classList.contains('pill-ico'))SFX.tap()},true);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest)return;
+  // BUG-089: todo botão, chave e item da bandeja faz o som de toque (antes só os da pílula); o primeiro toque já liga o áudio
+  const qb=e.target.closest('button,.item,.sw,[role="button"],.setting input,a[href]');if(qb&&!qb.disabled){audioUnlock();SFX.tap()}
+  const el=e.target.closest('.big,.btn,.round,.mode,.seg button,.tabs button,.item,.pill-ico');if(!el||el.disabled)return;
+  const r=el.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,s=document.createElement('span');s.className='ripple';s.style.cssText=`left:${e.clientX-r.left}px;top:${e.clientY-r.top}px;width:${d}px;height:${d}px`;el.appendChild(s);setTimeout(()=>s.remove(),600)},true);
 // DEC-028: aberto como app (ícone na tela de início) o jogo já ocupa a tela toda: o botão sai
 const APP_MODE=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 // DEC-028: link próprio do jogo (GitHub Pages); dentro da moldura do claude.ai, links novos não abrem, então o painel oferece copiar
@@ -6824,7 +6897,8 @@ async function renovar(){try{const r=await fetch(NUVEM.url+'/auth/v1/token?grant
 const voltaPara=()=>location.origin+location.pathname;
 
 /* ---------- entrar e sair ---------- */
-function entrarGoogle(){if(!nuvemOk())return;location.href=`${NUVEM.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(voltaPara())}`}
+// DEC-055: o Google sempre mostra a escolha de conta (quem tem mais de uma conta escolhe qual usar)
+function entrarGoogle(){if(!nuvemOk())return;location.href=`${NUVEM.url}/auth/v1/authorize?provider=google&prompt=select_account&redirect_to=${encodeURIComponent(voltaPara())}`}
 async function entrarEmail(email){email=String(email||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw new Error('Confira o e-mail.');
   await nuvem(`/auth/v1/otp?redirect_to=${encodeURIComponent(voltaPara())}`,{method:'POST',body:{email,create_user:true}});return email}
 // volta do Google ou do link do e-mail: a sessão vem no endereço (#access_token=...)
@@ -6876,9 +6950,12 @@ async function abrirPromo(){CONTA.promoPedida=true;let r;try{r=await nuvem('/fun
 async function guardarNaNuvem(ids){if(!logado()||!uid())return 0;const L=cityList().filter(e=>!ids||ids.includes(e.id));let n=0;
   for(const e of L){const d=store.get(cityKey(e.id),null);if(!d)continue;await nuvem('/rest/v1/saves?on_conflict=user_id,cidade',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:uid(),cidade:e.id,nome:e.name,pop:e.pop||0,dados:d,atualizado:new Date().toISOString()}});n++}
   CONTA.ultimo=Date.now();return n}
-async function listaNuvem(){if(!logado())return[];return await nuvem('/rest/v1/saves?select=cidade,nome,pop,atualizado&order=atualizado.desc')||[]}
+// DEC-055: a lista traz o modo, o mapa e o dia de cada cidade (só esses campos do save, sem baixar a cidade inteira)
+async function listaNuvem(){if(!logado())return[];return await nuvem('/rest/v1/saves?select=cidade,nome,pop,atualizado,modo:dados->>mode,tipo:dados->>type,mundo:dados->>world,horas:dados->>hours&order=atualizado.desc')||[]}
 async function baixarDaNuvem(id){const r=await nuvem(`/rest/v1/saves?select=dados&cidade=eq.${encodeURIComponent(id)}`);const d=r&&r[0]&&r[0].dados;if(!validSave(d))throw new Error('Essa cidade da nuvem não abriu.');
   saveCitySlot(d);startGame(deserialize(d),false);return true}
+// DEC-055: abre uma cidade pelo id, deste aparelho ou da nuvem (Minhas cidades e o aviso do Ranqueado usam)
+async function abrirCidade(id){if(cityList().some(e=>e.id===id)){loadCity(id);return true}if(!logado())throw new Error('Entre na conta para abrir essa cidade.');return baixarDaNuvem(id)}
 // salvar no aparelho também guarda na nuvem (no máximo uma vez por minuto)
 // BUG-072: o intervalo de um minuto conta a tentativa (CONTA.tentou); "Guardado" (CONTA.ultimo) só depois de gravar de verdade
 function nuvemDepoisDeSalvar(){if(!logado()||!game.active||!W)return;
@@ -6906,8 +6983,8 @@ async function renderConta(){const box=$('#contaBody');if(!box||$('#conta').hidd
   if(!logado()){h+=`<div class="conta-card conta-entrar">${CONTA.soEntrar?'<h3>Entre para jogar</h3><p>É grátis. Com a conta, suas cidades ficam guardadas e você continua de qualquer aparelho.</p>':'<h3>Entrar</h3><p>Com a conta, suas cidades ficam guardadas na nuvem e você continua de outro aparelho.</p>'}
       <button class="big primary" id="contaGoogle"><b>Entrar com Google</b></button>
       <form id="contaEmailForm" class="conta-email"><label for="contaEmail">Ou receba um link de acesso no e-mail</label><div><input id="contaEmail" type="email" autocomplete="email" placeholder="seu@email.com" required><button class="big" id="contaEmailBtn" type="submit"><b>Mandar link</b></button></div><p class="conta-msg" id="contaMsg" role="status"></p></form></div>`}
-  else{const u=CONTA.sessao.user||{};h+=`<div class="conta-card"><h3>Sua conta</h3><p>${esc(u.email||'Conta conectada')} · <b id="contaStatus">${comp?'Jogo completo':venda?'Demonstração':'Conta conectada'}</b></p>
-      <div class="conta-row"><button class="big" id="contaGuardar"><b>Guardar minhas cidades na nuvem</b><small>${CONTA.ultimo?'Guardado agora há pouco':'Também guarda sozinho quando você salva'}</small></button><button class="big" id="contaSair"><b>Sair</b></button></div>
+  else{const u=CONTA.sessao.user||{};h+=`<div class="conta-card"><h3>Você entrou como</h3><p class="conta-quem"><b>${esc(u.email||'Conta conectada')}</b> · <b id="contaStatus">${comp?'Jogo completo':venda?'Demonstração':'Conta conectada'}</b></p>
+      <div class="conta-row"><button class="big" id="contaGuardar"><b>Guardar minhas cidades na nuvem</b><small>${CONTA.ultimo?'Guardado agora há pouco':'Também guarda sozinho quando você salva'}</small></button><button class="big" id="contaTrocar"><b>Trocar de conta</b><small>Sai desta e entra com outra</small></button><button class="big" id="contaSair"><b>Sair</b></button></div>
       <h4>Na nuvem</h4><div id="contaNuvem" class="conta-lista"><p class="conta-msg">Carregando…</p></div></div>`}
   // DEC-050: o preço só aparece para quem já entrou (a tela de entrar não mostra a compra)
   if(venda&&!comp&&logado()){h+=`<div class="conta-card conta-venda"><h3>Jogo completo por ${promo?`<s class="promo-de">${brl(NUVEM.preco,true)}</s> `:''}${preco}</h3>${promo?`<p class="promo-faixa">Condição especial · termina em <b data-relogio>${relogioPromo()}</b></p>`:''}<p>Pagamento único por Pix. Sem assinatura: é seu para sempre, com tudo o que vier depois.</p><div class="conta-rank"><b>Modo Ranqueado</b><p>Dispute todo mês com outros jogadores. Seu apelido entra no ranking e, no fim de cada temporada, os melhores levam prêmios exclusivos da temporada, como títulos e medalhas que nunca mais voltam.</p><small>Os prêmios são visuais e não mudam a economia do jogo.</small></div><ul>${LIBERA.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
@@ -6922,7 +6999,8 @@ async function renderConta(){const box=$('#contaBody');if(!box||$('#conta').hidd
 function ligaConta(){const on=(s,f)=>{const el=$(s);if(el)el.onclick=f};
   on('#contaGoogle',entrarGoogle);
   const f=$('#contaEmailForm');if(f)f.onsubmit=async ev=>{ev.preventDefault();const m=$('#contaMsg');try{const e=await entrarEmail($('#contaEmail').value);m.textContent=`Mandamos um link para ${e}. Abra o link neste aparelho para entrar.`}catch(err){m.textContent=err.message}};
-  on('#contaSair',()=>sair());
+  on('#contaSair',async()=>{await sair();toast('Você saiu da conta.')});
+  on('#contaTrocar',async()=>{await sair();CONTA.soEntrar=false;renderConta();toast('Escolha a outra conta para entrar.')});
   on('#contaGuardar',async()=>{try{const n=await guardarNaNuvem();toast(n?`${n} cidade${n>1?'s':''} guardada${n>1?'s':''} na nuvem.`:'Nenhuma cidade salva neste aparelho ainda.');renderConta()}catch(e){toast('Não deu para guardar na nuvem: '+e.message,true)}});
   on('#contaPagar',async()=>{const m=$('#contaPagarMsg'),bt=$('#contaPagar');if(!$('#contaMaior').checked){m.textContent='A compra é só para maiores de 18 anos.';return}
     // gerando: botão trava com uma roda girando até o QR Code chegar (ou o erro voltar o botão ao normal)
@@ -6930,9 +7008,13 @@ function ligaConta(){const on=(s,f)=>{const el=$(s);if(el)el.onclick=f};
     try{await pagarPix(promoAtiva())}catch(e){if(e&&/terminou/.test(e.message||'')){CONTA.jogador.promo_ate=new Date(0).toISOString()}bt.classList.remove('gerando');bt.disabled=false;bt.removeAttribute('aria-busy');bt.innerHTML=antes;m.textContent=e.message||'Não deu para gerar o Pix agora.'}});
   on('#pixCopiar',async()=>{try{await navigator.clipboard.writeText(CONTA.pix.qr);toast('Código copiado.')}catch(e){const t=$('#pixCodigo');t.select();toast('Selecionei o código: copie com Ctrl+C.')}})}
 // botão da conta no menu (só aparece com o servidor ligado)
-function renderPillConta(){const p=$('#pillConta');if(!p)return;p.hidden=!nuvemOk();if(p.hidden)return;$('#pillContaTxt').textContent=logado()?(CONTA.completo||!NUVEM.venda?'Sua conta':'Jogo completo'):'Entrar';
+// DEC-055: no menu inicial, junto das redes, o botão da conta mostra com qual e-mail o jogador entrou
+function renderChipConta(){const c=$('#btnContaMenu');if(!c)return;c.hidden=!nuvemOk();if(c.hidden)return;const u=logado()&&CONTA.sessao.user||null;
+  $('#contaChipRot').textContent=u?'Você entrou como':'Conta';$('#contaChipTxt').textContent=u?(u.email||'Conta conectada'):'Entrar';
+  c.title=u?`Conta: ${u.email||''}. Toque para sair ou trocar de conta.`:'Entrar na conta';c.setAttribute('aria-label',c.title);c.classList.toggle('on',!!u)}
+function renderPillConta(){renderChipConta();if(typeof refreshMenu==='function'&&!game.active)try{refreshMenu()}catch(e){}const p=$('#pillConta');if(!p)return;p.hidden=!nuvemOk();if(p.hidden)return;$('#pillContaTxt').textContent=logado()?(CONTA.completo||!NUVEM.venda?'Sua conta':'Jogo completo'):'Entrar';
   const b=$('#btnCompleto');if(b)b.hidden=!demoAtiva()}
-function iniciaConta(){renderPillConta();const p=$('#pillConta');if(p)p.onclick=()=>{audioInit&&audioInit();abrirConta()};const b=$('#btnCompleto');if(b)b.onclick=()=>abrirConta();
+function iniciaConta(){renderPillConta();const p=$('#pillConta');if(p)p.onclick=()=>{audioInit&&audioInit();abrirConta()};const cm=$('#btnContaMenu');if(cm)cm.onclick=()=>{audioInit&&audioInit();abrirConta()};const b=$('#btnCompleto');if(b)b.onclick=()=>abrirConta();
   const v=$('#contaBack');if(v)v.onclick=fecharConta;
   if(nuvemOk()){lerRetornoLogin().then(ok=>{if(!ok&&logado())lerJogador().then(renderPillConta)})}
   // quem já comprou baixa o pacote logo ao abrir (vem do cache do aparelho quando dá)
@@ -7106,12 +7188,14 @@ async function rankAntesDeComecar(seguir){if(!(nuvemOk()&&logado()&&CONTA.comple
   // já tem cidade do mês: outra cidade Ranqueada não conta
   const c=eu.cidade;m.innerHTML=`<div class="promo-card"><span class="promo-tag">Ranqueado</span><h2>Você já tem cidade no ranking</h2>
     <p>Sua cidade deste mês é <b>${esc(c.nome)}</b> (${fmt(c.pop)} moradores). Só uma cidade por mês conta: uma cidade Ranqueada nova não entra no ranking até a próxima temporada.</p>
-    ${cityList().some(x=>x.id===c.id)?`<button class="big primary" id="rankAntesAbrir"><b>Continuar ${esc(c.nome)}</b></button>`:''}
+    <button class="big primary" id="rankAntesAbrir"><b>Continuar ${esc(c.nome)}</b><small>${cityList().some(x=>x.id===c.id)?'Está neste aparelho':'Vem da nuvem da sua conta'}</small></button>
     <button class="big" id="rankAntesNova"><b>Começar mesmo assim</b><small>A cidade nova não vai contar neste mês</small></button>
     <button class="promo-nao" id="rankAntesVoltar" type="button">Voltar</button></div>`;
   document.body.appendChild(m);$('#rankAntesVoltar').onclick=fecha;
   $('#rankAntesNova').onclick=()=>{fecha();seguir()};
-  const ab=$('#rankAntesAbrir');if(ab)ab.onclick=()=>{fecha();$('#maps').hidden=true;loadCity(c.id)}}
+  // DEC-055: a cidade do mês abre de onde estiver (aparelho ou nuvem); antes o botão só aparecia se ela estivesse neste aparelho
+  const ab=$('#rankAntesAbrir');if(ab)ab.onclick=async()=>{if(ab.disabled)return;ab.disabled=true;ab.querySelector('small').textContent='Abrindo…';
+    try{await abrirCidade(c.id);fecha();$('#maps').hidden=true}catch(e){ab.disabled=false;ab.querySelector('small').textContent='Não deu para abrir agora. Toque para tentar de novo.';toast(e&&e.message&&!/^erro /.test(e.message)?e.message:'Não deu para abrir a cidade agora.',true)}}}
 function iniciaRanking(){const p=$('#pillRank');if(p){p.hidden=!nuvemOk();p.onclick=()=>{audioInit&&audioInit();abrirRanking()}}
   const v=$('#rankBack');if(v)v.onclick=fecharRanking}
 
@@ -7177,7 +7261,7 @@ addEventListener('pagehide',()=>saveGame(true));
 try{window.claude?.hot?.snapshot?.(()=>({save:game.active&&W?serialize():null}))}catch(e){}
 // Gancho de testes: só existe quando o navegador é controlado por automação (Playwright) ou com ?teste na URL
 if(navigator.webdriver||/[?&]teste\b/.test(location.search)){
-  window.__RV={get W(){return W},game,cam,keys,AU,ITEMS,N,idx,pessoaFixa,cabineTele,carroCorrida,helicoptero,boatModel,CAR_HL,stats:computeStats,hourTick,
+  window.__RV={get W(){return W},game,cam,keys,AU,SFX,applyAudioPrefs,ITEMS,N,idx,pessoaFixa,cabineTele,carroCorrida,helicoptero,boatModel,CAR_HL,stats:computeStats,hourTick,
     // DEC-029: os testes antigos contam com o kit inicial; o jogo de verdade começa vazio (o T132 confere)
     newGame:(t,s,m,o)=>newGame(t,s,m,Object.assign({kit:true},o)),newGameReal:newGame,serialize,deserialize,validSave,saveGame,toMenu,startGame,
     placeAt,removeAt,cloudMat,updateHud,toast,SUN,SEASON,weatherNow,realSunEl,sunPos,brasilia,flushPaint,flushTerra,modelCache,objs,cars,boats,animals,orbitBy,tileSd,terrainHeightAt,
