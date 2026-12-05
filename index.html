@@ -1043,7 +1043,7 @@ body.cartoon .pills .conta-chip:active{transform:translateY(3px);box-shadow:0 1p
 </div>
 <script>document.body.classList.add('cartoon')</script>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.39.1"};</script>
+<script>window.__BUILD_DEMO={versao:"0.39.2"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -5607,7 +5607,7 @@ function hourTick(){
   for(let i=0;i<N*N;i++){const s=W.b[i];if(!s)continue;const d=ITEMS[s.id];if(evtOff(d))continue;
     if(d.crop){let rate=(night?.6:1)*SEASON.growth;if(wk==='chuva')rate*=1.6;else if(wk==='nublado')rate*=1.1;rate*=cropGrow[i];
       s.age=(s.age||0)+rate;const ns=stageOf(s);
-      if(s.age>=d.crop.grow+4){let v=Math.round(d.crop.value*cropVal[i]*ECON.crop*RK);W.money+=v;earned+=v;W.stats.harvests++;s.age=0;harvestMachine(i);if(Math.random()<.35||W.stats.harvests<3)popMoney(i,v);refreshObj(i,false);if(objs[i]){objs[i].scale.setScalar(.6);anims.push({o:objs[i],t:0,dur:.35})}SFX.harvest();
+      if(s.age>=d.crop.grow+4){let v=Math.round(d.crop.value*cropVal[i]*ECON.crop*RK);W.money+=v;earned+=v;W.stats.harvests++;s.age=0;harvestMachine(i);if(Math.random()<.35||W.stats.harvests<3)popMoney(i,v);refreshObj(i,false);if(objs[i]){objs[i].scale.setScalar(.6);anims.push({o:objs[i],t:0,dur:.35})}
         if(W.stats.harvests===1)news(`Primeira colheita de ${d.name.toLowerCase()}! Rendeu ${brl(v)}.`)}
       else if(ns!==s.stage)refreshObj(i,false)}
     else if(d.home){const conn=hasRoadAccess(i);const tgt=conn?Math.round(d.home*clamp(st.happy/ECON.homeFull,.3,1)*(1-Math.min(.4,st.short))):0;
