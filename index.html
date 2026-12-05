@@ -1043,7 +1043,7 @@ body.cartoon .pills .conta-chip:active{transform:translateY(3px);box-shadow:0 1p
 </div>
 <script>document.body.classList.add('cartoon')</script>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.39.0"};</script>
+<script>window.__BUILD_DEMO={versao:"0.39.1"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -1165,7 +1165,7 @@ function audioInit(){
   buildMusicChain(c);
   const len=c.sampleRate*2,nb=c.createBuffer(1,len,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;AU.noise=nb;
   const loopNoise=()=>{const s=c.createBufferSource();s.buffer=nb;s.loop=true;s.start();return s};
-  AU.rainG=c.createGain();AU.rainG.gain.value=0;const rb=c.createBiquadFilter();rb.type='bandpass';rb.frequency.value=1100;rb.Q.value=.5;const rh=c.createBiquadFilter();rh.type='highshelf';rh.frequency.value=3000;rh.gain.value=-6;loopNoise().connect(rb);rb.connect(rh);rh.connect(AU.rainG);AU.rainG.connect(AU.amb);
+  AU.rainG=c.createGain();AU.rainG.gain.value=0;const rb=c.createBiquadFilter();rb.type='bandpass';rb.frequency.value=850;rb.Q.value=.5;const rh=c.createBiquadFilter();rh.type='highshelf';rh.frequency.value=2200;rh.gain.value=-14;loopNoise().connect(rb);rb.connect(rh);rh.connect(AU.rainG);AU.rainG.connect(AU.amb);
   AU.windG=c.createGain();AU.windG.gain.value=.03;const wl=c.createBiquadFilter();wl.type='lowpass';wl.frequency.value=380;loopNoise().connect(wl);wl.connect(AU.windG);AU.windG.connect(AU.amb);
   const lfo=c.createOscillator();lfo.frequency.value=.06;const lg=c.createGain();lg.gain.value=160;lfo.connect(lg);lg.connect(wl.frequency);lfo.start();
   AU.next=c.currentTime+.15;AU.step=0;AU.birdAt=0;AU.critAt=0;
@@ -1265,10 +1265,12 @@ const SFX={
 function chirp(){const c=AU.ctx;let t=c.currentTime+.05;const base=2100+Math.random()*1900;const n=2+Math.floor(Math.random()*4);const pan=c.createStereoPanner?c.createStereoPanner():null;if(pan){pan.pan.value=Math.random()*1.6-.8;pan.connect(AU.amb)}
   for(let k=0;k<n;k++){const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(base*(1+Math.random()*.2),t);o.frequency.exponentialRampToValueAtTime(base*(.7+Math.random()*.7),t+.07);const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.035,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.085);o.connect(g);g.connect(pan||AU.amb);o.start(t);o.stop(t+.1);t+=.09+Math.random()*.07}}
 function cricket(){const c=AU.ctx;let t=c.currentTime+.05;const f=4100+Math.random()*700;for(let r=0;r<3;r++){for(let k=0;k<4;k++){const o=c.createOscillator();o.frequency.value=f;const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.012,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.018);o.connect(g);g.connect(AU.amb);o.start(t);o.stop(t+.03);t+=.026}t+=.13}}
+// chuva bem suave (pedido do dono em 05/12: era 0,55, chiava alto); o filtro também tira o agudo
+const CHUVA_VOL=.12;
 function ambienceTick(){
   const c=AU.ctx;if(!c||c.state!=='running')return;
   const wk=weatherNow(), now=c.currentTime;
-  AU.rainG.gain.setTargetAtTime(wk==='chuva'?.55:0,now,1.2);
+  AU.rainG.gain.setTargetAtTime(wk==='chuva'?CHUVA_VOL:0,now,1.2);
   AU.windG.gain.setTargetAtTime(.025+(wk==='nublado'?.03:0)+(wk==='chuva'?.04:0),now,2);
   if(!prefs.sfx)return;
   const night=isNight();
@@ -7261,7 +7263,7 @@ addEventListener('pagehide',()=>saveGame(true));
 try{window.claude?.hot?.snapshot?.(()=>({save:game.active&&W?serialize():null}))}catch(e){}
 // Gancho de testes: só existe quando o navegador é controlado por automação (Playwright) ou com ?teste na URL
 if(navigator.webdriver||/[?&]teste\b/.test(location.search)){
-  window.__RV={get W(){return W},game,cam,keys,AU,SFX,applyAudioPrefs,ITEMS,N,idx,pessoaFixa,cabineTele,carroCorrida,helicoptero,boatModel,CAR_HL,stats:computeStats,hourTick,
+  window.__RV={get W(){return W},game,cam,keys,AU,SFX,applyAudioPrefs,ambienceTick,ITEMS,N,idx,pessoaFixa,cabineTele,carroCorrida,helicoptero,boatModel,CAR_HL,stats:computeStats,hourTick,
     // DEC-029: os testes antigos contam com o kit inicial; o jogo de verdade começa vazio (o T132 confere)
     newGame:(t,s,m,o)=>newGame(t,s,m,Object.assign({kit:true},o)),newGameReal:newGame,serialize,deserialize,validSave,saveGame,toMenu,startGame,
     placeAt,removeAt,cloudMat,updateHud,toast,SUN,SEASON,weatherNow,realSunEl,sunPos,brasilia,flushPaint,flushTerra,modelCache,objs,cars,boats,animals,orbitBy,tileSd,terrainHeightAt,
