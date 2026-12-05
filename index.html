@@ -1043,7 +1043,7 @@ body.cartoon .pills .conta-chip:active{transform:translateY(3px);box-shadow:0 1p
 </div>
 <script>document.body.classList.add('cartoon')</script>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.39.2"};</script>
+<script>window.__BUILD_DEMO={versao:"0.39.3"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -2147,13 +2147,19 @@ def('torre_comercial',{cat:'comercio',name:'Torre comercial',cost:9500,shop:2600
 def('metro',{cat:'transporte',name:'Estação de metrô',cost:3600,energy:4,happy:4,upkeep:25,needsRoad:true,desc:'Entrada do metrô: os trens andam por baixo da terra, sem trilho. Com duas estações ou mais, cada uma vende passagens para quem mora perto. Torres comerciais a até 6 lotes rendem o dobro.',
   earn:(i)=>W.b.filter(s=>s&&s.id==='metro').length>=2?Math.min(nearPop(i,8)*.1,4):0,
   make:pagoMake('metro')});
-// logo do jogo numa placa (a mesma imagem da tela de carregar). Se a imagem não puder virar textura, escreve o nome
+// logo do jogo numa placa (a mesma imagem do menu). Se a imagem não puder virar textura, escreve o nome
+// BUG-090: a imagem vinha da tela de carregar, que some 2 s depois de abrir; a torre feita depois (sempre, no jogo completo, que chega mais tarde)
+// ficava com o nome escrito e cortado. Agora vem do logo do menu, que fica; sem imagem, o nome cabe na placa e a placa troca pelo logo quando ele aparecer.
 let _logoMat=null;
-function brazukaLogoMat(){if(_logoMat)return _logoMat;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#0f3d2e';x.fillRect(0,0,256,256);
-  // só a imagem embutida (data:) vira textura; aberta de arquivo local ela "suja" o canvas e o WebGL recusa
-  let ok=false;const img=document.querySelector('.load-logo');try{if(img&&img.complete&&img.naturalWidth&&/^data:/.test(img.src)){const s=Math.min(236/img.naturalWidth,236/img.naturalHeight);x.drawImage(img,128-img.naturalWidth*s/2,128-img.naturalHeight*s/2,img.naturalWidth*s,img.naturalHeight*s);x.getImageData(0,0,1,1);ok=true}}catch(e){ok=false}
-  if(!ok){x.fillStyle='#0f3d2e';x.fillRect(0,0,256,256);x.fillStyle='#f2c230';x.textAlign='center';x.font='900 58px system-ui, sans-serif';x.fillText('BRAZUKA',128,120);x.fillStyle='#f4f4f0';x.font='800 40px system-ui, sans-serif';x.fillText('CITY',128,172)}
-  _logoMat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)});allMats.push(_logoMat);return _logoMat}
+function brazukaLogoMat(){
+  if(_logoMat){if(!_logoMat.userData.logo&&_logoMat.userData.desenha())_logoMat.map.needsUpdate=true;return _logoMat}
+  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+  const cabe=(t,px,peso,w)=>{x.font=`${peso} ${px}px system-ui, sans-serif`;const m=x.measureText(t).width;if(m>w){px=Math.floor(px*w/m);x.font=`${peso} ${px}px system-ui, sans-serif`}};
+  const desenha=()=>{x.fillStyle='#0f3d2e';x.fillRect(0,0,256,256);
+    // só a imagem embutida (data:) vira textura; aberta de arquivo local ela "suja" o canvas e o WebGL recusa
+    for(const img of document.querySelectorAll('#menuLogo,.load-logo')){try{if(img.complete&&img.naturalWidth&&/^data:/.test(img.src)){const s=Math.min(236/img.naturalWidth,236/img.naturalHeight);x.drawImage(img,128-img.naturalWidth*s/2,128-img.naturalHeight*s/2,img.naturalWidth*s,img.naturalHeight*s);x.getImageData(0,0,1,1);return true}}catch(e){x.fillStyle='#0f3d2e';x.fillRect(0,0,256,256)}}
+    x.textAlign='center';x.fillStyle='#f2c230';cabe('BRAZUKA',58,900,224);x.fillText('BRAZUKA',128,120);x.fillStyle='#f4f4f0';cabe('CITY',40,800,224);x.fillText('CITY',128,172);return false};
+  _logoMat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)});_logoMat.userData.desenha=()=>(_logoMat.userData.logo=desenha());_logoMat.userData.desenha();allMats.push(_logoMat);return _logoMat}
 def('torre_brazuka',{cat:'monumentos',name:'Torre Brazuka',cost:60000,unique:true,happy:15,daily:600,energy:20,desc:'O marco da Mega Brazuka: a torre mais alta do mundo, com o logo da cidade no alto e um farol que gira à noite.',
   make:pagoMake('torre_brazuka')});
 
@@ -7241,6 +7247,8 @@ async function boot(hotData){
   await makeThumbs(p=>$('#loadBar').style.width=Math.round(p*85)+'%');
   // o logo vai uma vez só no arquivo (na tela de carregar); o menu usa a mesma imagem
   $('#menuLogo').src=$('.load-logo').src;
+  // BUG-090: se a placa da Torre Brazuka nasceu antes do logo carregar, troca o nome escrito pelo logo
+  $('#menuLogo').addEventListener('load',()=>{if(typeof brazukaLogoMat==='function'&&typeof _logoMat!=='undefined'&&_logoMat)brazukaLogoMat()});
   // mundo de fundo do menu
   const seed=Math.floor(Math.random()*1e9);const m=genMap('lago',seed,{kit:true});decorateDemo(m,seed);const w=newState('lago',seed);w.T=m.T;W=w;
   for(const[i,id]of m.items){w.b[i]={id,v:Math.random(),rot:0,age:ITEMS[id].crop?Math.random()*ITEMS[id].crop.grow*1.1:0,occ:ITEMS[id].home||0}}
@@ -7272,7 +7280,7 @@ if(navigator.webdriver||/[?&]teste\b/.test(location.search)){
     get ships(){return ships},setClock(ms){clockOverride=ms;_bCache=null;_rsT=-1e12;refreshSeason();checkSeasonVisuals();if(typeof checkEventos==='function'&&W)checkEventos();updateLighting(.016,0)},setWeather(k){weatherForce=k},popMoney,audioInit,THUMBS,ORDER,canPlace,planFor,applyBuild,hasRoadAccess,pops,prevMesh,musicTick,scheduleStep,buildMusicChain,news,cityIssues,checkIssues,doIssueAction,setTrayMin,get issuesNow(){return issuesNow},setIssueToasts(v){issueToastsOn=v},richToast,wpos,sun,machines,ducks,capys,butterflies,planes,harvestMachine,spawnDucks,spawnCapys,spawnButterflies,computeCropBonus,cropGrow,cropVal,industryRate,cityBoost,spinnersY,beams,CATS,computeStats,near,anchorOf,fpTiles,fitAt,isMulti,sizeOf,fixFootprints,buildLot,QROT,trains,barriers,closedX,airPlanes,ships,isRail,railInfo,railMask,railLink,stationTrack,lotTile,stationLinked,stationOnLoop,railFlowReverse,pathPoint,updateTransporte,manageTransport,forceAirplane,forceShip,portDock,cityIssues,fpSide,CATS,updateCars,cityBoost,trainReverse,placeTrain,peds,personModel,ROLES,waterTopMat,spawnCar,spawnParked,newTrip,lotSlots,lotTargets,carRoute,slotCar,lotBusy,frontRoad,carModel,updateAnimals,spawnPed,pedSpawnSpots,managePeds,updatePeds,updatePessoas,updateSignals,carLight,walkOk,isJunction,isSignal,signalLamps,pedCrossing,pedRoute,get sigT(){return sigT},sigSet,redLeft,onWalk,checkIssues,tryVisit,lotSeats,seatsTaken,bridgeProfile,bridgeRuns,bridgeH,bridgePart,deckLift,lowBridge,shipPath,shipChannel,shipLine,waterShore,wxSlot,WX_SLOT,spawnMudanca,cityEntrance,arrivalInfo,upgradeOf,doUpgrade,UPGRADE,nearPop,fpCenter,brazukaLogoMat,metroNear,arrivalsPerCycle,openObra,spawnEsp,manageEmergencia,animalGap,ANIMAL_SHAPE,sitPose,bench,mulberry,tube,addGente,chicken,personModel,cow,horse,sheep,ZOO_MAKE,roadModel,planeModel,shipModel,winMat,lampMat,tailMat,ESP,hasSlots,upgradeGain,brl,genAt,face,set sigT(v){sigT=v},refreshObj,forcePlane,EVT,eventoDe,checkEventos,NUVEM,CONTA,DEMO,PACOTE,baixarPacote,lerJogador,MEGA,MOV,movers,updateMovers,pickCarType,pistaPos,paresTele,estacoesTele,temLuxo,iateModel,PORTOS,portDock,updateShips,SC,SONS,somCidadeTick,scToca,SOM_DE,syncDica,plantacaoDe,rotaPlantacao,buildFor,nivela,lajeDe,CHAO_LOTE,buildEntry,instantiate,ICONES,icone,demoAtiva,demoCheia,nuvemOk,lerRetornoLogin,abrirConta,guardarNaNuvem,marcaCompleto,renderPillConta,setEvento,evtOff,updateEventos,luzMats,blocos,fantasiaDe,caipiraDe,fatorDiaria,scene,objs,pascoaDia,fogos,updateVidaNova,cityList,saveCitySlot,deleteCity,loadCity,migrateCities,cityKey,newWorld,genWorld,WORLDS,WORLD_ORDER,weatherSeen,get booted(){return RV.booted},get fatal(){return RV.fatal},
     ECON,MODES,TITLES,GOALS,TIER,unlocked,tierOf,titleForPop,titleNeed,progressTick,priceOf,modeOf,lockText,
     groundAt,get landSel(){return landSel},closePanel,OFF,START,BLK,NBK,I0,LAND,owned,blockOf,startOwn,buyLand,landPrice,landState,landInfo,landRing,refreshLand,openLand,landSigns,landVeil,ownedBounds,genOuter,
-    tut,TUT_PASSOS,tutStart,tutStop,tutTick,tutConclui,tutNaNova,tutLugar,genMap,MCTX,ESTILOS,modeloDe,panelKind:()=>panelKind,openPanel,
+    logoMat:(novo)=>{if(novo)_logoMat=null;return brazukaLogoMat()},tut,TUT_PASSOS,tutStart,tutStop,tutTick,tutConclui,tutNaNova,tutLugar,genMap,MCTX,ESTILOS,modeloDe,panelKind:()=>panelKind,openPanel,
     rankedBloqueio,rankingEnviar,rankingSair,RANK,PLACARES,fmtTempo,rankCarregar,abrirRanking,tempoTitulos,
     tick(h){for(let k=0;k<h;k++){W.hours+=1;lastHour=Math.floor(W.hours);hourTick()}}};
 }
