@@ -1016,13 +1016,13 @@ body.cartoon .tut-wcard h2{color:var(--aco2)}
     <div class="girar-cel" aria-hidden="true"><span data-i="phone"></span></div>
     <h2 id="girarT">Vire o celular</h2>
     <p id="girarTxt">Brazuka City é feito para jogar deitado: mais mapa na tela e todos os botões à vista.</p>
-    <button class="big primary" id="girarFull"><b>Tela cheia e deitar</b><small>Esconde a barra do navegador</small></button>
+    <button class="big primary" id="girarFull"><b>Deitar a tela</b><small>Depois é só virar o celular de lado</small></button>
     <button class="girar-fica" id="girarFica">Jogar em pé mesmo</button>
   </div>
 </div>
 <script>document.body.classList.add('cartoon')</script>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.37.1"};</script>
+<script>window.__BUILD_DEMO={versao:"0.38.0"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -6335,8 +6335,11 @@ cn.onblur=()=>{cn.contentEditable='false';const v=cn.textContent.trim().slice(0,
 const NIVEL_ORDEM={ruim:0,atencao:1,dica:2};
 function cityIssues(st){if(!W)return[];st=st||computeStats();const out=[];const b=W.b;
   const has=id=>b.some(s=>s&&s.id===id);
-  const add=(id,nivel,titulo,texto,dica,acoes)=>out.push({id,nivel,titulo,texto,dica,acoes:acoes||[]});
-  const build=(item)=>({rotulo:'Construir '+ITEMS[item].name.toLowerCase(),item});
+  const add=(id,nivel,titulo,texto,dica,acoes)=>out.push({id,nivel,titulo,texto,dica,acoes:(acoes||[]).filter(Boolean)});
+  // BUG-084: aviso só oferece o que o título atual já liberou (antes a Vila recebia "construir posto de saúde", que só chega no Povoado)
+  const build=(item)=>unlocked(item)?{rotulo:'Construir '+ITEMS[item].name.toLowerCase(),item}:null;
+  const lib=(...ids)=>ids.find(unlocked);
+  const tituloDe=id=>{const t=TITLES[tierOf(id)];return t?`${t.nome} (${fmt(titleNeed(tierOf(id)).pop)} moradores)`:''};
   // energia
   if(st.deficit){const pct=Math.round(st.short*100),noite=realSunEl()<.05;
     // v0.17 (DEC-021): primeiro oferece melhorar a fonte de energia que já existe (a maior que o título e o caixa permitem)
@@ -6370,16 +6373,16 @@ function cityIssues(st){if(!W)return[];st=st||computeStats();const out=[];const 
   // moradia
   if(st.homes===0)add('moradia','dica','Ninguém mora aqui ainda','Moradores pagam impostos todo ciclo e são clientes das lojas.','Construa um chalé ou uma casa encostada numa rua.',[build('chale'),build('casa')]);
   // v0.12: com folga para não piscar: liga com 95% das vagas ocupadas e só desliga abaixo de 85%
-  else if(st.cap>0&&(lotadoOn=lotadoOn?st.pop>=st.cap*.85:st.pop>=st.cap*.95)&&st.happy>=70)add('lotado','dica','Casas quase cheias',`${fmt(st.pop)} moradores em ${fmt(st.cap)} vagas. Tem gente querendo vir morar no vale.`,'Construa mais moradias perto das ruas para crescer e arrecadar mais impostos.',[build('casa'),build('sobrado')]);
+  else if(st.cap>0&&(lotadoOn=lotadoOn?st.pop>=st.cap*.85:st.pop>=st.cap*.95)&&st.happy>=70)add('lotado','dica','Casas quase cheias',`${fmt(st.pop)} moradores em ${fmt(st.cap)} vagas. Tem gente querendo vir morar no vale.`,'Construa mais moradias perto das ruas para crescer e arrecadar mais impostos.',[build('casa'),build('sobrado')||build('chale')]);
   // felicidade
-  if(st.happy<70&&st.homes>0){const falta=[];
+  if(st.happy<70&&st.homes>0){const falta=[];let depois='';
     if(st.leisure<Math.max(6,st.pop/5)*.6)falta.push(['lazer','praças, parquinhos e parques',build('praca')]);
-    if(st.svc===0&&st.pop>=15)falta.push(['servicos','posto de saúde ou escola',build('posto')]);
-    if(!st.shops)falta.push(['comercio','uma feira ou padaria',build('feira')]);
-    if(st.mon<4&&st.pop>=25)falta.push(['monumentos','monumentos',build('estatua')]);
+    if(st.svc===0&&st.pop>=15){const s=lib('posto','escola');if(s)falta.push(['servicos','posto de saúde ou escola',build(s)]);else depois=` Posto de saúde e escola chegam no título ${tituloDe('posto')}.`}
+    if(!st.shops)falta.push(['comercio','uma feira ou padaria',build(lib('feira','padaria')||'feira')]);
+    if(st.mon<4&&st.pop>=25&&lib('estatua','obelisco'))falta.push(['monumentos','monumentos',build(lib('estatua','obelisco'))]);
     if(st.deficit)falta.push(['energia','energia sobrando',null]);
     add('feliz',st.happy<50?'ruim':'atencao',`Felicidade em ${st.happy}%`,'Abaixo de 78% nem todas as casas enchem, e com pouca felicidade os moradores vão embora.',
-      falta.length?'O que mais falta: '+falta.map(f=>f[1]).join(', ')+'.':'Espalhe lazer perto das casas e mantenha a energia sobrando.',falta.map(f=>f[2]).filter(Boolean).slice(0,2))}
+      (falta.length?'O que mais falta: '+falta.map(f=>f[1]).join(', ')+'.':'Espalhe lazer perto das casas e mantenha a energia sobrando.')+depois,falta.map(f=>f[2]).filter(Boolean).slice(0,2))}
   // dicas de crescimento
   if(st.fields>=6&&!has('celeiro'))add('celeiro','dica','Seus campos podem render mais','Um celeiro aumenta em 20% o valor das colheitas a até 5 lotes dele.','Coloque o celeiro no meio das plantações.',[build('celeiro')]);
   if(st.fields>=6&&!has('moinho'))add('moinho','dica','Colheitas mais rápidas','O moinho de vento faz os campos a até 4 lotes crescerem 25% mais rápido e ainda gera energia.','Ponha o moinho encostado nos campos.',[build('moinho')]);
@@ -6388,10 +6391,10 @@ function cityIssues(st){if(!W)return[];st=st||computeStats();const out=[];const 
   // v0.7: indústria sem trabalhadores, fumaça perto das casas e cidade sem escola
   let semGente=-1;for(let i=0;i<N*N&&semGente<0;i++){const s=b[i];if(!s)continue;const d=ITEMS[s.id];if(d.ind&&hasRoadAccess(i)&&nearPop(i,d.ind.r)<d.ind.workers*.4)semGente=i}
   if(semGente>=0){const d=ITEMS[b[semGente].id];add('fabrica','atencao',`${d.name} com poucos trabalhadores`,`Indústrias só rendem tudo com ${d.ind.workers} moradores a até ${d.ind.r} lotes. Hoje há ${nearPop(semGente,d.ind.r)}.`,
-    'Construa moradias por perto (mas a mais de 3 lotes, por causa da fumaça) ou use Mover para levar a fábrica até onde o povo mora.',[{rotulo:'Ver no mapa',tile:semGente},build('sobrado'),{rotulo:'Mover',mode:'move'}])}
+    'Construa moradias por perto (mas a mais de 3 lotes, por causa da fumaça) ou use Mover para levar a fábrica até onde o povo mora.',[{rotulo:'Ver no mapa',tile:semGente},build(lib('sobrado','casa')),{rotulo:'Mover',mode:'move'}])}
   if(st.smoky>0&&st.pollPen>=3){add('fumaca','atencao',`Fumaça incomodando ${st.smoky} ${st.smoky===1?'casa':'casas'}`,`Moradias perto de fábricas perdem felicidade (hoje −${st.pollPen}%).`,
-    st.clean?'Afaste as casas das fábricas: indústria de um lado, bairro do outro.':'Uma usina de reciclagem corta a fumaça pela metade. Ou afaste as casas das fábricas.',st.clean?[{rotulo:'Mover',mode:'move'}]:[build('reciclagem'),{rotulo:'Mover',mode:'move'}])}
-  if(st.pop>=40&&!st.edu)add('educacao','dica','Cidade sem escola',`${fmt(st.pop)} moradores e nenhuma escola ou creche.`,'Escola, creche, colégio e biblioteca deixam todos mais felizes. A universidade ainda faz as indústrias renderem 15% a mais.',[build('escola'),build('creche')]);
+    st.clean||!unlocked('reciclagem')?'Afaste as casas das fábricas: indústria de um lado, bairro do outro.':'Uma usina de reciclagem corta a fumaça pela metade. Ou afaste as casas das fábricas.',st.clean?[{rotulo:'Mover',mode:'move'}]:[build('reciclagem'),{rotulo:'Mover',mode:'move'}])}
+  if(st.pop>=40&&!st.edu&&lib('escola','creche'))add('educacao','dica','Cidade sem escola',`${fmt(st.pop)} moradores e nenhuma escola ou creche.`,'Escola, creche, colégio e biblioteca deixam todos mais felizes. A universidade ainda faz as indústrias renderem 15% a mais.',[build('escola'),build('creche')]);
   // DEC-032: limite da demonstração
   if(demoCheia(st.pop))add('demo','atencao','Limite da demonstração',`A cidade chegou a ${fmt(DEMO.pop)} moradores, o máximo da demonstração. Ela continua viva, mas não chega mais gente.`,'O jogo completo tira o limite e libera todos os títulos, mundos e terrenos, num pagamento único.',[{rotulo:'Ver jogo completo',conta:1}]);
   return out.sort((a,c)=>NIVEL_ORDEM[a.nivel]-NIVEL_ORDEM[c.nivel])}
@@ -6545,9 +6548,52 @@ document.addEventListener('fullscreenchange',()=>{syncFullBtn();syncGirar()});do
 const GIRAR_KEY='brazuka-em-pe';
 let emPe=false;try{emPe=sessionStorage.getItem(GIRAR_KEY)==='1'}catch(e){}
 const portrait=matchMedia('(orientation: portrait)');
-function syncGirar(){$('#girar').hidden=!(TOUCH&&portrait.matches&&!emPe)}
-if(!FS_OK){$('#girarFull').hidden=true;$('#girarTxt').textContent='Brazuka City é feito para jogar deitado: mais mapa na tela e todos os botões à vista. Desligue a trava de rotação e gire o celular.'}
-$('#girarFull').onclick=()=>{audioInit();SFX.click();enterFullscreen()};
+// DEC-052: "Deitar a tela" em qualquer aparelho. O iPhone não deixa site entrar em tela cheia nem travar a orientação,
+// então o próprio jogo se desenha deitado (body girado 90°) enquanto o celular estiver em pé; girando o celular de verdade, volta ao normal.
+// Com o body girado, tudo que o código lê da tela passa por conversão: innerWidth/innerHeight trocados, posição do toque e
+// getBoundingClientRect em coordenadas do jogo, e as regras do CSS (@media, vw/vh e safe-area) reavaliadas como tela deitada.
+const DEITADO={pref:false,on:false,ok:true,dims:''};
+try{DEITADO.pref=sessionStorage.getItem('brazuka-deitado')==='1'}catch(e){}
+const _dIW=Object.getOwnPropertyDescriptor(window,'innerWidth')||Object.getOwnPropertyDescriptor(Window.prototype,'innerWidth');
+const _dIH=Object.getOwnPropertyDescriptor(window,'innerHeight')||Object.getOwnPropertyDescriptor(Window.prototype,'innerHeight');
+const telaW=()=>_dIW&&_dIW.get?_dIW.get.call(window):document.documentElement.clientWidth;
+const telaH=()=>_dIH&&_dIH.get?_dIH.get.call(window):document.documentElement.clientHeight;
+try{Object.defineProperty(window,'innerWidth',{configurable:true,get:()=>DEITADO.on?telaH():telaW()});Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>DEITADO.on?telaW():telaH()})}catch(e){DEITADO.ok=false}
+// tela girada 90° no sentido horário: ponto da tela (vx,vy) vira (vy, largura - vx) no jogo
+const _gbcr=Element.prototype.getBoundingClientRect;
+Element.prototype.getBoundingClientRect=function(){const r=_gbcr.call(this);if(!DEITADO.on)return r;return new DOMRect(r.top,telaW()-r.right,r.height,r.width)};
+for(const t of['pointerdown','pointermove','pointerup','pointercancel','click','dblclick','contextmenu','mousedown','mousemove','mouseup','wheel'])
+  addEventListener(t,e=>{if(!DEITADO.on)return;const x=e.clientX,y=e.clientY,w=telaW();try{Object.defineProperty(e,'clientX',{value:y,configurable:true});Object.defineProperty(e,'clientY',{value:w-x,configurable:true})}catch(er){}},{capture:true,passive:true});
+const _dCSS=[];
+function cssDeitado(on){
+  while(_dCSS.length){const[o,k,v,p]=_dCSS.pop();try{if(k==='@media')o.media.mediaText=v;else o.style.setProperty(k,v,p)}catch(e){}}
+  if(!on)return;const LW=telaH(),LH=telaW();
+  const feat=f=>{const i=f.indexOf(':'),k=f.slice(1,i).trim(),v=f.slice(i+1,-1).trim();
+    if(k==='max-width')return LW<=parseFloat(v);if(k==='min-width')return LW>=parseFloat(v);if(k==='max-height')return LH<=parseFloat(v);if(k==='min-height')return LH>=parseFloat(v);
+    if(k==='orientation')return v==='landscape'?LW>=LH:LH>LW;return matchMedia(f).matches};
+  const casa=q=>q.split(',').some(p=>{p=p.trim();const neg=/^not\s/i.test(p);const fs=p.match(/\([^()]*:[^()]*\)/g)||[];const ok=fs.every(feat);return neg?!ok:ok});
+  const SAFE={left:'top',right:'bottom',top:'right',bottom:'left'};
+  const troca=v=>v.replace(/(\d)([dsl]?)(vw|vh)\b/g,(m,n,x,u)=>n+(u==='vw'?'vh':'vw')).replace(/safe-area-inset-(left|right|top|bottom)/g,(m,s)=>'safe-area-inset-'+SAFE[s]);
+  const walk=rules=>{for(const r of rules){
+    if(r.media&&r.cssRules){const v=r.media.mediaText;_dCSS.push([r,'@media',v]);try{r.media.mediaText=casa(v)?'all':'not all'}catch(e){}walk(r.cssRules)}
+    else if(r.style){for(let i=0;i<r.style.length;i++){const k=r.style[i],v=r.style.getPropertyValue(k);if(/\d[dsl]?v[wh]\b|safe-area-inset/.test(v)){const p=r.style.getPropertyPriority(k);_dCSS.push([r,k,v,p]);r.style.setProperty(k,troca(v),p)}}}
+    else if(r.cssRules)walk(r.cssRules)}};
+  for(const s of document.styleSheets){try{walk(s.cssRules)}catch(e){}}}
+let _dAplicando=false;
+function aplicaDeitado(){if(_dAplicando)return;const on=DEITADO.ok&&DEITADO.pref&&TOUCH&&portrait.matches;const b=document.body;
+  if(!on&&!DEITADO.on)return;
+  _dAplicando=true;try{
+    if(!on){DEITADO.on=false;cssDeitado(false);DEITADO.dims='';for(const k of['position','left','top','margin','width','height','transform','transform-origin'])b.style.removeProperty(k)}
+    else{const w=telaW(),h=telaH(),dims=w+'x'+h;DEITADO.on=true;
+      Object.assign(b.style,{position:'fixed',left:'0',top:'0',margin:'0',width:h+'px',height:w+'px',transformOrigin:'0 0',transform:`translateX(${w}px) rotate(90deg)`});
+      if(dims!==DEITADO.dims){DEITADO.dims=dims;cssDeitado(true)}}
+    dispatchEvent(new Event('resize'))}finally{_dAplicando=false}}
+function deitarTela(){DEITADO.pref=true;try{sessionStorage.setItem('brazuka-deitado','1')}catch(e){}syncGirar()}
+function syncGirar(){
+  $('#girar').hidden=!(TOUCH&&portrait.matches&&!emPe&&!(DEITADO.pref&&DEITADO.ok));aplicaDeitado()}
+// o botão aparece em todo aparelho: no Android tenta tela cheia com trava deitada; onde não der (iPhone), o jogo gira sozinho
+$('#girarFull').onclick=()=>{audioInit();SFX.click();const lock=FS_OK&&screen.orientation&&screen.orientation.lock;
+  if(!lock){deitarTela();return}enterFullscreen().then(()=>setTimeout(()=>{if(portrait.matches)deitarTela()},700))};
 $('#girarFica').onclick=()=>{SFX.click();emPe=true;try{sessionStorage.setItem(GIRAR_KEY,'1')}catch(e){}syncGirar()};
 if(portrait.addEventListener)portrait.addEventListener('change',syncGirar);else if(portrait.addListener)portrait.addListener(syncGirar);
 addEventListener('resize',syncGirar);
