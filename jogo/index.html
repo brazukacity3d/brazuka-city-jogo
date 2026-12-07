@@ -838,6 +838,24 @@ body.cartoon .pills .conta-chip:active{transform:translateY(3px);box-shadow:0 1p
 .city-list .tag-modo.modo-tranquilo{background:#dff0e2;color:#2b6b3a}
 .city-list .tag-rank{background:#2c4a6b!important;color:#fff!important}
 .city-list li.rankeada{box-shadow:inset 0 0 0 2px var(--ouro2),var(--shadow)}
+/* DEC-056: contador de construtores */
+#obrasStat b{text-align:left}
+@media (max-width:640px),(pointer:coarse) and (orientation:landscape) and (max-height:520px){#obrasStat{gap:1px}#obrasStat svg{width:12px;height:12px}.hud-row{gap:3px!important}.hud-card{padding-left:8px;padding-right:8px}.stat.time{gap:3px}.weather{display:none}}
+#obrasStat.cheio{color:#b4561b}
+#obrasStat.cheio svg{color:#b4561b}
+#toast>span.fila{background:#ffd24a;color:#2b2410}
+/* DEC-057: novidades da atualização */
+#novidades{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px max(16px,env(safe-area-inset-right,0px));background:rgba(12,22,18,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.nov-card{width:min(440px,100%);max-height:calc(100% - 20px);overflow:auto;display:flex;flex-direction:column;gap:10px;background:var(--panel-solid);border-radius:24px;box-shadow:var(--shadow);padding:22px 20px 16px;animation:tutEntra .45s cubic-bezier(.2,.9,.3,1.2)}
+.nov-card h2{margin:0;font-family:var(--display);font-weight:800;font-size:26px;line-height:1.1}
+.nov-lista{list-style:none;margin:2px 0 6px;padding:0;display:flex;flex-direction:column;gap:10px}
+.nov-lista li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.42;color:var(--muted)}
+.nov-lista li b{color:var(--ink,#1d2b24)}
+.nov-ic{flex:none;width:30px;height:30px;border-radius:10px;background:#ffd24a;color:#2b2410;display:grid;place-items:center}
+.nov-ic svg{width:18px;height:18px}
+#novidades[hidden]{display:none}
+/* mobile: o cartão de novidades não encosta nas laterais */
+@media (max-width:600px){#novidades{padding:20px 30px!important;box-sizing:border-box}.nov-card{box-sizing:border-box;width:100%;max-width:340px;padding:18px 16px 14px;border-radius:20px}.nov-card h2{font-size:22px}.nov-lista li{font-size:13px}.nov-ic{width:26px;height:26px}.nov-ic svg{width:16px;height:16px}}
 </style>
 <canvas id="gl" aria-label="Vale em 3D"></canvas>
 <div id="fx"></div>
@@ -859,16 +877,15 @@ body.cartoon .pills .conta-chip:active{transform:translateY(3px);box-shadow:0 1p
       <div class="stat small" title="Moradores"><span data-i="person"></span><b id="pop">0</b></div>
       <div class="stat small" id="energyStat" title="Energia usada / gerada"><span data-i="bolt"></span><b id="energy">0 / 0</b></div>
       <div class="stat small" title="Felicidade"><span data-i="smile"></span><b id="happy">60%</b></div>
+      <div class="stat small" id="obrasStat" title="Construtores"><span data-i="martelo"></span><b>0/3</b></div>
       <button class="stat small title-stat" id="titleStat" title="Título da cidade e metas"><span data-i="sparkle"></span><b id="titleName">Vila</b><small id="titleProg"></small></button>
       <button id="btnAlerts" class="alert-chip" hidden title="Avisos e dicas"></button>
     </div>
   </div>
   <div class="hud-buttons">
-    <div class="seg" id="speeds" title="O relógio segue Brasília. Estes botões mudam só o ritmo da economia.">
+    <div class="seg" id="speeds" title="O relógio segue Brasília. Estes botões pausam ou retomam a cidade.">
       <button data-speed="0" title="Pausar a economia (espaço)" aria-label="Pausar a economia"><span data-i="pause"></span></button>
-      <button data-speed="1" title="Economia em ritmo normal (1)" aria-label="Economia em ritmo normal"><span data-i="play"></span></button>
-      <button data-speed="2" title="Economia rápida (2)" aria-label="Economia rápida"><span data-i="ff"></span></button>
-      <button data-speed="4" title="Economia muito rápida (3)" aria-label="Economia muito rápida"><span data-i="fff"></span></button>
+      <button data-speed="1" title="Retomar a cidade (1)" aria-label="Economia em ritmo normal"><span data-i="play"></span></button>
     </div>
     <button class="round" id="btnHome" title="Salvar e voltar ao menu" aria-label="Salvar e voltar ao menu"><span data-i="home"></span></button>
     <button class="round" id="btnSettings" title="Ajustes" aria-label="Ajustes"><span data-i="sliders"></span></button>
@@ -1015,6 +1032,14 @@ body.cartoon .pills .conta-chip:active{transform:translateY(3px);box-shadow:0 1p
     <button class="girar-fica" id="tutNo">Já sei jogar</button>
   </div>
 </div>
+<div id="novidades" hidden role="dialog" aria-modal="true" aria-labelledby="novT">
+  <div class="nov-card">
+    <span class="eyebrow" id="novV">Atualização</span>
+    <h2 id="novT">Agora a cidade tem construtores!</h2>
+    <ul class="nov-lista" id="novLista"></ul>
+    <button class="big primary" id="novOk"><b>Vamos construir</b></button>
+  </div>
+</div>
 <div id="tutIntro" hidden>
   <div class="tut-faixa cima"></div><div class="tut-faixa baixo"></div>
   <p id="tutCap" aria-live="polite"></p>
@@ -1043,7 +1068,7 @@ body.cartoon .pills .conta-chip:active{transform:translateY(3px);box-shadow:0 1p
 </div>
 <script>document.body.classList.add('cartoon')</script>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.40.0"};</script>
+<script>window.__BUILD_DEMO={versao:"0.41.0"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -1072,7 +1097,7 @@ const fmt=n=>Math.round(n).toLocaleString('pt-BR');
 // v0.17 (DEC-021): a moeda do jogo é o real
 // centavos=true mostra os centavos (preço do jogo completo)
 const brl=(n,centavos)=>(n<0?'−':'')+'R$ '+(centavos?Math.abs(n).toFixed(2).replace('.',','):fmt(Math.abs(n)));
-const SAVE_KEY='rv:save', SAVE_VERSION=10, CITIES_KEY='rv:cidades', CITIES_MAX=12;
+const SAVE_KEY='rv:save', SAVE_VERSION=11, CITIES_KEY='rv:cidades', CITIES_MAX=12;
 // BUG-011: todo texto que vem do jogador ou do save passa por esc() antes de ir para innerHTML
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // BUG-009: se algo quebra antes do menu aparecer (sem WebGL, three.js não carregou), mostra uma mensagem em vez de travar no carregamento
@@ -1099,6 +1124,7 @@ const ICONS={
  play:'<path d="M8 5l11 7-11 7z"/>',
  ff:'<path d="M4 6l8 6-8 6zM12 6l8 6-8 6z"/>',
  fff:'<path d="M2 7l6 5-6 5zM9 7l6 5-6 5zM16 7l6 5-6 5z"/>',
+ martelo:'<path d="M14 3l7 7-3 3-2-2-2 2 6 6-2 2-6-6-2 2-1-1 7-7-2-2 3-3z"/><path d="M3 21l7-7 2 2-7 7z"/>',
  home:'<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',
  sliders:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
  sound:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>',
@@ -1458,8 +1484,10 @@ function buildEntry(root){
   const _inv=new THREE.Matrix4(),_m4=new THREE.Matrix4();
   root.updateMatrixWorld(true);_inv.copy(root.matrixWorld).invert();
   const buckets=new Map(),dyn=[],seats=[],slots=[],keep=[];
-  (function visit(o){
+  (function visit(o,viv){
     if(o!==root&&isDyn(o)){dyn.push(o);return}
+    // DEC-056: gente fica em malhas separadas (userData.vivo) para a obra esconder até ficar pronta
+    if(o.userData.pessoa)viv=true;
     // v0.15 (DEC-017): banco de praça vira dois lugares para sentar, guardados no modelo (em coordenadas do modelo)
     if(o.userData.bench){_m4.multiplyMatrices(_inv,o.matrixWorld);for(const sx of[-.06,.06]){const p=new THREE.Vector3(sx,.046,.012).applyMatrix4(_m4),f=new THREE.Vector3(0,0,1).transformDirection(_m4);seats.push({x:p.x,y:p.y,z:p.z,fx:f.x,fz:f.z})}}
     // v0.15 (DEC-018): vaga de estacionamento (centro, direção do corredor e a borda da frente do terreno)
@@ -1468,20 +1496,20 @@ function buildEntry(root){
     if(o.isMesh&&o.userData.keepUV){_m4.multiplyMatrices(_inv,o.matrixWorld);const m=new THREE.Mesh(o.geometry,o.material);_m4.decompose(m.position,m.quaternion,m.scale);m.castShadow=false;keep.push(m);return}
     // BUG-073: o material de cor por vértice (vcMat) entra na mesma malha colorida, guardando as cores de cada vértice
     if(o.isMesh){const mat=o.material,proprias=mat===vcMat&&!!o.geometry.attributes.color,colored=colorMats.has(mat)||proprias,sway=colored&&o.userData.sway,cast=o.castShadow!==false;
-      const key=(colored?(sway?'fol':'vc'):mat.uuid)+(cast?'':'#nc');
-      let b=buckets.get(key);if(!b){b={mat:colored?(sway?folMat:vcMat):mat,parts:[],colored,cast};buckets.set(key,b)}
+      const key=(viv?'V|':'')+(colored?(sway?'fol':'vc'):mat.uuid)+(cast?'':'#nc');
+      let b=buckets.get(key);if(!b){b={mat:colored?(sway?folMat:vcMat):mat,parts:[],colored,cast,viv:!!viv};buckets.set(key,b)}
       _m4.multiplyMatrices(_inv,o.matrixWorld);const gg=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();gg.applyMatrix4(_m4);
       if(gg.attributes.uv)gg.deleteAttribute('uv');if(!gg.attributes.normal)gg.computeVertexNormals();
       b.parts.push({g:gg,col:colored&&!proprias?mat.color:null})}
-    for(const ch of o.children)visit(ch);
+    for(const ch of o.children)visit(ch,viv);
   })(root);
-  const out=[];for(const b of buckets.values())out.push({geo:concatParts(b.parts,b.colored),mat:b.mat,cast:b.cast});
+  const out=[];for(const b of buckets.values())out.push({geo:concatParts(b.parts,b.colored),mat:b.mat,cast:b.cast,viv:b.viv});
   const dyns=dyn.map(d=>{const local=new THREE.Matrix4().multiplyMatrices(_inv,d.matrixWorld);const sub=buildEntry(d);const t=instantiate(sub);t.userData=JSON.parse(JSON.stringify(d.userData));local.decompose(t.position,t.quaternion,t.scale);return t});
   return{buckets:out,dyn:dyns,seats,slots,keep};
 }
 function instantiate(e){
   const g=new THREE.Group();
-  for(const b of e.buckets){const m=new THREE.Mesh(b.geo,b.mat);m.castShadow=b.cast&&!b.mat.transparent;m.receiveShadow=true;g.add(m)}
+  for(const b of e.buckets){const m=new THREE.Mesh(b.geo,b.mat);m.castShadow=b.cast&&!b.mat.transparent;m.receiveShadow=true;if(b.viv)m.userData.vivo=1;g.add(m)}
   for(const d of e.dyn)g.add(d.clone(true));
   if(e.keep)for(const k of e.keep)g.add(k.clone());
   if(e.seats&&e.seats.length)g.userData.seats=e.seats;if(e.slots&&e.slots.length)g.userData.slots=e.slots;
@@ -2376,6 +2404,8 @@ function buildLot0(id,r,w,d){const it=ITEMS[id],L=it.lot||{};
 // O marcador fica no meio da vaga com o +z apontando para o corredor; "a" é a distância até o corredor e "front" a borda da frente do terreno (lado da rua)
 // v0.26: kind 'venda' (concessionária): vagas de carro com mais carros à venda parados
 function parkingLot(g,x0,z0,x1,z1,r,kind,front,esp){let nEsp=esp?esp[1]:0;const venda=kind==='venda';if(venda)kind='carro';const pw=x1-x0,pd=z1-z0;RB(g,pw-.06,.01,pd-.06,'#5d6266',(x0+x1)/2,.011,(z0+z1)/2,.004);
+  // DEC-056: os veículos parados de enfeite ficam num grupo só (parte própria do modelo), para a obra poder escondê-los até ficar pronta
+  const fx=new THREE.Group();fx.userData.dyn=1;fx.userData.carroFixo=1;g.add(fx);
   const alongX=pw>=pd,len=alongX?pw:pd,dep=alongX?pd:pw;const slotW=kind==='carga'?.36:.26,slotL=kind==='carga'?.5:.4;
   const n=Math.max(1,Math.floor((len-.12)/slotW)),rows=dep>=1.3?2:1;
   for(let row=0;row<rows;row++){
@@ -2390,9 +2420,9 @@ function parkingLot(g,x0,z0,x1,z1,r,kind,front,esp){let nEsp=esp?esp[1]:0;const 
       if(front!=null){const mk=new THREE.Group();mk.position.set(cx,.03,cz);mk.rotation.y=alongX?(row===0?0:Math.PI):(row===0?Math.PI/2:-Math.PI/2);mk.userData.slot={kind:res?esp[0]:kind||'carro',a:slotL/2+.12,front,fixo:fixo?1:0};g.add(mk)}
       if(fixo){const rot=alongX?(row===0?0:Math.PI):(row===0?Math.PI/2:-Math.PI/2);
         // v0.17.2 (BUG-054): os de enfeite usam o mesmo modelo dos veículos que andam (antes eram os caminhões e tratores antigos, ampliados)
-        if(kind==='carga'){const t=carModel('caminhao',pick(r,['#d9573f','#2f6b8f','#3b8f4a','#f2c230']),true);t.position.set(cx,.02,cz);t.rotation.y=rot;g.add(t)}
-        else if(kind==='trator'){const t=carModel('trator',pick(r,['#c93a2f','#3f8a3a','#2f6b8f']),true);t.position.set(cx,.02,cz);t.rotation.y=rot;g.add(t)}
-        else{const c=carModel(pick(r,['hatch','sedan','hatch','pickup']),pick(r,CAR_COLS),true);c.position.set(cx,.02,cz);c.rotation.y=rot;g.add(c)}}}}
+        if(kind==='carga'){const t=carModel('caminhao',pick(r,['#d9573f','#2f6b8f','#3b8f4a','#f2c230']),true);t.position.set(cx,.02,cz);t.rotation.y=rot;fx.add(t)}
+        else if(kind==='trator'){const t=carModel('trator',pick(r,['#c93a2f','#3f8a3a','#2f6b8f']),true);t.position.set(cx,.02,cz);t.rotation.y=rot;fx.add(t)}
+        else{const c=carModel(pick(r,['hatch','sedan','hatch','pickup']),pick(r,CAR_COLS),true);c.position.set(cx,.02,cz);c.rotation.y=rot;fx.add(c)}}}}
   for(const[sx,sz]of[[-1,-1],[1,1]])lamp(g,(x0+x1)/2+sx*(pw/2-.08),(z0+z1)/2+sz*(pd/2-.08),.42)}
 
 // espaço que sobrou: árvores e arbustos no gramado, canteiros e bancos no calçamento, caixotes no pátio
@@ -3789,9 +3819,11 @@ function makeObj(i){
   if(isNatureId(st.id))inner.rotation.y=(st.v||0)*Math.PI*2*7+(st.rot||0);
   else if(!d.road&&!d.crop)inner.rotation.y=st.rot||0;
   outer.add(inner);
+  // DEC-056: construção em obra aparece como canteiro (andaime, operário e barra de andamento)
+  if(st.ob)obraDecora(outer,inner,i,st);
   // DEC-031: enfeite da festa do ano (luzinhas no Natal)
-  if(typeof decorEvento==='function')decorEvento(i,st,d,inner);
-  if(d.needsRoad){const sp=new THREE.Sprite(warnMat);sp.scale.set(.42,.42,1);sp.position.y=(d.id==='predio'?(isMulti(d.id,st)?2.2:1.7):isMulti(d.id,st)?1.9:1.05);sp.renderOrder=5;sp.userData.y0=sp.position.y;sp.visible=!hasRoadAccess(i);outer.add(sp);warnSprites.set(i,sp)}
+  if(typeof decorEvento==='function'&&!st.ob)decorEvento(i,st,d,inner);
+  if(d.needsRoad){const sp=new THREE.Sprite(warnMat);sp.scale.set(.42,.42,1);sp.position.y=(d.id==='predio'?(isMulti(d.id,st)?2.2:1.7):isMulti(d.id,st)?1.9:1.05);sp.renderOrder=5;sp.userData.y0=sp.position.y;sp.visible=!st.ob&&!hasRoadAccess(i);outer.add(sp);warnSprites.set(i,sp)}
   registerDyn(outer,i);
   return outer;
 }
@@ -3832,7 +3864,7 @@ function placeAt(i,id,animate,opt){
 }
 // aplica as mudanças de terreno (lago/aterro) de uma vez só, com margem para a curva da praia
 function flushTerra(){if(!terraDirty)return;const[a,b,c,d]=terraDirty;terraDirty=null;rebuildTerrainRegion(a-4,b-4,c+4,d+4);buildSkirt()}
-function removeAt(i,animate){i=anchorOf(i);if(i<0)return false;const st=W.b[i];const wasRoad=ITEMS[st.id].road;const tiles=isMulti(st.id,st)?fpTiles(i,st.id,st.rot,st)||[i]:[i];
+function removeAt(i,animate){i=anchorOf(i);if(i<0)return false;const st=W.b[i];if(st.ob)obraCancela(i,st);const wasRoad=ITEMS[st.id].road;const tiles=isMulti(st.id,st)?fpTiles(i,st.id,st.rot,st)||[i]:[i];
   const wasRail=ITEMS[st.id].rail||ITEMS[st.id].station;if(ITEMS[st.id].represa){represaFree(i,st);flushTerra()}W.b[i]=null;unmarkParts(i);dropObj(i,animate);tiles.forEach(markPaint);railDirty();if(wasRoad)refreshRoadNeighbors(i);if(wasRail)refreshRailAround(tiles);if(!wasRoad)refreshPathsAround(tiles);if(wasRoad||wasRail)refreshBridgesNear(i);return true}
 function clearWorld(){if(typeof clearVidaNova==='function')clearVidaNova();if(typeof clearTransporte==='function')clearTransporte();if(typeof clearPessoas==='function')clearPessoas();natClear();for(let i=0;i<N*N;i++){if(objs[i]){scene.remove(objs[i]);objs[i]=null}}spinners.clear();spinnersY.clear();beams.clear();bobbers.clear();animals.clear();clockHands.clear();chimneys.clear();warnSprites.clear();cars.forEach(c=>scene.remove(c.m));cars.length=0;if(typeof slotCar!=='undefined'){slotCar.clear();lotBusy.clear()}boats.forEach(b=>scene.remove(b.m));boats.length=0}
 function buildWorld(){
@@ -4274,7 +4306,7 @@ const slotCar=new Map(),lotBusy=new Map();
 const BUS_STOP=new Set(['escola','colegio','creche','universidade','ponto_onibus']);
 const _sV=new THREE.Vector3(),_sN=new THREE.Vector3(),_sF=new THREE.Vector3(),_sFd=new THREE.Vector3();
 // vagas do terreno a em coordenadas do mundo, com o corredor (A), a entrada (F), o ponto na rua (R) e o lote de rua (T)
-function lotSlots(a){const o=objs[a];if(!o)return[];const inner=o.children.find(c=>c.userData.slots);if(!inner)return[];o.updateMatrixWorld(true);const M=inner.matrixWorld;
+function lotSlots(a){const o=objs[a];if(!o||!vagasLiberadas(a))return[];const inner=o.children.find(c=>c.userData.slots);if(!inner)return[];o.updateMatrixWorld(true);const M=inner.matrixWorld;
   return inner.userData.slots.map((q,k)=>{_sV.set(q.x,.03,q.z).applyMatrix4(M);_sN.set(q.nx,0,q.nz).transformDirection(M);_sFd.set(0,0,1).transformDirection(M);_sF.set(0,0,q.front).applyMatrix4(M);
     const A={x:_sV.x+_sN.x*q.a,z:_sV.z+_sN.z*q.a},t=(_sF.x-A.x)*_sFd.x+(_sF.z-A.z)*_sFd.z-.12;const F={x:A.x+_sFd.x*t,z:A.z+_sFd.z*t};
     const T=idx(clamp(Math.floor(F.x+_sFd.x*.6+HALF),0,N-1),clamp(Math.floor(F.z+_sFd.z*.6+HALF),0,N-1));
@@ -5502,7 +5534,7 @@ function somCidadeTick(dt){const c=AU.ctx;if(!c||c.state!=='running')return;cons
   // o que tem por perto: construções (pesadas pela distância), água, carros, gente e trem
   const fonte={},onde={};const ri=Math.ceil(R),x0=Math.max(0,Math.floor(cx-ri)),x1=Math.min(N-1,Math.ceil(cx+ri)),z0=Math.max(0,Math.floor(cz-ri)),z1=Math.min(N-1,Math.ceil(cz+ri));let agua=0;
   for(let z=z0;z<=z1;z+=1)for(let x=x0;x<=x1;x+=1){const i=z*N+x,d=Math.hypot(x-cx,z-cz);if(d>R)continue;const w=Math.pow(1-d/R,1.6);if(W.T[i]===1)agua+=w*.06;const s=W.b[i];if(!s)continue;
-    const it=ITEMS[s.id];const k=SOM_DE[s.id]||(it&&it.crop?'roca':null);if(!k)continue;
+    if(s.ob)continue;const it=ITEMS[s.id];const k=SOM_DE[s.id]||(it&&it.crop?'roca':null);if(!k)continue;
     // construção de época fora da festa fica apagada e muda
     if(it&&it.evento&&typeof evtOff==='function'&&evtOff(it))continue;if(!fonte[k]||w>fonte[k]){fonte[k]=w;onde[k]=i}}
   let carros=0,perto=null,pd=1e9,onibus=0,sir=null,trio=null;for(const cr of cars){const p=cr.m.position,d=Math.hypot(p.x-cam.target.x,p.z-cam.target.z);if(d>R)continue;
@@ -5565,7 +5597,7 @@ function computeStats(){
   let pop=0,cap=0,gen=0,use=0,leisure=0,svc=0,mon=0,shops=0,homes=0,fields=0,edu=0,inds=0,clean=false;const night=isNight();const polluters=[];
   for(let i=0;i<N*N;i++){const s=W.b[i];if(!s)continue;const d=ITEMS[s.id];
     // DEC-031: construção de época fora da festa fica apagada (sem felicidade, energia nem renda)
-    if(evtOff(d))continue;
+    if(evtOff(d)||s.ob)continue;
     if(d.home){homes++;cap+=d.home;pop+=s.occ||0;use+=d.energy*((s.occ||0)/d.home)}
     else if(d.id==='poste'){if(night)use+=d.energy}
     else if(d.energy)use+=d.energy;
@@ -5610,7 +5642,7 @@ function hourTick(){
   const MO=modeOf(),RK=MO.renda;let arrB=(W._arrAcc||0)+arrivalsPerCycle(st);
   // DEC-032: na demonstração a cidade para de crescer em 1.499 moradores (DEC-049: o último morador antes do título Cidade)
   let popNow=st.pop;
-  for(let i=0;i<N*N;i++){const s=W.b[i];if(!s)continue;const d=ITEMS[s.id];if(evtOff(d))continue;
+  for(let i=0;i<N*N;i++){const s=W.b[i];if(!s)continue;const d=ITEMS[s.id];if(evtOff(d)||s.ob)continue;
     if(d.crop){let rate=(night?.6:1)*SEASON.growth;if(wk==='chuva')rate*=1.6;else if(wk==='nublado')rate*=1.1;rate*=cropGrow[i];
       s.age=(s.age||0)+rate;const ns=stageOf(s);
       if(s.age>=d.crop.grow+4){let v=Math.round(d.crop.value*cropVal[i]*ECON.crop*RK);W.money+=v;earned+=v;W.stats.harvests++;s.age=0;harvestMachine(i);if(Math.random()<.35||W.stats.harvests<3)popMoney(i,v);refreshObj(i,false);if(objs[i]){objs[i].scale.setScalar(.6);anims.push({o:objs[i],t:0,dur:.35})}
@@ -5627,7 +5659,7 @@ function hourTick(){
   // sobra para o próximo ciclo só um pouco (quem não achou casa neste ciclo não se acumula sem fim)
   W._arrAcc=Math.min(arrB,3);
   const tax=st.pop*ECON.tax*RK;W.money+=tax;earned+=tax;
-  if(cyc>0&&cyc%24===0){let daily=0,upkeep=0;for(let i=0;i<N*N;i++){const s=W.b[i];if(!s)continue;const d=ITEMS[s.id];if(d.daily&&!evtOff(d)){
+  if(cyc>0&&cyc%24===0){let daily=0,upkeep=0;for(let i=0;i<N*N;i++){const s=W.b[i];if(!s)continue;const d=ITEMS[s.id];if(d.daily&&!evtOff(d)&&!s.ob){
       // DEC-031: no Nordeste o São João é maior: o arraiá rende 50% a mais
       const v=Math.round(d.daily*ECON.daily*RK*fatorDiaria(s));W.money+=v;daily+=v;popMoney(i,v)}
       // DEC-013: manutenção cresce com a cidade e as vias passam a custar por dia
@@ -5764,22 +5796,122 @@ function progressTick(st){if(!W)return;W.metas=W.metas||[];
       if(game.active){toast(`${W.name} agora é ${t.nome}! Novas construções liberadas.`);if(SFX.family)SFX.family()}}else break}
   if(up&&game.active){renderItems();updateHud()}}
 
+/* ---- js/08c-obras.js ---- */
+'use strict';
+/* ================= Construtores e tempo de obra (DEC-056) =================
+   Cada construção que não é rua, trilho, planta ou enfeite pequeno leva um tempo de obra e ocupa 1 construtor.
+   Sem construtor livre, a obra espera na fila. O tempo é o real (continua com o jogo fechado; pausado não conta).
+   A construção em obra (st.ob) fica de pé só como canteiro: sem renda, energia, felicidade, moradores nem som. */
+// custo → segundos de obra (chalé 15 s, casa 30 s, sobrado 1 min...)
+const OBRA_TAB=[[100,10],[120,15],[220,30],[420,60],[900,150],[1500,210],[3000,300],[5000,420],[10000,600],[20000,900],[40000,1500],[60000,2400],[90000,5400]];
+const OBRA_MAX=7200,OBRA_EVENTO=20,OBRA_TUTORIAL=3;
+const emObra=s=>!!(s&&s.ob);
+// carros só entram nas vagas depois da obra pronta (e um tempinho depois, para chegarem e não surgirem do chão)
+const _obraFim={};
+function vagasLiberadas(a){const s=W.b[a];if(s&&s.ob)return false;const t=_obraFim[a];return!t||Date.now()-t>25000}
+function tempoObra(d){
+  if(window.__RV_OBRA==='off'||!d)return 0;
+  if(d.road||d.rail||d.crop||d.terra!==undefined||['estradas','natureza','oculto','campos'].includes(d.cat)||d.cost<100)return 0;
+  if(W&&W.tut&&!W.tut.done)return OBRA_TUTORIAL;
+  if(d.evento)return OBRA_EVENTO;
+  const c=d.cost;if(c>=OBRA_TAB[OBRA_TAB.length-1][0])return Math.min(OBRA_MAX,OBRA_TAB[OBRA_TAB.length-1][1]);
+  for(let k=1;k<OBRA_TAB.length;k++)if(c<=OBRA_TAB[k][0]){const[c0,t0]=OBRA_TAB[k-1],[c1,t1]=OBRA_TAB[k];return Math.round(t0+(t1-t0)*(c-c0)/(c1-c0))}
+  return 0}
+// construtores: 3 no começo, 4 na Cidade, 5 na Mega Brazuka
+function construtoresMax(){const t=W?W.title|0:0;return 3+(t>=3?1:0)+(t>=TITLES.length-1?1:0)}
+function obrasLista(){const l=[];if(!W)return l;for(let i=0;i<N*N;i++){const s=W.b[i];if(s&&s.ob)l.push(i)}return l}
+function construtoresUsados(){let n=0;for(const i of obrasLista())if(W.b[i].ob.on)n++;return n}
+let _obraTs=0,_obraSeq=1;
+function obraIniciar(i){const s=W.b[i];if(!s)return false;const d=ITEMS[s.id],dur=tempoObra(d);if(!dur)return false;
+  s.ob={dur,rest:dur,on:0,seq:_obraSeq++};obraFila();refreshObj(i,true);
+  // aviso de construtores: obra que não achou construtor livre entra na fila
+  if(game.active&&!s.ob.on){const max=construtoresMax(),pos=obrasLista().filter(j=>!W.b[j].ob.on).length;const n=Date.now();
+    if(n-_obraAviso>1500){_obraAviso=n;toast('Construtores ocupados ('+max+'/'+max+'). '+d.name+' na fila ('+pos+'º).','fila')}}
+  return true}
+let _obraAviso=0;
+// põe para trabalhar as obras da fila, na ordem em que foram pedidas, enquanto houver construtor livre
+function obraFila(){if(!W)return;const l=obrasLista();let livres=construtoresMax()-l.filter(i=>W.b[i].ob.on).length;
+  for(const i of l.filter(i=>!W.b[i].ob.on).sort((a,b)=>W.b[a].ob.seq-W.b[b].ob.seq)){if(livres<=0)break;W.b[i].ob.on=1;livres--;obraMarca(i)}obraHud()}
+function obraConcluir(i){const s=W.b[i];if(!s||!s.ob)return;s.ob=null;{const o=objs[i],u=o&&o.userData.obra;if(u)u.clones.forEach(c=>c.material.dispose())}_obraFim[i]=Date.now();refreshObj(i,true);const d=ITEMS[s.id];
+  if(game.active){if(typeof SFX!=='undefined')SFX.place('build');popMoney(i,0,'<span style="color:#bff0b0">Obra concluída</span>');if(typeof puff==='function')puff(i,6)}
+  railDirty&&railDirty();if(typeof refreshPathsAround==='function')refreshPathsAround([i])}
+// avança sec segundos de obra de uma vez (também serve para o tempo com o jogo fechado)
+function obraAvanca(sec){if(!W||!(sec>0))return;let guarda=0;
+  while(sec>1e-6&&guarda++<400){obraFila();const on=obrasLista().filter(i=>W.b[i].ob.on);if(!on.length)break;
+    const passo=Math.min(sec,Math.min(...on.map(i=>W.b[i].ob.rest)));
+    for(const i of on)W.b[i].ob.rest-=passo;sec-=passo;
+    for(const i of on)if(W.b[i].ob&&W.b[i].ob.rest<=1e-6)obraConcluir(i)}
+  obraFila()}
+function obraTick(){const now=Date.now();const el=_obraTs?(now-_obraTs)/1000:0;_obraTs=now;
+  if(!W||!game.active||game.speed===0||el<=0)return;
+  const ant=obrasLista().length;obraAvanca(Math.min(el,86400*7));obraPinta();if(ant&&!obrasLista().length)updateHud()}
+// o que o jogador vê: a obra anda por etapas (fundação, paredes de tijolo andar por andar, telhado, pintura em demãos)
+function obraProg(s){return s.ob?clamp(1-s.ob.rest/s.ob.dur,0,1):1}
+function obraMarca(i){const o=objs[i];if(o&&o.userData.obra)o.userData.obra.on=1}
+// etapa: altura liberada do modelo (frac), quanto da cor final já foi pintada (pint) e o nome
+function obraEtapa(p){
+  if(p<.10)return{frac:.03,k:0};
+  if(p<.55){const k=Math.min(4,Math.floor((p-.10)/.45*4)+1);return{frac:.08+.52*k/4,k:k}}
+  const k=Math.min(3,Math.floor((p-.55)/.45*3)+1);return{frac:k<3?.6+.4*k/3:1,k:4+k}}
+function obraAplica(u,et){u.plane.constant=u.y0+u.H*et.frac}
+function obraPinta(){for(const i of obrasLista()){const o=objs[i];if(!o||!o.userData.obra)continue;const s=W.b[i],u=o.userData.obra,et=obraEtapa(obraProg(s));
+  u.fita.visible=!s.ob.on;if(u.etapa!==et.k){u.etapa=et.k;u.nome=et.nome;obraAplica(u,et)}obraRelogio(u,s)}}
+function relogioTxt(s){return s.ob.on?crono(s.ob.rest):'Na fila'}
+function crono(sec){sec=Math.ceil(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return h?h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0'):m+':'+String(x).padStart(2,'0')}
+function obraRelogio(u,s){const t=relogioTxt(s),nm='',key=t;if(u.txt===key)return;u.txt=key;const c=u.cv,x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.fillStyle='rgba(30,36,44,.88)';x.beginPath();x.roundRect(4,4,c.width-8,c.height-8,18);x.fill();x.lineWidth=3;x.strokeStyle=s.ob.on?'#ffd24a':'#e9a21b';x.stroke();
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle=s.ob.on?'#ffffff':'#ffd24a';x.font='700 '+(t.length>5?38:46)+'px sans-serif';x.fillText(t,c.width/2,c.height*.52);u.tex.needsUpdate=true}
+// canteiro: laje de terra, quatro postes de andaime com travessas, um operário e o cronômetro; o modelo é revelado por etapas (plano de corte)
+function obraDecora(outer,inner,i,st){const[fw,fd]=isMulti(st.id,st)?fpDims(st.id,st.rot,st):[1,1];
+  outer.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(inner);const plane=new THREE.Plane(new THREE.Vector3(0,-1,0),0);const clones=[];
+  inner.traverse(m=>{if(!m.isMesh||!m.material||Array.isArray(m.material))return;const mt=m.material.clone();mt.clippingPlanes=[plane];mt.clipShadows=true;
+    // em obra tudo é preto e branco, sem luz acesa; a cor só vem com a obra 100% pronta
+    if(mt.emissive){mt.emissive.set(0);mt.emissiveIntensity=0}
+    mt.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=vec3(dot(diffuseColor.rgb,vec3(.299,.587,.114))*1.08);')};mt.customProgramCacheKey=()=>'obrabw';
+    m.material=mt;clones.push({material:mt})});
+  // carros parados só aparecem depois da obra pronta
+  // carros, gente, bichos e tudo que anda, gira ou acende só existem na construção pronta (nada de bicho aparecendo aos poucos)
+  inner.traverse(m=>{const q=m.userData;if(q&&(q.carroFixo||q.vivo||q.pessoa||q.anim||q.leg||q.mov||q.spin||q.spinY||q.beam||q.bob||q.chama||q.festa||q.siren))m.visible=false});
+  renderer.localClippingEnabled=true;
+  const alt=clamp(.5+Math.max(fw,fd)*.32,.7,2.4),w=fw*.94,dd=fd*.94;const g=new THREE.Group();
+  B(g,w,.03,dd,'#b79c74',0,0,0);
+  const mad='#c9a56a';for(const sx of[-1,1])for(const sz of[-1,1])B(g,.035,alt,.035,mad,sx*w*.47,0,sz*dd*.47);
+  for(const y of[alt*.4,alt*.8]){B(g,w*.94,.025,.03,mad,0,y,dd*.47);B(g,w*.94,.025,.03,mad,0,y,-dd*.47);B(g,.03,.025,dd*.94,mad,w*.47,y,0);B(g,.03,.025,dd*.94,mad,-w*.47,y,0)}
+  const r=mulberry(Math.floor((st.v||0)*1e6)+i);pessoaFixa(g,r,'operario',w*.28,.03,dd*.36,r()*6.28,'pe');
+  const fita=B(g,w*.96,.05,.02,'#e9a21b',0,.1,dd*.5);
+  const cv=document.createElement('canvas');cv.width=200;cv.height=84;const tex=new THREE.CanvasTexture(cv);tex.minFilter=THREE.LinearFilter;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.scale.set(.7,.294,1);sp.position.set(0,Math.max(alt,bb.max.y-outer.position.y)+.35,0);sp.renderOrder=6;g.add(sp);
+  outer.add(g);const u=outer.userData.obra={fita,on:st.ob.on?1:0,cv,tex,sp,plane,clones,y0:bb.min.y,H:Math.max(.2,bb.max.y-bb.min.y),etapa:-1,nome:''};
+  const et=obraEtapa(obraProg(st));u.etapa=et.k;u.nome=et.nome;obraAplica(u,et);fita.visible=!st.ob.on;obraRelogio(u,st)}
+// demolir ou cancelar: obra que nem começou devolve o dinheiro todo
+function obraCancela(i,st){if(!st||!st.ob)return;if(!st.ob.on){const d=ITEMS[st.id];if(d)W.money+=priceOf(d)}st.ob=null;
+  setTimeout(()=>{if(W)obraFila()},0)}
+function obraHud(){const el=document.getElementById('obrasStat');if(!el||!W)return;const max=construtoresMax(),us=construtoresUsados(),fila=obrasLista().length-us;
+  const t=us+'/'+max;el.querySelector('b').textContent=t;el.classList.toggle('cheio',us>=max);
+  const rest=obrasLista().filter(i=>W.b[i].ob.on).map(i=>W.b[i].ob.rest);const prox=rest.length?Math.min(...rest):0;
+  el.title='Construtores trabalhando: '+us+' de '+max+(fila>0?' ('+fila+' na fila)':'')+(prox?'. Próxima obra pronta em '+fmtObra(prox):'')}
+function fmtObra(s){s=Math.ceil(s);if(s<90)return s+' s';if(s<5400)return Math.round(s/60)+' min';return(s/3600).toFixed(1).replace('.',',')+' h'}
+
 /* ---- js/09-jogo.js ---- */
 'use strict';
 /* ================= Jogo ================= */
 const game={active:false,speed:1,tool:{mode:'look',item:null,rot:null,seed:0},cat:'estradas',carry:null,pending:-1};
-function setSpeed(s){game.speed=s;if(W)W.speed=s;$$('#speeds button').forEach(b=>b.classList.toggle('on',+b.dataset.speed===s))}
+// DEC-056: só pausa (0) ou ritmo normal (1); a aceleração foi retirada para a obra ter tempo de verdade
+function setSpeed(s){s=s?1:0;game.speed=s;if(W)W.speed=s;$$('#speeds button').forEach(b=>b.classList.toggle('on',+b.dataset.speed===s))}
 let lastHour=0;
 function startGame(state,fresh){
   W=state;buildWorld();lastHour=Math.floor(W.hours);
   // BUG-019: calcula os números do topo já na abertura; antes só apareciam depois da primeira hora de jogo
   {const st=computeStats();Object.assign(W.stats,{pop:st.pop,gen:st.gen,use:st.use,happy:st.happy});issueSeen.clear();issuesNow=cityIssues(st);updateAlertChip()}
+  // DEC-056: obra que ficou andando com o jogo fechado avança o tempo real que passou
+  {const ots=W._ots;W._ots=0;_obraTs=Date.now();obraFila();if(ots>0)obraAvanca(Math.min((Date.now()-ots)/1000,86400*7))}
   game.active=true;cam.menu=false;cam.rotTarget=cam.rot;cam.elTarget=EL_DEF;
   if(fresh){const m=W._center||[0,0];cam.target.set(m[0],0,m[1]);cam.zoomTarget=narrowView()?.95:1.15}
   else if(W.cam){cam.target.set(W.cam[0],0,W.cam[1]);cam.rotTarget=W.cam[2]||0;cam.rot=cam.rotTarget;cam.zoomTarget=W.cam[3]||1;cam.elTarget=cam.el=clamp(W.cam[4]||EL_DEF,EL_MIN,EL_MAX)}
   ['#menu','#maps','#worlds','#loads'].forEach(q=>$(q).hidden=true);['#hud','#tray','#hint','#cam'].forEach(s=>$(s).hidden=false);
   if(!W.own)W.own=startOwn();refreshLand();clampCamTarget();
   $('#cityName').textContent=W.name;setSpeed(W.speed??1);setTool('look');renderTabs();renderItems();updateHud();
+  // DEC-057: as novidades da atualização aparecem já no mapa (não por cima do tutorial de quem está começando)
+  setTimeout(()=>{if(game.active&&$('#tutWelcome').hidden&&!document.body.classList.contains('tut-cine'))novidadesMostra()},1200);
   // DEC-029: cidade nova pode começar vazia; a mensagem segue o que o jogador encontra
   if(fresh){const temKit=W.b.some(o=>o&&o.id==='prefeitura');news(temKit?`Bem-vindo a ${W.name}! A prefeitura já está de pé.`:`Bem-vindo a ${W.name}! O vale é todo seu: comece pela rua.`);
     // BUG-027: a dica agendada não aparece se o jogador já voltou ao menu (ela cobria os botões)
@@ -5792,8 +5924,8 @@ function toMenu(){
   // DEC-029: o tutorial some junto com a cidade
   if(typeof tutStop==='function')tutStop();if(game.carry)cancelCarry();game.pending=-1;if(game.active)saveGame(false);game.active=false;cam.menu=true;closePanel();hideTooltip();$('#costTag').hidden=true;setPreview([]);
   ['#hud','#tray','#hint','#cam','#toast'].forEach(s=>$(s).hidden=true);pops.forEach(p=>p.el.remove());pops.length=0;$('#menu').hidden=false;refreshMenu()}
-function serialize(){return{v:SAVE_VERSION,id:W.id,world:W.world||null,name:W.name,type:W.type,seed:W.seed,money:Math.round(W.money),hours:W.hours,speed:W.speed,mode:W.mode||'normal',title:W.title|0,te:W.tituloEm||{},own:Array.from(W.own||startOwn()).join(''),metas:(W.metas||[]).slice(),arr:+(W._arrAcc||0).toFixed(2),
-  T:Array.from(W.T).join(''),b:W.b.map((o,i)=>o?[i,o.id,+o.v.toFixed(5),+(o.rot||0).toFixed(3),+(o.age||0).toFixed(2),o.occ||0].concat(o.sz===1?[1]:[]):null).filter(Boolean),
+function serialize(){return{v:SAVE_VERSION,id:W.id,world:W.world||null,name:W.name,type:W.type,seed:W.seed,money:Math.round(W.money),hours:W.hours,speed:W.speed,ots:W.speed>0?Date.now():0,mode:W.mode||'normal',title:W.title|0,te:W.tituloEm||{},own:Array.from(W.own||startOwn()).join(''),metas:(W.metas||[]).slice(),arr:+(W._arrAcc||0).toFixed(2),
+  T:Array.from(W.T).join(''),b:W.b.map((o,i)=>o?[i,o.id,+o.v.toFixed(5),+(o.rot||0).toFixed(3),+(o.age||0).toFixed(2),o.occ||0].concat(o.ob?[o.sz===1?1:0,[+o.ob.dur.toFixed(2),+o.ob.rest.toFixed(2),o.ob.on?1:0,o.ob.seq|0]]:o.sz===1?[1]:[]):null).filter(Boolean),
   stats:W.stats,news:W.news.slice(0,30),cam:[+cam.target.x.toFixed(2),+cam.target.z.toFixed(2),+cam.rotTarget.toFixed(3),+cam.zoomTarget.toFixed(3),+cam.elTarget.toFixed(3)],tut:W.tut?{s:W.tut.step|0,d:!!W.tut.done}:null,estilo:estiloOk(W.estilo)}}
 // BUG-015: o save é validado antes de virar mundo; um arquivo quebrado nunca derruba o jogo
 function validSave(s){return!!(s&&typeof s==='object'&&MAPS[s.type]&&typeof s.T==='string'&&(s.T.length===N*N||s.T.length===START*START)&&/^[012]+$/.test(s.T)&&Array.isArray(s.b)&&isFinite(s.money)&&isFinite(s.hours))}
@@ -5820,12 +5952,14 @@ function migrateSave(s){if(!s.v||s.v<3){delete s.weather;s.v=3}if(s.v<4){if(!s.i
   // v8→v9: estilo da cidade (DEC-030); cidades antigas ficam no clássico
   if(s.v<9){s.estilo='classico';s.v=9}
   // v9→v10: hora da cidade em que cada título foi alcançado, para a corrida do ranking (DEC-038); cidades antigas não têm o registro
-  if(s.v<10){s.te={};s.v=10}return s}
+  if(s.v<10){s.te={};s.v=10}
+  // v10→v11: construtores e tempo de obra (DEC-056); save antigo não tem obra e a velocidade 2×/4× virou 1×
+  if(s.v<11){s.ots=0;if(s.speed>0)s.speed=1;s.v=11}return s}
 // só chaves 1..6 com horas finitas (o ranking confere o resto no servidor)
 function tempoTitulos(t){const o={};if(t&&typeof t==='object')for(const k of Object.keys(t))if(/^[1-6]$/.test(k)&&isFinite(+t[k])&&+t[k]>=0)o[k]=+t[k];return o}
 function newCityId(){return Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36)}
-function deserialize(s){if(!validSave(s))throw new Error('save inválido');s=migrateSave(s);const w=newState(s.type,s.seed,s.name);Object.assign(w,{id:String(s.id||newCityId()).slice(0,40),world:WORLDS[s.world]?s.world:null,money:s.money,hours:s.hours,speed:s.speed??1,mode:MODES[s.mode]?s.mode:'normal',title:clamp(s.title|0,0,TITLES.length-1),tituloEm:tempoTitulos(s.te),metas:Array.isArray(s.metas)?s.metas.filter(x=>typeof x==='string'):[],_arrAcc:+s.arr||0,own:typeof s.own==='string'&&s.own.length===NBK*NBK&&/^[01]+$/.test(s.own)?Uint8Array.from(s.own.split('').map(Number)):startOwn(),stats:Object.assign(w.stats,s.stats||{}),news:s.news||[],cam:s.cam,tut:s.tut&&typeof s.tut==='object'?{step:clamp(s.tut.s|0,0,99),done:!!s.tut.d}:null,estilo:estiloOk(s.estilo)});
-  w.T=Uint8Array.from(String(s.T).split('').map(Number));for(const r of s.b){if(!Array.isArray(r))continue;const[i,id,v,rot,age,occ,sz]=r;if(ITEMS[id]&&i>=0&&i<N*N){w.b[i]={id,v:+v||0,rot:+rot||0,age:+age||0,occ:+occ||0};if(sz===1)w.b[i].sz=1}}fixFootprints(w);return w}
+function deserialize(s){if(!validSave(s))throw new Error('save inválido');s=migrateSave(s);const w=newState(s.type,s.seed,s.name);Object.assign(w,{id:String(s.id||newCityId()).slice(0,40),world:WORLDS[s.world]?s.world:null,money:s.money,hours:s.hours,speed:s.speed?1:(s.speed===0?0:1),mode:MODES[s.mode]?s.mode:'normal',title:clamp(s.title|0,0,TITLES.length-1),tituloEm:tempoTitulos(s.te),metas:Array.isArray(s.metas)?s.metas.filter(x=>typeof x==='string'):[],_arrAcc:+s.arr||0,own:typeof s.own==='string'&&s.own.length===NBK*NBK&&/^[01]+$/.test(s.own)?Uint8Array.from(s.own.split('').map(Number)):startOwn(),stats:Object.assign(w.stats,s.stats||{}),news:s.news||[],cam:s.cam,tut:s.tut&&typeof s.tut==='object'?{step:clamp(s.tut.s|0,0,99),done:!!s.tut.d}:null,estilo:estiloOk(s.estilo),_ots:+s.ots>0?+s.ots:0});
+  w.T=Uint8Array.from(String(s.T).split('').map(Number));for(const r of s.b){if(!Array.isArray(r))continue;const[i,id,v,rot,age,occ,sz,ob]=r;if(ITEMS[id]&&i>=0&&i<N*N){w.b[i]={id,v:+v||0,rot:+rot||0,age:+age||0,occ:+occ||0};if(sz===1)w.b[i].sz=1;if(Array.isArray(ob)&&isFinite(ob[0])&&isFinite(ob[1])&&+ob[0]>0)w.b[i].ob={dur:+ob[0],rest:clamp(+ob[1],0,+ob[0]),on:ob[2]?1:0,seq:ob[3]|0||_obraSeq++}}}fixFootprints(w);return w}
 function saveGame(silent){if(!W||!game.active)return false;const data=serialize();const ok=store.set(SAVE_KEY,data)&&saveCitySlot(data);
   if(!ok){if(!game._warnedSave||!silent){game._warnedSave=true;toast('Não foi possível salvar neste navegador. Ele pode estar em modo privado ou sem espaço.',true)}return false}
   if(typeof nuvemDepoisDeSalvar==='function')nuvemDepoisDeSalvar();
@@ -6056,11 +6190,12 @@ function previewMulti(p,cx,cy){const d=p.d,f=p.multi;if(!f){clearPreview();retur
   if(game.pending>=0)html+=touchPlace()?'<small>Arraste a cruz para mudar o lugar</small>':'<small>Toque de novo para construir</small>';showCost(cx,cy,html,priceOf(d)>W.money)}
 function applyBuild(a,b){const p=planFor(a,b);const ok=p.list.filter(x=>x.ok);if(!ok.length){SFX.error();if(p.small)toast('Campos ocupam no mínimo 2×2 lotes. Arraste uma área maior.',true);return}
   if(p.multi){const f=p.multi;if(p.total>W.money){SFX.error();toast('Dinheiro insuficiente para essa obra.',true);return}
-    W.money-=p.total;placeAt(f.a,p.d.id,true,{v:toolV(f.a),rot:f.rot});f.tiles.slice(0,6).forEach(j=>puff(j,4));SFX.place('build');popMoney(f.a,0,`<span style="color:#ffe3a3">−${fmt(p.total)}</span>`);
+    W.money-=p.total;placeAt(f.a,p.d.id,true,{v:toolV(f.a),rot:f.rot});obraIniciar(f.a);f.tiles.slice(0,6).forEach(j=>puff(j,4));SFX.place('build');popMoney(f.a,0,`<span style="color:#ffe3a3">−${fmt(p.total)}</span>`);
     if(p.d.needsRoad&&!hasRoadAccess(f.a))toast('Essa construção precisa de uma rua encostada no terreno para funcionar.',true);
     newToolSeed();ghostSig='';game.pending=-1;updateActions();updateHud();renderItems();return true}
   if(p.total>W.money){SFX.error();toast('Dinheiro insuficiente para essa obra.',true);return}
   W.money-=p.total;ok.forEach((x,k)=>{placeAt(x.i,p.d.id,true,{v:toolV(x.i),rot:canRotate(p.d)&&game.tool.rot!=null?game.tool.rot*Math.PI/2:null});if(k<12&&(p.d.mode==='single'||k%3===0))puff(x.i,p.d.mode==='single'?7:3)});
+  ok.forEach(x=>obraIniciar(x.i));
   const kind=p.d.road?'road':p.d.crop?'crop':(p.d.cat==='natureza'?'nature':'build');SFX.place(kind);
   popMoney(ok[ok.length-1].i,0,`<span style="color:#ffe3a3">−${fmt(p.total)}</span>`);
   if(p.d.needsRoad&&ok.some(x=>!hasRoadAccess(x.i)))toast('Essa construção precisa de uma rua ao lado para funcionar.',true);
@@ -6090,7 +6225,7 @@ function moveTarget(c,i){const st=c.st;if(isMulti(st.id,st)){const f=fitAt(i,st.
 function canMoveTo(st,i,from){if(!(i>=0&&i<N*N))return false;if(i===from)return true;if(!owned(i))return false;if(isMulti(st.id,st)){const f=fitAt(i,st.id,quarterIdx(st.rot),from,st);return!!f&&f.ok}
   const s=W.b[i];if(s&&!isNatureId(s.id))return false;
   const d=ITEMS[st.id];const keep=W.b[from];W.b[from]=null;const ok=canPlace(d,i);W.b[from]=keep;return ok}
-function pickUp(i){if(!movable(i)){SFX.error();return}i=anchorOf(i);const st=W.b[i];game.carry={from:i,st,rot:st.rot||0};if(objs[i])objs[i].visible=false;natHide(i,true);SFX.open();updateHint();ghostSig=''}
+function pickUp(i){if(!movable(i)){SFX.error();return}i=anchorOf(i);if(W.b[i]&&W.b[i].ob){SFX.error();toast('Essa construção ainda está em obra.',true);return}const st=W.b[i];game.carry={from:i,st,rot:st.rot||0};if(objs[i])objs[i].visible=false;natHide(i,true);SFX.open();updateHint();ghostSig=''}
 function cancelCarry(){const c=game.carry;if(!c)return;game.carry=null;if(objs[c.from])objs[c.from].visible=true;natHide(c.from,false);clearPreview();updateHint()}
 function dropAt(i){const c=game.carry;if(!c)return;
   if(isMulti(c.st.id,c.st)){const t=moveTarget(c,i);if(!t.ok){SFX.error();toast('Não cabe aqui.',true);return}
@@ -6234,7 +6369,7 @@ addEventListener('keydown',e=>{if(!game.active||isTyping(e.target)||e.ctrlKey||e
   else if(k==='r'){if(!e.repeat)rotateTool()}
   else if(k==='m')setTool('move');
   else if(k==='q')rotate(1);else if(k==='e')rotate(-1);else if(k===' '){e.preventDefault();setSpeed(game.speed?0:1)}
-  else if(k==='1')setSpeed(1);else if(k==='2')setSpeed(2);else if(k==='3')setSpeed(4);else if(k==='x'||k==='delete')setTool('remove');
+  else if(k==='1')setSpeed(1);else if(k==='x'||k==='delete')setTool('remove');
   else if(k==='pageup'||k==='pagedown')e.preventDefault();
   else if(k==='h'){setTrayMin(!prefs.trayMin)}
   else if(k==='g'){prefs.grid=!prefs.grid;savePrefs();gridLines.visible=prefs.grid&&game.tool.mode!=='look'}else if(k==='+'||k==='=')cam.zoomTarget=clamp(cam.zoomTarget*1.2,.4,3.2);else if(k==='-')cam.zoomTarget=clamp(cam.zoomTarget/1.2,.4,3.2)});
@@ -6279,10 +6414,25 @@ function updateHud(){if(!W)return;if(typeof syncDica==='function')syncDica();con
   $$('.item').forEach(b=>b.classList.toggle('poor',W.money<priceOf(ITEMS[b.dataset.id])));
   const tk=W.title|0,nx=titleNeed(tk+1);$('#titleName').textContent=TITLES[tk].nome;$('#titleProg').textContent=nx?`${Math.min(99,Math.floor(st.pop/nx.pop*100))}%`:'';$('#titleStat').classList.toggle('medal',modeOf().medalha)}
 let toastTimer=0;
+// DEC-057: aviso de novidades na primeira tela depois de cada atualização (a versão vista fica em rv:novi)
+const NOVIDADES={v:'0.40.0',titulo:'Agora a cidade tem construtores!',itens:[
+  ['martelo','<b>Obras com tempo.</b> Casas, comércios e construções grandes levam tempo para ficar prontas. Um cronômetro mostra quanto falta.'],
+  ['person','<b>3 construtores no começo.</b> O contador no topo mostra quantos estão ocupados. Passam para 4 na Cidade e 5 na Mega Brazuka; as obras além disso esperam na fila.'],
+  ['sparkle','<b>Obra de verdade.</b> A construção sobe por etapas, em preto e branco, e ganha cor, carros e moradores só quando termina.'],
+  ['pause','<b>Só pausar e continuar.</b> Os botões de acelerar saíram, para o tempo da obra valer.']]};
+function novidadesMostra(forca){const el=$('#novidades');if(!el||(!forca&&window.__RV_NOVI==='off'))return;let visto=null;try{visto=localStorage.getItem('rv:novi')}catch(e){}
+  if(!forca){if(visto===NOVIDADES.v)return;
+    // quem nunca jogou não precisa de novidade: o Bem-vindo já conta tudo
+    if(!cityList().length&&!store.get(SAVE_KEY,null)){try{localStorage.setItem('rv:novi',NOVIDADES.v)}catch(e){}return}}
+  $('#novV').textContent='Atualização '+NOVIDADES.v;$('#novT').textContent=NOVIDADES.titulo;
+  $('#novLista').innerHTML=NOVIDADES.itens.map(([ic,tx])=>`<li><span class="nov-ic"><span data-i="${ic}"></span></span><span>${tx}</span></li>`).join('');
+  paintIcons($('#novLista'));el.hidden=false}
+function novidadesFecha(){$('#novidades').hidden=true;try{localStorage.setItem('rv:novi',NOVIDADES.v)}catch(e){}}
+$('#novOk').onclick=()=>{SFX.click();novidadesFecha()};
 function toast(msg,bad){const t=$('#toast'),s=$('#toastText');
   // um recado comum não apaga um cartão de aviso aberto (só um erro apaga)
-  if(!bad&&!t.hidden&&t.classList.contains('rich'))return;
-  t.hidden=false;t.classList.remove('rich');s.textContent=msg;s.className=bad==='ok'?'ok':bad?'bad':'';s.style.animation='none';void s.offsetWidth;s.style.animation='';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3600)}
+  if((!bad||bad==='fila')&&!t.hidden&&t.classList.contains('rich'))return;
+  t.hidden=false;t.classList.remove('rich');s.textContent=msg;s.className=bad==='ok'?'ok':bad==='fila'?'fila':bad?'bad':'';s.style.animation='none';void s.offsetWidth;s.style.animation='';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3600)}
 function news(msg){if(!W)return;const b=brasilia();W.news.unshift({t:`${b.d}/${pad2(b.mo)} · ${pad2(b.h)}:${pad2(b.mi)}`,m:msg});W.news.length=Math.min(W.news.length,40);if(panelKind==='news')renderPanel()}
 let panelKind=null;
 const PANEL_BTN={settings:'#btnSettings',stats:'#btnStats',news:'#btnNews',alerts:'#btnAlerts',titulos:'#titleStat'};
@@ -6737,9 +6887,9 @@ const TUT_PASSOS=[
   {id:'medidor',t:'O medidor de energia',info:()=>true,
     x:()=>'No topo, o raio mostra a energia <b>usada / gerada</b>. Se a usada passar da gerada, o número fica vermelho, as casas recebem menos famílias e a felicidade cai. Sempre que a cidade crescer, confira aqui.',alvo:()=>'#energyStat'},
   {id:'tempo',t:'O tempo e os moradores',
-    x:()=>'As famílias chegam aos poucos, de caminhão de mudança. O relógio do topo é o <b>horário de Brasília</b>, mas o ritmo da economia é seu: os botões <b>pausar, normal, rápido e muito rápido</b> mudam a velocidade da cidade'+tutCmd('','(teclas Espaço, 1, 2 e 3)')+'. Escolha o rápido e espere chegarem 3 moradores.',
-    lista:()=>{const p=W.stats.pop|0;return[['Economia rápida ou muito rápida',game.speed>=2||p>=3],[`Moradores: ${Math.min(p,3)} de 3`,p>=3]]},
-    ok:()=>(W.stats.pop|0)>=3,alvo:()=>game.speed<2?'#speeds':'#pop'},
+    x:()=>'As famílias chegam aos poucos, de caminhão de mudança. O relógio do topo é o <b>horário de Brasília</b>, mas o ritmo da economia é seu: os botões <b>pausar e continuar</b> param ou retomam a cidade'+tutCmd('','(tecla Espaço)')+'. Deixe a cidade andando e espere chegarem 3 moradores.',
+    lista:()=>{const p=W.stats.pop|0;return[[`Moradores: ${Math.min(p,3)} de 3`,p>=3]]},
+    ok:()=>(W.stats.pop|0)>=3,alvo:()=>game.speed<1?'#speeds':'#pop'},
   {id:'comercio',t:'Comércio dá lucro',
     x:()=>'Em <b>Comércio</b>, a <b>Feira livre</b> ('+brl(200)+') e a <b>Padaria</b> ('+brl(350)+') vendem para quem mora perto, e o dinheiro entra no caixa da cidade. Quanto mais moradores em volta, mais vendem. Construa uma das duas ao lado da rua, perto das casas.',
     lista:()=>[['Uma feira ou padaria',tutCount(['feira','padaria'])>=1]],ok:()=>tutCount(['feira','padaria'])>=1,alvo:()=>tutAlvoItem(['feira','padaria']),lugar:()=>({w:2,h:2,beira:1}),marca:'Comércio aqui'},
@@ -7229,7 +7379,8 @@ function frame(now){
   }
   updateAnims(dt);updatePops(dt);if(game.active)updateMovers(dt);
   ambT+=dt;if(ambT>.5){const da=ambT;ambT=0;ambienceTick();somCidadeTick(da)}
-  hudT+=dt;if(hudT>.25&&game.active){hudT=0;updateHud();updateCompass()}
+  if(game.active)obraTick();
+  hudT+=dt;if(hudT>.25&&game.active){hudT=0;updateHud();updateCompass();obraHud()}
   slowT+=dt;if(slowT>1){slowT=0;updateClocks();checkWeatherChange();if(game.active&&++issT>=2){issT=0;checkIssues()}}
   seasonT+=dt;if(seasonT>20){seasonT=0;checkSeasonVisuals();if(typeof checkEventos==='function'&&W)checkEventos()}
   if(game.active)syncHandle();
@@ -7278,6 +7429,7 @@ if(navigator.webdriver||/[?&]teste\b/.test(location.search)){
     camera,pickUp,dropAt,cancelCarry,rotateTool,previewAt,setTool,ghostRoot,arrow,toolV,keyFor,variantOf,canMoveTo,get reach(){return reach},
     renderer,tufts,PREV_MAX,TUFT_MAX,modelKey,SEASONS,seasonOf,brasiliaAt,clockText,dateText,isNight,genAt,prefs,updateLighting,resetNorth,EL_DEF,
     get ships(){return ships},setClock(ms){clockOverride=ms;_bCache=null;_rsT=-1e12;refreshSeason();checkSeasonVisuals();if(typeof checkEventos==='function'&&W)checkEventos();updateLighting(.016,0)},setWeather(k){weatherForce=k},popMoney,audioInit,THUMBS,ORDER,canPlace,planFor,applyBuild,hasRoadAccess,pops,prevMesh,musicTick,scheduleStep,buildMusicChain,news,cityIssues,checkIssues,doIssueAction,setTrayMin,get issuesNow(){return issuesNow},setIssueToasts(v){issueToastsOn=v},richToast,wpos,sun,machines,ducks,capys,butterflies,planes,harvestMachine,spawnDucks,spawnCapys,spawnButterflies,computeCropBonus,cropGrow,cropVal,industryRate,cityBoost,spinnersY,beams,CATS,computeStats,near,anchorOf,fpTiles,fitAt,isMulti,sizeOf,fixFootprints,buildLot,QROT,trains,barriers,closedX,airPlanes,ships,isRail,railInfo,railMask,railLink,stationTrack,lotTile,stationLinked,stationOnLoop,railFlowReverse,pathPoint,updateTransporte,manageTransport,forceAirplane,forceShip,portDock,cityIssues,fpSide,CATS,updateCars,cityBoost,trainReverse,placeTrain,peds,personModel,ROLES,waterTopMat,spawnCar,spawnParked,newTrip,lotSlots,lotTargets,carRoute,slotCar,lotBusy,frontRoad,carModel,updateAnimals,spawnPed,pedSpawnSpots,managePeds,updatePeds,updatePessoas,updateSignals,carLight,walkOk,isJunction,isSignal,signalLamps,pedCrossing,pedRoute,get sigT(){return sigT},sigSet,redLeft,onWalk,checkIssues,tryVisit,lotSeats,seatsTaken,bridgeProfile,bridgeRuns,bridgeH,bridgePart,deckLift,lowBridge,shipPath,shipChannel,shipLine,waterShore,wxSlot,WX_SLOT,spawnMudanca,cityEntrance,arrivalInfo,upgradeOf,doUpgrade,UPGRADE,nearPop,fpCenter,brazukaLogoMat,metroNear,arrivalsPerCycle,openObra,spawnEsp,manageEmergencia,animalGap,ANIMAL_SHAPE,sitPose,bench,mulberry,tube,addGente,chicken,personModel,cow,horse,sheep,ZOO_MAKE,roadModel,planeModel,shipModel,winMat,lampMat,tailMat,ESP,hasSlots,upgradeGain,brl,genAt,face,set sigT(v){sigT=v},refreshObj,forcePlane,EVT,eventoDe,checkEventos,NUVEM,CONTA,DEMO,PACOTE,baixarPacote,lerJogador,MEGA,MOV,movers,updateMovers,pickCarType,pistaPos,paresTele,estacoesTele,temLuxo,iateModel,PORTOS,portDock,updateShips,SC,SONS,somCidadeTick,scToca,SOM_DE,syncDica,plantacaoDe,rotaPlantacao,buildFor,nivela,lajeDe,CHAO_LOTE,buildEntry,instantiate,ICONES,icone,demoAtiva,demoCheia,nuvemOk,lerRetornoLogin,abrirConta,guardarNaNuvem,marcaCompleto,renderPillConta,setEvento,evtOff,updateEventos,luzMats,blocos,fantasiaDe,caipiraDe,fatorDiaria,scene,objs,pascoaDia,fogos,updateVidaNova,cityList,saveCitySlot,deleteCity,loadCity,migrateCities,cityKey,newWorld,genWorld,WORLDS,WORLD_ORDER,weatherSeen,get booted(){return RV.booted},get fatal(){return RV.fatal},
+    obras:{tempoObra,construtoresMax,construtoresUsados,obrasLista,obraIniciar,obraAvanca,obraFila,obraTick,obraHud,emObra,obraProg},
     ECON,MODES,TITLES,GOALS,TIER,unlocked,tierOf,titleForPop,titleNeed,progressTick,priceOf,modeOf,lockText,
     groundAt,get landSel(){return landSel},closePanel,OFF,START,BLK,NBK,I0,LAND,owned,blockOf,startOwn,buyLand,landPrice,landState,landInfo,landRing,refreshLand,openLand,landSigns,landVeil,ownedBounds,genOuter,
     logoMat:(novo)=>{if(novo)_logoMat=null;return brazukaLogoMat()},tut,TUT_PASSOS,tutStart,tutStop,tutTick,tutConclui,tutNaNova,tutLugar,genMap,MCTX,ESTILOS,modeloDe,panelKind:()=>panelKind,openPanel,

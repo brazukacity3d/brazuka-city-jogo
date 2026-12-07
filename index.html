@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Brazuka City: construa a sua cidade brasileira</title>
 <script>
-// DEC-056: quem abre pelo ícone instalado (inclusive os atalhos antigos, que apontavam para cá) vai direto para o jogo;
+// DEC-058: quem abre pelo ícone instalado (inclusive os atalhos antigos, que apontavam para cá) vai direto para o jogo;
 // a volta do login (Google ou link do e-mail) também segue para o jogo com o que veio no endereço
 (function(){var app=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 var login=/access_token=|refresh_token=|error_description=/.test(location.hash)||/[?&](code|error)=/.test(location.search);
@@ -273,7 +273,7 @@ footer{background:var(--noite-b);border-top:2px solid var(--aco2);color:var(--cr
 </footer>
 
 <script>
-// DEC-056: escolha do aparelho, instalação pelo navegador (Android e computador) e passo a passo do iPhone
+// DEC-058: escolha do aparelho, instalação pelo navegador (Android e computador) e passo a passo do iPhone
 (function(){
 var P={
  android:{t:'No Android (Chrome)',l:['Toque em Instalar o jogo.','Confirme em Instalar na janelinha do Chrome.','Pronto: o ícone do Brazuka City aparece na tela inicial.'],o:'Se a janelinha não aparecer, abra o menu ⋮ do Chrome e toque em Instalar app.',b:'Instalar o jogo'},
