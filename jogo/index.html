@@ -1068,7 +1068,7 @@ body.cartoon .pills .conta-chip:active{transform:translateY(3px);box-shadow:0 1p
 </div>
 <script>document.body.classList.add('cartoon')</script>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.41.0"};</script>
+<script>window.__BUILD_DEMO={versao:"0.41.1"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -1708,7 +1708,7 @@ def('poste',{cat:'servicos',name:'Poste de luz',cost:15,mode:'rect',energy:.3,de
   make(r){const g=new THREE.Group();C(g,.06,.03,.06,'#3a4448');part(G.taper,'#3a4448',.032,.62,.032,0,0,0,g);const a=CX(g,.16,.009,'#3a4448',.07,.61,0,'x');a.rotation.z=Math.PI/2-.2;
     RB(g,.1,.03,.06,'#3a4448',.15,.6,0,.01);const b=B(g,.07,.012,.04,lampMat,.15,.592,0);b.castShadow=false;
     const gl=new THREE.Mesh(G.plane,glowMat);gl.rotation.x=-Math.PI/2;gl.scale.setScalar(1.4);gl.position.set(.15,.025,0);gl.castShadow=false;g.add(gl);return g}});
-def('solar',{cat:'servicos',name:'Painéis solares',cost:600,gen:28,sun:1,desc:'Usina solar de 2×2 lotes: até 28 de energia com sol forte (perto do meio-dia). Rende menos nublado e nada de noite; junte com turbinas para a noite. Pode ser melhorada.',
+def('solar',{cat:'servicos',name:'Painéis solares',cost:600,gen:45,sun:1,desc:'Usina solar de 2×2 lotes: até 45 de energia com sol forte (perto do meio-dia). Rende menos nublado e nada de noite; junte com turbinas para a noite. Pode ser melhorada.',
   make(r){const g=new THREE.Group();for(const z of[-.21,.19]){for(const x of[-.3,.3]){C(g,.025,.1,.025,'#8d969c',x,0,z+.06);C(g,.025,.18,.025,'#8d969c',x,0,z-.06)}
       const p=new THREE.Group();p.position.set(0,.16,z);p.rotation.x=.28;g.add(p);RB(p,.84,.02,.3,'#c9d3dc',0,0,0,.006);RB(p,.8,.012,.26,'#1f3d63',0,.014,0,.003);
       for(let k=1;k<6;k++)B(p,.004,.004,.26,'#7d9cc0',-.4+k*.133,.027,0);B(p,.8,.004,.004,'#7d9cc0',0,.027,0)}
@@ -2010,7 +2010,7 @@ def('usina_grande',{cat:'industria',name:'Termelétrica grande',cost:9000,gen:30
   make:pagoMake('usina_grande')});
 def('usina_nuclear',{cat:'industria',name:'Usina nuclear',cost:32000,gen:1000,upkeep:300,desc:'Dois reatores, como em Angra dos Reis: 1.000 de energia, dia e noite, sem fumaça (só vapor d\'água). Abastece uma capital inteira. Custa R$ 300 por dia.',
   make:pagoMake('usina_nuclear')});
-def('solar_grande',{cat:'servicos',name:'Usina solar grande',cost:1700,gen:80,sun:1,desc:'Painéis de alto rendimento que acompanham o sol: até 80 de energia no mesmo terreno de 2×2. Como os painéis comuns, não gera à noite.',
+def('solar_grande',{cat:'servicos',name:'Usina solar grande',cost:1700,gen:130,sun:1,desc:'Painéis de alto rendimento que acompanham o sol: até 130 de energia no mesmo terreno de 2×2. Como os painéis comuns, não gera à noite.',
   make:pagoMake('solar_grande')});
 def('turbina_grande',{cat:'servicos',name:'Aerogerador grande',cost:1500,gen:50,wind:1,desc:'Torre de 100 metros como as dos parques eólicos do Nordeste: 50 de energia, dia e noite (mais com vento de chuva).',
   make:pagoMake('turbina_grande')});
@@ -5592,7 +5592,7 @@ function reachBox(i,r){const st=W.b[i];let x1=tx(i),z1=tz(i);if(st&&isMulti(st.i
 function near(i,r,fn){const[ax,az,bx,bz]=reachBox(i,r);for(let z=az;z<=bz;z++)for(let x=ax;x<=bx;x++){const j=idx(x,z);if(W.b[j]&&fn(W.b[j],j))return true}return false}
 function nearPop(i,r){let p=0;const[ax,az,bx,bz]=reachBox(i,r);for(let z=az;z<=bz;z++)for(let x=ax;x<=bx;x++){const s=W.b[idx(x,z)];if(s&&ITEMS[s.id].home)p+=s.occ||0}return p}
 // Solar segue a altura real do sol em Brasília; turbina depende do vento (clima)
-function genAt(d){const wk=weatherNow();if(d.wind)return d.gen*({sol:.85,nublado:1.1,chuva:1.3,neblina:.6}[wk]);if(d.sun){const s=clamp(Math.sin(realSunEl())*1.25,0,1);return d.gen*s*({sol:1,nublado:.5,chuva:.25,neblina:.4}[wk])}return d.gen||0}
+function genAt(d){const wk=weatherNow();if(d.wind)return d.gen*({sol:.85,nublado:1.1,chuva:1.3,neblina:.6}[wk]);if(d.sun){const s=clamp(Math.sin(realSunEl())*1.6,0,1);return d.gen*s*({sol:1,nublado:.5,chuva:.25,neblina:.4}[wk])}return d.gen||0}
 function computeStats(){
   let pop=0,cap=0,gen=0,use=0,leisure=0,svc=0,mon=0,shops=0,homes=0,fields=0,edu=0,inds=0,clean=false;const night=isNight();const polluters=[];
   for(let i=0;i<N*N;i++){const s=W.b[i];if(!s)continue;const d=ITEMS[s.id];
@@ -6882,7 +6882,7 @@ const TUT_PASSOS=[
     x:()=>'Casa sem luz deixa a família triste. Em <b>Serviços</b>, a <b>Turbina eólica</b> ('+brl(550)+') gera 18 de energia <b>de dia e de noite</b>, e ainda mais com o vento da chuva. Uma turbina abastece umas 6 casas cheias. As pás giram mais rápido quando venta.',
     lista:()=>[['Uma turbina eólica',tutCount(['turbina'])>=1]],ok:()=>tutCount(['turbina'])>=1,alvo:()=>tutAlvoItem('turbina'),lugar:()=>({w:1,h:1}),marca:'Turbina aqui'},
   {id:'solar',t:'Energia do sol',
-    x:()=>'Os <b>Painéis solares</b> ('+brl(600)+', também em Serviços) ocupam 2×2 lotes e geram até 28 de energia com sol forte, perto do meio-dia. Nublado rende menos e de noite não gera nada. Por isso a turbina e os painéis trabalham juntos.',
+    x:()=>'Os <b>Painéis solares</b> ('+brl(600)+', também em Serviços) ocupam 2×2 lotes e geram até 45 de energia com sol forte, perto do meio-dia. Nublado rende menos e de noite não gera nada. Por isso a turbina e os painéis trabalham juntos.',
     lista:()=>[['Painéis solares',tutCount(['solar'])>=1]],ok:()=>tutCount(['solar'])>=1,alvo:()=>tutAlvoItem('solar'),lugar:()=>({w:2,h:2}),marca:'Painéis aqui'},
   {id:'medidor',t:'O medidor de energia',info:()=>true,
     x:()=>'No topo, o raio mostra a energia <b>usada / gerada</b>. Se a usada passar da gerada, o número fica vermelho, as casas recebem menos famílias e a felicidade cai. Sempre que a cidade crescer, confira aqui.',alvo:()=>'#energyStat'},
