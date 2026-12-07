@@ -2,7 +2,7 @@
 
 Construtor de cidade 3D brasileiro: comece numa Vila e cresça até a Mega Brazuka, com ruas, casas, comércio, fazendas, trens, porto, aeroporto e moradores andando pelas calçadas.
 
-**Jogar:** https://brazukacity3d.github.io/brazuka-city-jogo/
+**Site:** https://brazukacity.com · **Jogar direto:** https://brazukacity.com/jogo/
 
 ## No celular, como app
 - **iPhone:** abra o link no Safari, toque em **Compartilhar** (o quadrado com a seta) e escolha **Adicionar à Tela de Início**. Abrindo pelo ícone, o jogo ocupa a tela toda.
