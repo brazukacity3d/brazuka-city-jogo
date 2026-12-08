@@ -1068,7 +1068,7 @@ body.cartoon .pills .conta-chip:active{transform:translateY(3px);box-shadow:0 1p
 </div>
 <script>document.body.classList.add('cartoon')</script>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.41.1"};</script>
+<script>window.__BUILD_DEMO={versao:"0.41.2"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -5804,7 +5804,8 @@ function progressTick(st){if(!W)return;W.metas=W.metas||[];
    A construção em obra (st.ob) fica de pé só como canteiro: sem renda, energia, felicidade, moradores nem som. */
 // custo → segundos de obra (chalé 15 s, casa 30 s, sobrado 1 min...)
 const OBRA_TAB=[[100,10],[120,15],[220,30],[420,60],[900,150],[1500,210],[3000,300],[5000,420],[10000,600],[20000,900],[40000,1500],[60000,2400],[90000,5400]];
-const OBRA_MAX=7200,OBRA_EVENTO=20,OBRA_TUTORIAL=3;
+// 0.40.1: obras 35% mais curtas que a tabela original (pedido do dono)
+const OBRA_FATOR=.65,OBRA_MAX=4680,OBRA_EVENTO=13,OBRA_TUTORIAL=3;
 const emObra=s=>!!(s&&s.ob);
 // carros só entram nas vagas depois da obra pronta (e um tempinho depois, para chegarem e não surgirem do chão)
 const _obraFim={};
@@ -5814,8 +5815,8 @@ function tempoObra(d){
   if(d.road||d.rail||d.crop||d.terra!==undefined||['estradas','natureza','oculto','campos'].includes(d.cat)||d.cost<100)return 0;
   if(W&&W.tut&&!W.tut.done)return OBRA_TUTORIAL;
   if(d.evento)return OBRA_EVENTO;
-  const c=d.cost;if(c>=OBRA_TAB[OBRA_TAB.length-1][0])return Math.min(OBRA_MAX,OBRA_TAB[OBRA_TAB.length-1][1]);
-  for(let k=1;k<OBRA_TAB.length;k++)if(c<=OBRA_TAB[k][0]){const[c0,t0]=OBRA_TAB[k-1],[c1,t1]=OBRA_TAB[k];return Math.round(t0+(t1-t0)*(c-c0)/(c1-c0))}
+  const c=d.cost;if(c>=OBRA_TAB[OBRA_TAB.length-1][0])return Math.min(OBRA_MAX,Math.round(OBRA_TAB[OBRA_TAB.length-1][1]*OBRA_FATOR));
+  for(let k=1;k<OBRA_TAB.length;k++)if(c<=OBRA_TAB[k][0]){const[c0,t0]=OBRA_TAB[k-1],[c1,t1]=OBRA_TAB[k];return Math.round((t0+(t1-t0)*(c-c0)/(c1-c0))*OBRA_FATOR)}
   return 0}
 // construtores: 3 no começo, 4 na Cidade, 5 na Mega Brazuka
 function construtoresMax(){const t=W?W.title|0:0;return 3+(t>=3?1:0)+(t>=TITLES.length-1?1:0)}
