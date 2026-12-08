@@ -1068,7 +1068,7 @@ body.cartoon .pills .conta-chip:active{transform:translateY(3px);box-shadow:0 1p
 </div>
 <script>document.body.classList.add('cartoon')</script>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.41.2"};</script>
+<script>window.__BUILD_DEMO={versao:"0.41.3"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -5803,9 +5803,9 @@ function progressTick(st){if(!W)return;W.metas=W.metas||[];
    Sem construtor livre, a obra espera na fila. O tempo é o real (continua com o jogo fechado; pausado não conta).
    A construção em obra (st.ob) fica de pé só como canteiro: sem renda, energia, felicidade, moradores nem som. */
 // custo → segundos de obra (chalé 15 s, casa 30 s, sobrado 1 min...)
-const OBRA_TAB=[[100,10],[120,15],[220,30],[420,60],[900,150],[1500,210],[3000,300],[5000,420],[10000,600],[20000,900],[40000,1500],[60000,2400],[90000,5400]];
+const OBRA_TAB=[[100,10],[120,15],[220,30],[420,60],[900,150],[1500,210],[3000,300],[5000,420],[10000,600],[20000,900],[40000,1000],[60000,1500],[90000,2400]];
 // 0.40.1: obras 35% mais curtas que a tabela original (pedido do dono)
-const OBRA_FATOR=.65,OBRA_MAX=4680,OBRA_EVENTO=13,OBRA_TUTORIAL=3;
+const OBRA_FATOR=.325,OBRA_MAX=2340,OBRA_EVENTO=7,OBRA_TUTORIAL=3;
 const emObra=s=>!!(s&&s.ob);
 // carros só entram nas vagas depois da obra pronta (e um tempinho depois, para chegarem e não surgirem do chão)
 const _obraFim={};
