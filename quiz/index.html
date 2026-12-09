@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#4a647f">
 <title>Brazuka City: jogador ou morador?</title>
 <meta name="description" content="Construa a sua cidade no Brazuka City ou vire morador dos episódios oficiais.">
@@ -18,18 +18,18 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{font:16px/1.45 var(--texto);color:var(--tinta);background:radial-gradient(ellipse at 50% 0%,#6f93b6 0,#3a5470 55%,#22374c 100%) fixed;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
-.app{max-width:480px;margin:0 auto;min-height:100%;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+.app{max-width:480px;margin:0 auto;min-height:100%;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 28px) 26px calc(env(safe-area-inset-bottom) + 32px)}
 header{display:flex;align-items:center;gap:10px;min-height:44px}
 .voltar{width:42px;height:42px;border-radius:14px;border:2px solid var(--aco-b);background:linear-gradient(180deg,var(--noite1),var(--noite2));color:#fff;font-size:20px;font-weight:800;box-shadow:0 4px 0 var(--noite-b);cursor:pointer;display:grid;place-items:center;transition:opacity .2s}
 .voltar[hidden]{display:grid!important;visibility:hidden}
 .prog{flex:1;height:12px;border-radius:8px;background:rgba(0,0,0,.25);border:2px solid var(--aco-b);overflow:hidden}
 .prog i{display:block;height:100%;width:0;border-radius:6px;background:repeating-linear-gradient(115deg,rgba(255,255,255,.3) 0 10px,transparent 10px 20px),linear-gradient(180deg,var(--ouro1),var(--ouro2));transition:width .5s cubic-bezier(.2,1,.3,1)}
-.palco{position:relative;flex:1;display:grid;margin-top:14px}
-.tela{grid-area:1/1;display:flex;flex-direction:column;gap:14px;opacity:0;transform:translateX(40px);pointer-events:none;transition:opacity .35s ease,transform .45s cubic-bezier(.2,1,.3,1)}
+.palco{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1fr);margin-top:14px}
+.tela{grid-area:1/1;display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:stretch;gap:20px;opacity:0;transform:translateX(40px);pointer-events:none;transition:opacity .35s ease,transform .45s cubic-bezier(.2,1,.3,1)}
 .tela.on{opacity:1;transform:none;pointer-events:auto}
 .tela.saiu{opacity:0;transform:translateX(-40px)}
 .tela.volta{transform:translateX(-40px)}
-.logo{width:min(62vw,240px);margin:4px auto 0;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4));animation:pula .9s cubic-bezier(.2,1.5,.4,1) both}
+.logo{width:min(38vw,150px);height:auto;margin:8px auto 4px;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4));animation:pula .9s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes pula{from{opacity:0;transform:scale(.6) translateY(-20px)}to{opacity:1;transform:none}}
 h1,h2{font-family:var(--display);font-weight:800;line-height:1.08;margin:0;color:#fffbe8;text-shadow:0 3px 0 var(--aco-b),0 6px 14px rgba(0,0,0,.35)}
 h1{font-size:clamp(28px,8vw,36px);text-align:center}
@@ -41,12 +41,12 @@ h2{font-size:clamp(25px,7vw,31px)}
 .foto img{width:100%;height:100%;object-fit:cover;display:block;animation:zoom 14s ease-in-out infinite alternate}
 @keyframes zoom{from{transform:scale(1.02)}to{transform:scale(1.14) translate(-2%,1%)}}
 .escolha{display:grid;gap:14px;margin-top:4px}
-.opcao{display:grid;grid-template-columns:64px 1fr;gap:4px 14px;align-items:center;text-align:left;font:inherit;color:var(--tinta);cursor:pointer;padding:16px;border-radius:22px;border:2px solid var(--ouro-b);background:linear-gradient(180deg,#fff6c9,#ffe892);box-shadow:0 6px 0 var(--ouro-b),0 14px 24px rgba(0,0,0,.3);transition:transform .12s,box-shadow .12s}
+.opcao{display:grid;grid-template-columns:64px 1fr;gap:10px 16px;align-items:center;text-align:left;font:inherit;color:var(--tinta);cursor:pointer;padding:16px;border-radius:22px;border:2px solid var(--ouro-b);background:linear-gradient(180deg,#fff6c9,#ffe892);box-shadow:0 6px 0 var(--ouro-b),0 14px 24px rgba(0,0,0,.3);transition:transform .12s,box-shadow .12s}
 .opcao.azul{border-color:var(--aco-b);background:linear-gradient(180deg,#eef4fa,#c9d9ea);box-shadow:0 6px 0 var(--aco-b),0 14px 24px rgba(0,0,0,.3)}
 .opcao:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ouro-b)}
 .opcao .ic{grid-row:span 2;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;background:#fff;border:2px solid rgba(0,0,0,.12)}
 .opcao b{font-family:var(--display);font-size:22px;line-height:1.1}
-.opcao small{font-size:14px;font-weight:600;color:var(--muted)}
+.opcao small{line-height:1.35;font-size:14px;font-weight:600;color:var(--muted)}
 .btn{display:block;width:100%;text-align:center;text-decoration:none;font:800 18px var(--texto);padding:15px 18px 17px;border-radius:18px;cursor:pointer;color:var(--tinta);border:2px solid var(--ouro-b);background:linear-gradient(180deg,var(--ouro1),var(--ouro2));box-shadow:0 6px 0 var(--ouro-b),0 12px 20px rgba(0,0,0,.3),inset 0 3px 0 rgba(255,255,255,.45);text-shadow:0 2px 0 rgba(255,255,255,.5);transition:transform .12s,box-shadow .12s,filter .2s}
 .btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ouro-b)}
 .btn:disabled{filter:grayscale(.8) brightness(.9);cursor:default}
@@ -86,7 +86,7 @@ input[type=text]:focus{outline:0;border-color:var(--ouro2);box-shadow:0 0 0 4px 
 .eng div span{display:block;font-size:26px;line-height:1.2;animation:bate 2.4s ease-in-out infinite}
 .eng div:nth-child(2) span{animation-delay:.3s}.eng div:nth-child(3) span{animation-delay:.6s}.eng div:nth-child(4) span{animation-delay:.9s}
 @keyframes bate{0%,70%,100%{transform:none}80%{transform:scale(1.25) rotate(-8deg)}90%{transform:scale(.95)}}
-.redes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.redes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .resumo{display:grid;gap:10px}
 .resumo .linha{display:flex;justify-content:space-between;gap:10px;font-weight:700;padding-bottom:8px;border-bottom:2px dashed var(--creme-b)}
 .resumo .linha:last-child{border-bottom:0;padding-bottom:0}
@@ -97,7 +97,7 @@ input[type=text]:focus{outline:0;border-color:var(--ouro2);box-shadow:0 0 0 4px 
 .qr{width:min(64vw,240px);aspect-ratio:1;margin:0 auto;border-radius:16px;background:#fff;border:2px solid var(--creme-b);padding:12px;display:grid;place-items:center}
 .qr svg{width:100%;height:100%}
 .copia{display:flex;gap:8px}
-.copia input{flex:1;font:600 13px ui-monospace,monospace;padding:12px;border-radius:12px;border:2px solid var(--creme-b);background:#fff;color:var(--tinta);min-width:0}
+.copia input{flex:1;font:600 16px ui-monospace,monospace;padding:12px;border-radius:12px;border:2px solid var(--creme-b);background:#fff;color:var(--tinta);min-width:0}
 .copia .btn{width:auto;padding:12px 16px 14px;font-size:15px}
 .espera{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;color:var(--aco2)}
 .roda{width:20px;height:20px;border-radius:50%;border:3px solid rgba(74,100,127,.25);border-top-color:var(--aco2);animation:gira .8s linear infinite}
@@ -108,7 +108,8 @@ input[type=text]:focus{outline:0;border-color:var(--ouro2);box-shadow:0 0 0 4px 
 @keyframes cai{to{transform:translateY(110vh) rotate(720deg)}}
 .previa{position:fixed;left:0;right:0;top:0;z-index:9;pointer-events:none;text-align:center;font-size:11px;font-weight:800;letter-spacing:.06em;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;background:#c4513a;color:#fff}
 body.com-previa .app{padding-top:calc(env(safe-area-inset-top) + 30px)}
-@media (min-width:720px){.app{max-width:760px;padding-left:28px;padding-right:28px}.escolha{grid-template-columns:1fr 1fr}.logo{width:260px}h1{font-size:clamp(34px,4.2vw,46px)}.rodape{grid-template-columns:1fr 1fr;align-items:stretch}.rodape>:only-child{grid-column:1/-1}}
+.voltar,.voltar[hidden]{display:none!important}.tela h1,.tela h2,.tela .sub{text-align:center}.opcao{text-align:left}.card{text-align:left}.tela .rodape{margin-top:8px}
+@media (min-width:720px){.app{max-width:760px;padding-left:28px;padding-right:28px}.escolha{grid-template-columns:1fr 1fr}.logo{width:170px}h1{font-size:clamp(34px,4.2vw,46px)}.rodape{grid-template-columns:1fr 1fr;align-items:stretch}.rodape>:only-child{grid-column:1/-1}}
 @media (min-width:1100px){.app{max-width:880px}}
 @media (prefers-reduced-motion:reduce){.tela{transition:none}.foto img,.eng div span,.logo,.festa{animation:none}}
 </style>
@@ -119,7 +120,7 @@ body.com-previa .app{padding-top:calc(env(safe-area-inset-top) + 30px)}
   <main class="palco" id="palco">
 
     <section class="tela" data-tela="inicio" data-prog="10">
-      <img class="logo" src="../img/logo.webp" alt="Brazuka City" width="420" height="367">
+      <img class="logo" src="../img/logo.png" alt="Brazuka City" width="420" height="367">
       <h1>Você quer começar a jogar ou virar morador nos vídeos?</h1>
       <div class="escolha">
         <button class="opcao" type="button" data-ir="jogador1"><span class="ic">🏗️</span><b>Ok, quero jogar</b><small>Construir a minha própria cidade</small></button>
@@ -180,7 +181,7 @@ body.com-previa .app{padding-top:calc(env(safe-area-inset-top) + 30px)}
         <div class="eng"><div><span>❤️</span>Curtir</div><div><span>💬</span>Comentar</div><div><span>🔖</span>Salvar</div><div><span>📤</span>Compartilhar</div></div>
         <p style="margin:0;font-weight:700;font-size:15px">Todos os dias escolhemos nomes para o próximo episódio. A lista sai na comunidade.</p>
       </div>
-      <div class="redes"><a class="btn fino" href="https://www.instagram.com/brazukacity3d" target="_blank" rel="noopener">Instagram</a><a class="btn fino" href="https://www.youtube.com/@brazukacity3d" target="_blank" rel="noopener">YouTube</a></div>
+      <div class="redes"><a class="btn fino" href="https://www.instagram.com/brazukacity3d" target="_blank" rel="noopener">Instagram</a><a class="btn fino" href="https://www.tiktok.com/@brazukacity3d" target="_blank" rel="noopener">TikTok</a><a class="btn fino" href="https://www.youtube.com/@brazukacity3d" target="_blank" rel="noopener">YouTube</a></div>
       <div class="rodape"><a class="btn zap" href="https://chat.whatsapp.com/HyX3FRZIQNvENtqUKeolmC" target="_blank" rel="noopener">Entrar na comunidade</a><button class="btn fino" type="button" data-ir="vaga">Prefiro garantir a vaga (R$ 4,90)</button></div>
     </section>
 
