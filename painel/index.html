@@ -467,10 +467,12 @@ function compraLinha(c, comEmail) {
 
 // ---------- acessos ao site (Cloudflare Web Analytics, função painel-acessos) ----------
 let ace = null;
-const SISTEMA = { Android: 'Android', iOS: 'iPhone (iOS)', 'Mac OS': 'Mac', macOS: 'Mac', Windows: 'Windows', Linux: 'Linux', 'Chrome OS': 'Chromebook', iPadOS: 'iPad' };
+// nomes do navegador: tira o que o Cloudflare manda cru ("ChromeMobileWebView", "Unknown"...) para português
+const navNome = (x) => { const k = String(x || ''); if (NAVEG[k]) return NAVEG[k]; if (/unknown|^$/i.test(k)) return 'Não identificado'; if (/webview/i.test(k)) return 'Dentro de app (Instagram, TikTok...)'; if (/ChromeMobileiOS|CriOS/i.test(k)) return 'Chrome (iPhone)'; if (/samsung/i.test(k)) return 'Samsung Internet'; if (/opera/i.test(k)) return 'Opera'; if (/firefox/i.test(k)) return 'Firefox'; if (/edge/i.test(k)) return 'Edge'; if (/facebook|instagram|fban|fbav/i.test(k)) return 'Dentro do app do Facebook/Instagram'; return k; };
+const SISTEMA = { Android: 'Android', iOS: 'iPhone (iOS)', 'Mac OS': 'Mac', MacOSX: 'Mac', 'Mac OS X': 'Mac', ChromeOS: 'Chromebook', Unknown: 'Não identificado', Ubuntu: 'Linux', Fedora: 'Linux', macOS: 'Mac', Windows: 'Windows', Linux: 'Linux', 'Chrome OS': 'Chromebook', iPadOS: 'iPad' };
 const APARELHO = { mobile: 'Celular', desktop: 'Computador', tablet: 'Tablet' };
 const NAVEG = { ChromeMobile: 'Chrome (celular)', Chrome: 'Chrome', MobileSafari: 'Safari (iPhone)', Safari: 'Safari', SamsungBrowser: 'Samsung Internet', Firefox: 'Firefox', Edge: 'Edge', ChromeMobileWebView: 'Dentro de app (Instagram, etc.)', FacebookApp: 'Dentro do app do Facebook/Instagram' };
-const PAISES = { BR: 'Brasil', PT: 'Portugal', US: 'Estados Unidos', AR: 'Argentina', JP: 'Japão' };
+const PAISES = { BR: 'Brasil', PT: 'Portugal', US: 'Estados Unidos', AR: 'Argentina', JP: 'Japão', AO: 'Angola', MZ: 'Moçambique', PY: 'Paraguai', UY: 'Uruguai', CL: 'Chile', CO: 'Colômbia', PE: 'Peru', BO: 'Bolívia', MX: 'México', ES: 'Espanha', FR: 'França', DE: 'Alemanha', IT: 'Itália', GB: 'Reino Unido', IE: 'Irlanda', CA: 'Canadá', CH: 'Suíça', NL: 'Países Baixos', BE: 'Bélgica', IN: 'Índia', CN: 'China', CV: 'Cabo Verde', GW: 'Guiné-Bissau', ST: 'São Tomé e Príncipe', TL: 'Timor-Leste', AU: 'Austrália', RU: 'Rússia', TR: 'Turquia', T1: 'Rede Tor', XX: 'Desconhecido' };
 function origemNome(h) {
   h = String(h || '').toLowerCase();
   if (!h) return 'Direto ou app';
@@ -521,9 +523,9 @@ function desenhaAcessos() {
   horiz($('#funilSite'), [{ nome: 'Visitas', val: a.visitas_30d }, { nome: 'Contas novas', val: d.novos_30d || 0 }, { nome: 'Vendas', val: d.vendas || 0, teto: true }]);
   desenhaQuiz();
   horiz($('#gOrigem'), junta(a.origem, origemNome));
-  horiz($('#gSistema'), junta(a.sistema, (x) => SISTEMA[x] || x || 'Outro'), 'Sem dados de sistema ainda.');
+  horiz($('#gSistema'), junta(a.sistema, (x) => SISTEMA[x] || (/unknown|^$/i.test(x || '') ? 'Não identificado' : x)), 'Sem dados de sistema ainda.');
   horiz($('#gAparelho'), junta(a.aparelho, (x) => APARELHO[x] || x || 'Outro'));
-  horiz($('#gNavegador'), junta(a.navegador, (x) => NAVEG[x] || x || 'Outro'));
+  horiz($('#gNavegador'), junta(a.navegador, navNome));
   horiz($('#gPais'), junta(a.pais, (x) => PAISES[x] || x || 'Desconhecido'));
   horiz($('#gPaginas'), junta(a.paginas, (x) => (x === '/' || x === '/index.html') ? 'Página de apresentação' : /^\/jogo/.test(x) ? 'O jogo' : /^\/quiz/.test(x) ? 'Quiz' : /^\/painel/.test(x) ? 'Este painel' : x));
 }
