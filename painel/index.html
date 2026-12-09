@@ -206,7 +206,8 @@ input[type=search]{margin:6px 0 10px}
     <div class="card grande"><h2>Visitas por dia</h2><div class="mut">Últimos 30 dias, no jogo e no painel. Toque numa barra para ver o dia.</div><div id="gAce"></div><div class="detalhe" id="dAce" role="status"></div></div>
     <div class="card"><h2>Do clique à compra</h2><div class="mut">Últimos 30 dias: visitas ao site, contas novas e vendas.</div><div id="funilSite"></div></div>
     <div class="card"><h2>De onde vêm</h2><div class="mut">Site que mandou a visita. "Direto" é link digitado, salvo ou aberto de app (Instagram e WhatsApp quase sempre aparecem assim).</div><div id="gOrigem"></div></div>
-    <div class="card"><h2>Aparelho e navegador</h2><div id="gAparelho"></div><div id="gNavegador" style="margin-top:12px"></div></div>
+    <div class="card"><h2>Quiz x site oficial</h2><div class="mut">Visitas em 30 dias: quem abriu o quiz (Instagram e TikTok) e quem abriu o site oficial. Embaixo, o que o quiz virou em vagas.</div><div id="gQuiz"></div></div>
+    <div class="card"><h2>Aparelho, sistema e navegador</h2><div class="mut">Sistema: Android, iPhone (iOS), Windows e Mac.</div><div id="gSistema"></div><div id="gAparelho" style="margin-top:12px"></div><div id="gNavegador" style="margin-top:12px"></div></div>
     <div class="card"><h2>País</h2><div id="gPais"></div></div>
     <div class="card grande"><h2>Páginas mais abertas</h2><div id="gPaginas"></div></div>
   </div>
@@ -466,6 +467,7 @@ function compraLinha(c, comEmail) {
 
 // ---------- acessos ao site (Cloudflare Web Analytics, função painel-acessos) ----------
 let ace = null;
+const SISTEMA = { Android: 'Android', iOS: 'iPhone (iOS)', 'Mac OS': 'Mac', macOS: 'Mac', Windows: 'Windows', Linux: 'Linux', 'Chrome OS': 'Chromebook', iPadOS: 'iPad' };
 const APARELHO = { mobile: 'Celular', desktop: 'Computador', tablet: 'Tablet' };
 const NAVEG = { ChromeMobile: 'Chrome (celular)', Chrome: 'Chrome', MobileSafari: 'Safari (iPhone)', Safari: 'Safari', SamsungBrowser: 'Samsung Internet', Firefox: 'Firefox', Edge: 'Edge', ChromeMobileWebView: 'Dentro de app (Instagram, etc.)', FacebookApp: 'Dentro do app do Facebook/Instagram' };
 const PAISES = { BR: 'Brasil', PT: 'Portugal', US: 'Estados Unidos', AR: 'Argentina', JP: 'Japão' };
@@ -492,11 +494,23 @@ async function carregaAcessos() {
   } catch (e) { ace = { ativo: true, erro: true, msg: 'Não deu para buscar as visitas agora.' }; }
   desenhaAcessos();
 }
+// visitas ao quiz x site oficial (páginas do Cloudflare) e o que o quiz virou em vagas (DEC-059)
+function desenhaQuiz() {
+  const a = ace || {}; if (!a.ativo || a.erro) return;
+  const soma = (re) => (a.paginas || []).filter((x) => re.test(x.nome)).reduce((t, x) => t + (x.visitas || 0), 0);
+  const l = (vag && vag.lista) || [], pagas = l.filter((v) => v.status === 'approved').length;
+  horiz($('#gQuiz'), [
+    { nome: 'Quiz (Instagram e TikTok)', val: soma(/^\/quiz/) },
+    { nome: 'Site oficial (apresentação)', val: soma(/^\/(index\.html)?$/) },
+    { nome: 'Jogo aberto direto', val: soma(/^\/jogo/) },
+    { nome: 'Quiz: Pix de vaga gerado', val: l.length },
+    { nome: 'Quiz: vaga paga', val: pagas, teto: true }]);
+}
 function desenhaAcessos() {
   const a = ace || {}, n = (v) => FMT.format(Number(v) || 0), msg = $('#msgAce');
   msg.textContent = a.msg || ''; msg.className = 'msg' + (a.erro || a.ativo === false ? ' erro' : '');
   $('#nAce').textContent = a.ativo && !a.erro ? n(a.visitas_24h) : '';
-  if (!a.ativo || a.erro) { for (const id of ['#kpisAce', '#gAce', '#funilSite', '#gOrigem', '#gAparelho', '#gNavegador', '#gPais', '#gPaginas']) $(id).replaceChildren(); $('#dAce').textContent = ''; return; }
+  if (!a.ativo || a.erro) { for (const id of ['#gQuiz', '#kpisAce', '#gAce', '#funilSite', '#gOrigem', '#gSistema', '#gAparelho', '#gNavegador', '#gPais', '#gPaginas']) $(id).replaceChildren(); $('#dAce').textContent = ''; return; }
   const d = ultimo || {};
   $('#kpisAce').replaceChildren(
     kpi('Visitas em 24 h', n(a.visitas_24h), 'ouro', n(a.paginas_24h) + ' páginas abertas'), kpi('Visitas em 30 dias', n(a.visitas_30d), 'verde'),
@@ -505,11 +519,13 @@ function desenhaAcessos() {
   const dias = []; for (let i = 29; i >= 0; i--) { const k = new Date(Date.now() - i * 86400000).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }); const x = m.get(k); dias.push({ dia: k, visitas: x ? x.visitas : 0, paginas: x ? x.paginas : 0 }); }
   barras($('#gAce'), $('#dAce'), dias, 'dia', [{ f: 'visitas', l: 'Visitas', cor: '#f8b810' }], dm);
   horiz($('#funilSite'), [{ nome: 'Visitas', val: a.visitas_30d }, { nome: 'Contas novas', val: d.novos_30d || 0 }, { nome: 'Vendas', val: d.vendas || 0, teto: true }]);
+  desenhaQuiz();
   horiz($('#gOrigem'), junta(a.origem, origemNome));
+  horiz($('#gSistema'), junta(a.sistema, (x) => SISTEMA[x] || x || 'Outro'), 'Sem dados de sistema ainda.');
   horiz($('#gAparelho'), junta(a.aparelho, (x) => APARELHO[x] || x || 'Outro'));
   horiz($('#gNavegador'), junta(a.navegador, (x) => NAVEG[x] || x || 'Outro'));
   horiz($('#gPais'), junta(a.pais, (x) => PAISES[x] || x || 'Desconhecido'));
-  horiz($('#gPaginas'), junta(a.paginas, (x) => (x === '/' || x === '/index.html') ? 'O jogo (página inicial)' : /^\/painel/.test(x) ? 'Este painel' : x));
+  horiz($('#gPaginas'), junta(a.paginas, (x) => (x === '/' || x === '/index.html') ? 'Página de apresentação' : /^\/jogo/.test(x) ? 'O jogo' : /^\/quiz/.test(x) ? 'Quiz' : /^\/painel/.test(x) ? 'Este painel' : x));
 }
 
 // ---------- recuperar vendas: quem tem conta e não comprou (DEC-051) ----------
@@ -548,7 +564,7 @@ async function carregaVagas() {
     if (r.status === 401 && await renova()) r = await rpc('painel_vagas');
     vag = r.ok ? await r.json() : null;
   } catch (e) { vag = null; }
-  desenhaVagas();
+  desenhaVagas(); desenhaQuiz();
 }
 function desenhaVagas() {
   const l = (vag && vag.lista) || [], pagas = l.filter((v) => v.status === 'approved'), fila = pagas.filter((v) => !v.episodio);
