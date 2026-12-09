@@ -177,6 +177,7 @@ input[type=search]{margin:6px 0 10px}
   <button type="button" role="tab" data-aba="resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zm0 7h6v-5H4zm10 0h6v-9h-6zm0-16v5h6V4z"/></svg><span>Resumo</span></button>
   <button type="button" role="tab" data-aba="acessos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg><span>Acessos</span><em id="nAce"></em></button>
   <button type="button" role="tab" data-aba="vendas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zm2 2v8h14V8zm7 1.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></svg><span>Vendas</span><em id="nVendas"></em></button>
+  <button type="button" role="tab" data-aba="vagas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12h-6v-6H9v6z"/></svg><span>Vagas</span><em id="nVag"></em></button>
   <button type="button" role="tab" data-aba="recuperar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7zm0 2.9V17h14V9.9l-7 4.5z"/></svg><span>Recuperar</span><em id="nRec"></em></button>
   <button type="button" role="tab" data-aba="jogadores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3.3 3.1-6 7-6s7 2.7 7 6zm15.5 0c0-2-.8-3.8-2.1-5.1.5-.1 1-.1 1.6-.1 3.3 0 5 2.2 5 5.2z"/></svg><span>Jogadores</span><em id="nJog"></em></button>
   <button type="button" role="tab" data-aba="cidades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l5-3v3l5-3v4h3V3h5v18zm4-3h2v-2H7zm5 0h2v-2h-2zm6 0h2v-2h-2zm0-4h2v-2h-2zm0-4h2V8h-2z"/></svg><span>Cidades</span><em id="nCid"></em></button>
@@ -222,6 +223,19 @@ input[type=search]{margin:6px 0 10px}
   </div>
 </section>
 
+<section id="vagas" class="aba" role="tabpanel" hidden>
+  <p class="rot">Vagas de morador pagas pelo quiz</p>
+  <div class="kpis" id="kpisVag"></div>
+  <div class="card" style="margin-top:14px">
+    <div class="cab"><h2>Próximo episódio</h2><span class="mut" id="contaVag"></span></div>
+    <div class="mut">Os primeiros 20 nomes pagos que ainda não foram usados. Copie a lista, cole no grupo dos Moradores oficiais e marque como usados.</div>
+    <label class="troca">Episódio <input id="epVag" type="text" placeholder="Ex.: Ep. 6" maxlength="40" style="width:140px"></label>
+    <div id="listaVag"></div>
+    <div class="acoes"><button type="button" class="sol" id="copiaVag">Copiar lista</button><button type="button" class="fino" id="usaVag">Marcar como usados no episódio</button></div>
+    <p class="msg" id="msgVag" role="status"></p>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="cab"><h2>Todas as vagas</h2></div><div id="todasVag"></div></div>
+</section>
 <section id="recuperar" class="aba" role="tabpanel" hidden>
   <p class="rot">Quem tem conta e ainda não comprou</p>
   <div class="kpis" id="kpisRec"></div>
@@ -358,13 +372,14 @@ async function carrega() {
     await carregaDetalhe();
     carregaAcessos();
     carregaRecuperar();
+    carregaVagas();
   } catch (e) {
     msg.textContent = e.message || 'Não deu para carregar os dados agora.'; $('#atualizado').textContent = 'Sem dados';
   } finally { $('#atualizado').classList.remove('carrega'); $('#bAtualizar').disabled = false; }
 }
 
 // ---------- abas: cada botão do topo abre só a sua seção ----------
-const ABAS = ['resumo', 'acessos', 'vendas', 'recuperar', 'jogadores', 'cidades', 'ranking', 'sistema'];
+const ABAS = ['resumo', 'acessos', 'vendas', 'vagas', 'recuperar', 'jogadores', 'cidades', 'ranking', 'sistema'];
 let aba = 'resumo';
 try { const a = sessionStorage.getItem('bcp:aba'); if (ABAS.includes(a)) aba = a; } catch (e) {}
 function abre(qual) {
@@ -523,6 +538,46 @@ function abreEmail(p, jeito) {
   if (jeito === 'gmail') window.open(url, '_blank', 'noopener'); else location.href = url;
   abertoRec = p.email; desenhaRec();
 }
+// ---------- Vagas do quiz (DEC-059) ----------
+let vag = null;
+const dataBr = (d) => d ? new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }) : '';
+const vagasFila = () => ((vag && vag.lista) || []).filter((v) => v.status === 'approved' && !v.episodio).slice(0, 20);
+async function carregaVagas() {
+  try {
+    let r = await rpc('painel_vagas');
+    if (r.status === 401 && await renova()) r = await rpc('painel_vagas');
+    vag = r.ok ? await r.json() : null;
+  } catch (e) { vag = null; }
+  desenhaVagas();
+}
+function desenhaVagas() {
+  const l = (vag && vag.lista) || [], pagas = l.filter((v) => v.status === 'approved'), fila = pagas.filter((v) => !v.episodio);
+  $('#nVag').textContent = fila.length ? String(fila.length) : '';
+  const k = $('#kpisVag'); k.textContent = '';
+  for (const [n, t] of [[pagas.length, 'Vagas pagas'], [fila.length, 'Esperando episódio'], [pagas.length - fila.length, 'Já usadas'], [l.length - pagas.length, 'Pix sem pagar']]) k.append(kpi(t, String(n)));
+  const f = vagasFila(), lista = $('#listaVag'); lista.textContent = '';
+  $('#contaVag').textContent = fila.length + ' na fila';
+  if (!f.length) lista.append(el('p', { className: 'mut', textContent: vag ? 'Nenhuma vaga paga esperando episódio.' : 'Não deu para carregar as vagas agora.' }));
+  f.forEach((v, i) => lista.append(el('div', { className: 'lin', textContent: (i + 1) + '. ' + v.nome + ' · @' + v.arroba + ' · ' + dataBr(v.pago) })));
+  const t = $('#todasVag'); t.textContent = '';
+  l.slice().reverse().forEach((v) => t.append(el('div', { className: 'lin', textContent: v.nome + ' · @' + v.arroba + ' · ' + (v.status === 'approved' ? (v.episodio ? 'usada em ' + v.episodio : 'paga') : 'Pix ' + v.status) + ' · ' + dataBr(v.pago || v.criado) })));
+}
+$('#copiaVag').onclick = async () => {
+  const f = vagasFila(), m = $('#msgVag'); if (!f.length) { m.textContent = 'Nada para copiar.'; return; }
+  const ep = $('#epVag').value.trim(), txt = (ep ? ep + '\n' : '') + f.map((v, i) => (i + 1) + '. ' + v.nome + ' (@' + v.arroba + ')').join('\n');
+  try { await navigator.clipboard.writeText(txt); m.className = 'msg'; m.textContent = 'Lista copiada (' + f.length + ' nomes).'; } catch (e) { m.className = 'msg erro'; m.textContent = 'Não deu para copiar. Selecione a lista e copie.'; }
+};
+$('#usaVag').onclick = async () => {
+  const f = vagasFila(), m = $('#msgVag'), ep = $('#epVag').value.trim();
+  if (!f.length) { m.textContent = 'Nada para marcar.'; return; }
+  if (!ep) { m.className = 'msg erro'; m.textContent = 'Digite o episódio (ex.: Ep. 6) antes de marcar.'; return; }
+  try {
+    const r = await rpc('painel_vaga_usar', { p_ids: f.map((v) => v.id), p_episodio: ep });
+    if (!r.ok) throw new Error(String(r.status));
+    m.className = 'msg'; m.textContent = f.length + ' vagas marcadas em ' + ep + '.'; await carregaVagas();
+  } catch (e) { m.className = 'msg erro'; m.textContent = 'Não deu para salvar agora. Tente de novo.'; }
+};
+
 async function carregaRecuperar() {
   try {
     let r = await rpc('painel_recuperar');

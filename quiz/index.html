@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4a647f">
+<title>Brazuka City: jogador ou morador?</title>
+<meta name="description" content="Construa a sua cidade no Brazuka City ou vire morador dos episódios oficiais.">
+<meta property="og:title" content="Você quer começar a jogar ou virar morador nos vídeos?">
+<meta property="og:description" content="Jogue grátis ou apareça nos episódios oficiais com o seu nome e o seu @.">
+<meta property="og:image" content="https://brazukacity.com/img/compartilhar.jpg">
+<link rel="icon" href="../jogo/icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@500;600;700;800&display=swap">
+<style>
+:root{--ouro1:#f8e444;--ouro2:#f8b810;--ouro-b:#a86e08;--aco1:#7f9bb8;--aco2:#4a647f;--aco-b:#22374c;--noite1:#5d7790;--noite2:#33485c;--noite-b:#182532;--creme:#fffbe8;--creme-b:#e3d4a6;--tinta:#3b2400;--muted:#6b6a55;--verde:#3f9a4a;--verde-b:#1f5e27;--display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--texto:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:16px/1.45 var(--texto);color:var(--tinta);background:radial-gradient(ellipse at 50% 0%,#6f93b6 0,#3a5470 55%,#22374c 100%) fixed;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+.app{max-width:480px;margin:0 auto;min-height:100%;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+header{display:flex;align-items:center;gap:10px;min-height:44px}
+.voltar{width:42px;height:42px;border-radius:14px;border:2px solid var(--aco-b);background:linear-gradient(180deg,var(--noite1),var(--noite2));color:#fff;font-size:20px;font-weight:800;box-shadow:0 4px 0 var(--noite-b);cursor:pointer;display:grid;place-items:center;transition:opacity .2s}
+.voltar[hidden]{display:grid!important;visibility:hidden}
+.prog{flex:1;height:12px;border-radius:8px;background:rgba(0,0,0,.25);border:2px solid var(--aco-b);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:6px;background:repeating-linear-gradient(115deg,rgba(255,255,255,.3) 0 10px,transparent 10px 20px),linear-gradient(180deg,var(--ouro1),var(--ouro2));transition:width .5s cubic-bezier(.2,1,.3,1)}
+.palco{position:relative;flex:1;display:grid;margin-top:14px}
+.tela{grid-area:1/1;display:flex;flex-direction:column;gap:14px;opacity:0;transform:translateX(40px);pointer-events:none;transition:opacity .35s ease,transform .45s cubic-bezier(.2,1,.3,1)}
+.tela.on{opacity:1;transform:none;pointer-events:auto}
+.tela.saiu{opacity:0;transform:translateX(-40px)}
+.tela.volta{transform:translateX(-40px)}
+.logo{width:min(62vw,240px);margin:4px auto 0;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4));animation:pula .9s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pula{from{opacity:0;transform:scale(.6) translateY(-20px)}to{opacity:1;transform:none}}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.08;margin:0;color:#fffbe8;text-shadow:0 3px 0 var(--aco-b),0 6px 14px rgba(0,0,0,.35)}
+h1{font-size:clamp(28px,8vw,36px);text-align:center}
+h2{font-size:clamp(25px,7vw,31px)}
+.sub{color:#e6eef6;font-weight:600;margin:0;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.centro{text-align:center}
+.card{background:rgba(255,251,232,.97);border:2px solid var(--aco-b);border-radius:22px;box-shadow:0 5px 0 var(--aco-b),0 14px 28px rgba(0,0,0,.3);padding:16px 18px}
+.foto{border-radius:20px;overflow:hidden;border:2px solid var(--aco-b);box-shadow:0 5px 0 var(--aco-b),0 14px 28px rgba(0,0,0,.3);aspect-ratio:16/9;background:#3a7fb5}
+.foto img{width:100%;height:100%;object-fit:cover;display:block;animation:zoom 14s ease-in-out infinite alternate}
+@keyframes zoom{from{transform:scale(1.02)}to{transform:scale(1.14) translate(-2%,1%)}}
+.escolha{display:grid;gap:14px;margin-top:4px}
+.opcao{display:grid;grid-template-columns:64px 1fr;gap:4px 14px;align-items:center;text-align:left;font:inherit;color:var(--tinta);cursor:pointer;padding:16px;border-radius:22px;border:2px solid var(--ouro-b);background:linear-gradient(180deg,#fff6c9,#ffe892);box-shadow:0 6px 0 var(--ouro-b),0 14px 24px rgba(0,0,0,.3);transition:transform .12s,box-shadow .12s}
+.opcao.azul{border-color:var(--aco-b);background:linear-gradient(180deg,#eef4fa,#c9d9ea);box-shadow:0 6px 0 var(--aco-b),0 14px 24px rgba(0,0,0,.3)}
+.opcao:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ouro-b)}
+.opcao .ic{grid-row:span 2;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;background:#fff;border:2px solid rgba(0,0,0,.12)}
+.opcao b{font-family:var(--display);font-size:22px;line-height:1.1}
+.opcao small{font-size:14px;font-weight:600;color:var(--muted)}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;font:800 18px var(--texto);padding:15px 18px 17px;border-radius:18px;cursor:pointer;color:var(--tinta);border:2px solid var(--ouro-b);background:linear-gradient(180deg,var(--ouro1),var(--ouro2));box-shadow:0 6px 0 var(--ouro-b),0 12px 20px rgba(0,0,0,.3),inset 0 3px 0 rgba(255,255,255,.45);text-shadow:0 2px 0 rgba(255,255,255,.5);transition:transform .12s,box-shadow .12s,filter .2s}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ouro-b)}
+.btn:disabled{filter:grayscale(.8) brightness(.9);cursor:default}
+.btn.zap{color:#fff;border-color:var(--verde-b);background:linear-gradient(180deg,#5cc265,var(--verde));box-shadow:0 6px 0 var(--verde-b),0 12px 20px rgba(0,0,0,.3),inset 0 3px 0 rgba(255,255,255,.3);text-shadow:0 2px 0 var(--verde-b)}
+.btn.zap:active{box-shadow:0 1px 0 var(--verde-b)}
+.btn.fino{color:#fff;border-color:var(--aco-b);background:linear-gradient(180deg,var(--noite1),var(--noite2));box-shadow:0 6px 0 var(--noite-b),0 12px 20px rgba(0,0,0,.3);text-shadow:0 2px 0 var(--noite-b);font-size:16px}
+.btn.fino:active{box-shadow:0 1px 0 var(--noite-b)}
+.rodape{margin-top:auto;display:grid;gap:12px;padding-top:6px}
+.passos{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.passos li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;font-weight:700}
+.passos li i{font-style:normal;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:19px;background:linear-gradient(180deg,var(--ouro1),var(--ouro2));border:2px solid var(--ouro-b)}
+.passos li span small{display:block;font-weight:600;color:var(--muted);font-size:14px}
+label.campo{display:grid;gap:6px;font-weight:800;font-size:14px;color:var(--aco2)}
+input[type=text]{font:700 18px var(--texto);padding:14px 14px;border-radius:14px;border:2px solid var(--creme-b);background:#fff;color:var(--tinta);width:100%;box-shadow:inset 0 2px 4px rgba(0,0,0,.08)}
+input[type=text]:focus{outline:0;border-color:var(--ouro2);box-shadow:0 0 0 4px rgba(248,184,16,.35)}
+.arroba{position:relative}.arroba span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:800;font-size:18px;color:var(--muted)}.arroba input{padding-left:34px}
+.erro{color:#b3412c;font-weight:800;font-size:14px;min-height:1.2em;margin:0}
+.placa{position:relative;margin:4px auto 0;width:100%;padding:16px 18px;border-radius:18px;text-align:center;color:#fff;border:2px solid var(--aco-b);background:linear-gradient(180deg,var(--aco1),var(--aco2));box-shadow:0 5px 0 var(--aco-b),0 12px 22px rgba(0,0,0,.3),inset 0 3px 0 rgba(255,255,255,.3)}
+.placa small{display:block;font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#dbe7f2}
+.placa b{display:block;font-family:var(--display);font-size:26px;line-height:1.15;text-shadow:0 2px 0 var(--aco-b);word-break:break-word}
+.placa em{display:inline-block;margin-top:6px;font-style:normal;font-weight:800;padding:3px 12px;border-radius:999px;background:var(--creme);color:var(--aco2);border:2px solid var(--aco-b)}
+.oferta{position:relative;display:grid;gap:8px;text-align:left;font:inherit;color:var(--tinta);cursor:pointer;padding:16px 16px 18px;border-radius:22px;border:2px solid var(--aco-b);background:rgba(255,251,232,.97);box-shadow:0 6px 0 var(--aco-b),0 14px 24px rgba(0,0,0,.3);transition:transform .12s,box-shadow .12s}
+.oferta:active{transform:translateY(5px);box-shadow:0 1px 0 var(--aco-b)}
+.oferta.ouro{border-color:var(--ouro-b);background:linear-gradient(180deg,#fff6c9,#ffe48a);box-shadow:0 6px 0 var(--ouro-b),0 14px 24px rgba(0,0,0,.3)}
+.oferta .topo{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.oferta b{font-family:var(--display);font-size:21px}
+.oferta .preco{font-family:var(--display);font-weight:800;font-size:20px;padding:4px 12px;border-radius:12px;background:#fff;border:2px solid var(--ouro-b)}
+.oferta .gratis{font-family:var(--display);font-weight:800;font-size:16px;padding:4px 12px;border-radius:12px;background:#e3f3e1;color:#245a22;border:2px solid #a9cf9c}
+.oferta p{margin:0;font-weight:600;font-size:15px}
+.oferta .selo{position:absolute;top:-12px;left:16px;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--aco2);color:#fff;border:2px solid var(--aco-b)}
+.oferta .ir{font-weight:800;color:var(--aco2)}
+.lista{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lista li{display:flex;gap:10px;align-items:flex-start;font-weight:700}
+.lista li::before{content:"✓";flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:14px;color:#fff;background:var(--verde);border:2px solid var(--verde-b)}
+.eng{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.eng div{padding:10px 4px;border-radius:16px;background:#fff;border:2px solid var(--creme-b);box-shadow:0 3px 0 var(--creme-b);font-weight:800;font-size:12px}
+.eng div span{display:block;font-size:26px;line-height:1.2;animation:bate 2.4s ease-in-out infinite}
+.eng div:nth-child(2) span{animation-delay:.3s}.eng div:nth-child(3) span{animation-delay:.6s}.eng div:nth-child(4) span{animation-delay:.9s}
+@keyframes bate{0%,70%,100%{transform:none}80%{transform:scale(1.25) rotate(-8deg)}90%{transform:scale(.95)}}
+.redes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.resumo{display:grid;gap:10px}
+.resumo .linha{display:flex;justify-content:space-between;gap:10px;font-weight:700;padding-bottom:8px;border-bottom:2px dashed var(--creme-b)}
+.resumo .linha:last-child{border-bottom:0;padding-bottom:0}
+.resumo .linha span{color:var(--muted)}
+.resumo .total{font-family:var(--display);font-size:22px}
+.aceite{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:14px;color:#fffbe8;text-shadow:0 1px 2px rgba(0,0,0,.4);cursor:pointer}
+.aceite input{flex:none;width:22px;height:22px;margin-top:1px;accent-color:#f8b810}
+.qr{width:min(64vw,240px);aspect-ratio:1;margin:0 auto;border-radius:16px;background:#fff;border:2px solid var(--creme-b);padding:12px;display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.copia{display:flex;gap:8px}
+.copia input{flex:1;font:600 13px ui-monospace,monospace;padding:12px;border-radius:12px;border:2px solid var(--creme-b);background:#fff;color:var(--tinta);min-width:0}
+.copia .btn{width:auto;padding:12px 16px 14px;font-size:15px}
+.espera{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;color:var(--aco2)}
+.roda{width:20px;height:20px;border-radius:50%;border:3px solid rgba(74,100,127,.25);border-top-color:var(--aco2);animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.festa{font-size:64px;text-align:center;animation:pula .9s cubic-bezier(.2,1.5,.4,1) both}
+.confete{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.confete i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:cai linear forwards}
+@keyframes cai{to{transform:translateY(110vh) rotate(720deg)}}
+.previa{position:fixed;left:0;right:0;top:0;z-index:9;pointer-events:none;text-align:center;font-size:11px;font-weight:800;letter-spacing:.06em;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;background:#c4513a;color:#fff}
+body.com-previa .app{padding-top:calc(env(safe-area-inset-top) + 30px)}
+@media (min-width:720px){.app{max-width:760px;padding-left:28px;padding-right:28px}.escolha{grid-template-columns:1fr 1fr}.logo{width:260px}h1{font-size:clamp(34px,4.2vw,46px)}.rodape{grid-template-columns:1fr 1fr;align-items:stretch}.rodape>:only-child{grid-column:1/-1}}
+@media (min-width:1100px){.app{max-width:880px}}
+@media (prefers-reduced-motion:reduce){.tela{transition:none}.foto img,.eng div span,.logo,.festa{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><button class="voltar" id="voltar" type="button" aria-label="Voltar" hidden>‹</button><div class="prog" aria-hidden="true"><i id="barra"></i></div></header>
+  <main class="palco" id="palco">
+
+    <section class="tela" data-tela="inicio" data-prog="10">
+      <img class="logo" src="../img/logo.webp" alt="Brazuka City" width="420" height="367">
+      <h1>Você quer começar a jogar ou virar morador nos vídeos?</h1>
+      <div class="escolha">
+        <button class="opcao" type="button" data-ir="jogador1"><span class="ic">🏗️</span><b>Ok, quero jogar</b><small>Construir a minha própria cidade</small></button>
+        <button class="opcao azul" type="button" data-ir="morador1"><span class="ic">🏠</span><b>Quero virar morador</b><small>Aparecer nos episódios oficiais</small></button>
+      </div>
+    </section>
+
+    <section class="tela" data-tela="jogador1" data-prog="50">
+      <h2>Construa a cidade brasileira dos seus sonhos</h2>
+      <div class="foto"><img src="../img/computador.webp" alt="Cidade do Brazuka City com praia, ponte e prédios" loading="lazy"></div>
+      <div class="card"><ul class="lista">
+        <li>Grátis até 1.499 moradores</li>
+        <li>Abre direto no navegador, sem baixar nada</li>
+        <li>Casas, comércio, praia, trem, ponte, festas do ano e muito mais</li>
+      </ul></div>
+      <div class="rodape"><button class="btn" type="button" data-ir="jogador2">Como eu começo?</button></div>
+    </section>
+
+    <section class="tela" data-tela="jogador2" data-prog="100">
+      <h2>Comece em 3 passos</h2>
+      <div class="card"><ol class="passos">
+        <li><i>1</i><span>Toque em Jogar agora<small>Abre no seu navegador</small></span></li>
+        <li><i>2</i><span>Entre com a sua conta Google<small>Sua cidade fica salva na nuvem</small></span></li>
+        <li><i>3</i><span>Toque em Novo jogo<small>O tutorial te guia na primeira rua</small></span></li>
+      </ol></div>
+      <p class="sub centro">Dica: se abrir dentro do Instagram ou do TikTok, toque nos três pontinhos e escolha "Abrir no navegador".</p>
+      <div class="rodape"><a class="btn" id="jogar" href="https://brazukacity.com/?origem=quiz">Jogar agora</a></div>
+    </section>
+
+    <section class="tela" data-tela="morador1" data-prog="25">
+      <h2>Brazuka City é feita de gente de verdade</h2>
+      <div class="foto"><img src="../img/compartilhar.jpg" alt="Brazuka City vista de cima" loading="lazy"></div>
+      <div class="card"><p style="margin:0;font-weight:700">Em cada episódio oficial, novos moradores chegam à cidade: <b>o nome é narrado no vídeo e o @ aparece na tela.</b> São de 15 a 20 moradores por episódio, todos da nossa comunidade.</p></div>
+      <div class="rodape"><button class="btn" type="button" data-ir="morador2">Quero ser morador</button></div>
+    </section>
+
+    <section class="tela" data-tela="morador2" data-prog="50">
+      <h2>Como você quer aparecer?</h2>
+      <div class="card" style="display:grid;gap:12px">
+        <label class="campo">Seu nome<input type="text" id="nome" maxlength="40" autocomplete="name" placeholder="Ex.: Ana Souza"></label>
+        <label class="campo">Seu @ no Instagram ou TikTok<div class="arroba"><span>@</span><input type="text" id="arroba" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="seuperfil"></div></label>
+        <p class="erro" id="erroNome" role="alert"></p>
+      </div>
+      <div class="placa" aria-live="polite"><small>Novo morador chegando</small><b id="pNome">Seu nome aqui</b><em id="pArroba">@seuperfil</em></div>
+      <div class="rodape"><button class="btn" type="button" id="continuarNome">Continuar</button></div>
+    </section>
+
+    <section class="tela" data-tela="morador3" data-prog="70">
+      <h2><span id="oiNome">Boa</span>! Escolha como entrar no episódio</h2>
+      <button class="oferta" type="button" data-ir="gratis"><div class="topo"><b>Caminho da comunidade</b><span class="gratis">Grátis</span></div><p>Entre na comunidade do WhatsApp, participe das lives e engaje nos vídeos. Todos os dias escolhemos nomes para os próximos episódios.</p><span class="ir">Quero tentar pela comunidade ›</span></button>
+      <button class="oferta ouro" type="button" data-ir="vaga"><span class="selo">Sem esperar a escolha</span><div class="topo"><b>Vaga garantida</b><span class="preco">R$ 4,90</span></div><p>Seu nome narrado e o seu @ na tela já no próximo episódio oficial.</p><span class="ir">Garantir a minha vaga ›</span></button>
+    </section>
+
+    <section class="tela" data-tela="gratis" data-prog="100">
+      <h2>Como ser escolhido pela comunidade</h2>
+      <div class="card" style="display:grid;gap:14px">
+        <ul class="lista"><li>Entre na comunidade do WhatsApp</li><li>Participe das lives</li><li>Engaje em todos os vídeos:</li></ul>
+        <div class="eng"><div><span>❤️</span>Curtir</div><div><span>💬</span>Comentar</div><div><span>🔖</span>Salvar</div><div><span>📤</span>Compartilhar</div></div>
+        <p style="margin:0;font-weight:700;font-size:15px">Todos os dias escolhemos nomes para o próximo episódio. A lista sai na comunidade.</p>
+      </div>
+      <div class="redes"><a class="btn fino" href="https://www.instagram.com/brazukacity3d" target="_blank" rel="noopener">Instagram</a><a class="btn fino" href="https://www.youtube.com/@brazukacity3d" target="_blank" rel="noopener">YouTube</a></div>
+      <div class="rodape"><a class="btn zap" href="https://chat.whatsapp.com/HyX3FRZIQNvENtqUKeolmC" target="_blank" rel="noopener">Entrar na comunidade</a><button class="btn fino" type="button" data-ir="vaga">Prefiro garantir a vaga (R$ 4,90)</button></div>
+    </section>
+
+    <section class="tela" data-tela="vaga" data-prog="85">
+      <h2>Confira a sua vaga</h2>
+      <div class="placa"><small>Novo morador</small><b id="rNome"></b><em id="rArroba"></em></div>
+      <div class="card resumo">
+        <div class="linha"><span>O que você recebe</span><b style="text-align:right">Nome narrado e @ na tela</b></div>
+        <div class="linha"><span>Quando</span><b>No próximo episódio oficial</b></div>
+        <div class="linha"><span>Lista do episódio</span><b>Na comunidade do WhatsApp</b></div>
+        <div class="linha"><span>Total</span><b class="total">R$ 4,90</b></div>
+      </div>
+      <label class="aceite"><input type="checkbox" id="aceite"> Autorizo o Brazuka City a narrar o meu nome e mostrar o meu @ nos vídeos.</label>
+      <p class="erro" id="erroVaga" role="alert"></p>
+      <div class="rodape"><button class="btn" type="button" id="gerarPix" disabled>Pagar R$ 4,90 com Pix</button></div>
+    </section>
+
+    <section class="tela" data-tela="pix" data-prog="95">
+      <h2>Pague com Pix para confirmar</h2>
+      <div class="card" style="display:grid;gap:12px">
+        <div class="qr" id="qr"></div>
+        <div class="copia"><input id="copiaCola" readonly aria-label="Código Pix copia e cola"><button class="btn" type="button" id="copiar">Copiar</button></div>
+        <p class="erro" id="msgPix" style="color:var(--verde-b)" role="status"></p>
+        <div class="espera"><span class="roda" aria-hidden="true"></span>Aguardando o pagamento…</div>
+      </div>
+      <p class="sub centro">Abra o app do seu banco, escolha Pix e use o QR Code ou o copia e cola. A confirmação aparece aqui sozinha.</p>
+      <div class="rodape"><button class="btn fino" type="button" id="simular" hidden>Prévia: simular pagamento</button></div>
+    </section>
+
+    <section class="tela" data-tela="ok" data-prog="100">
+      <div class="festa">🎉</div>
+      <h1>Vaga confirmada!</h1>
+      <div class="placa"><small>Morador de Brazuka City</small><b id="oNome"></b><em id="oArroba"></em></div>
+      <div class="card"><p style="margin:0;font-weight:700">Seu nome será narrado e o seu @ aparece no próximo episódio oficial. Entre agora no grupo dos Moradores oficiais: lá saem a lista de cada episódio e os avisos da sua estreia.</p></div>
+      <div class="rodape"><a class="btn zap" href="https://chat.whatsapp.com/KT9rrLMLmgNJoMOYBnRrPJ?s=cl&p=a&iam=2" target="_blank" rel="noopener">Entrar no grupo dos Moradores oficiais</a><a class="btn fino" href="https://brazukacity.com/?origem=quiz">Conhecer o jogo</a></div>
+    </section>
+
+  </main>
+</div>
+<div class="previa" id="previa" hidden>PRÉVIA · o Pix ainda não é real</div>
+<script>
+const PREVIA = !!(window.__QUIZ && window.__QUIZ.previa);
+// DEC-059: Pix real pela função "vaga" do servidor (o valor é decidido lá)
+const SB = (window.__QUIZ && window.__QUIZ.url) || 'https://swvsviatoyfsiwldrkat.supabase.co';
+const CHAVE = (window.__QUIZ && window.__QUIZ.chave) || 'sb_publishable_iH2kiU47EXFtArINHR9F3w_SxC9n214';
+const chama = (corpo) => fetch(SB + '/functions/v1/vaga', { method: 'POST', headers: { apikey: CHAVE, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }).then((r) => r.json());
+let vagaId = null, espera = null;
+const $ = (s) => document.querySelector(s);
+const dados = { nome: '', arroba: '' };
+let historico = ['inicio'];
+function vai(qual, voltando) {
+  const atual = document.querySelector('.tela.on'), nova = document.querySelector(`[data-tela="${qual}"]`);
+  if (!nova || nova === atual) return;
+  if (atual) { atual.classList.remove('on'); atual.classList.add(voltando ? 'volta' : 'saiu'); setTimeout(() => atual.classList.remove('saiu', 'volta'), 450); }
+  nova.classList.toggle('volta', !!voltando);
+  requestAnimationFrame(() => { nova.classList.remove('volta'); nova.classList.add('on'); });
+  $('#barra').style.width = (nova.dataset.prog || 0) + '%';
+  $('#voltar').hidden = qual === 'inicio' || qual === 'ok';
+  scrollTo(0, 0);
+  if (qual === 'vaga') { $('#rNome').textContent = dados.nome; $('#rArroba').textContent = '@' + dados.arroba; }
+  if (qual === 'morador3') $('#oiNome').textContent = 'Boa, ' + dados.nome.split(' ')[0];
+}
+function segue(qual) { historico.push(qual); vai(qual); }
+$('#voltar').onclick = () => { if (historico.length > 1) { historico.pop(); vai(historico[historico.length - 1], true); } };
+for (const b of document.querySelectorAll('[data-ir]')) b.addEventListener('click', () => segue(b.dataset.ir));
+
+// nome e @: prévia ao vivo e validação
+const limpaArroba = (v) => v.trim().replace(/^@+/, '').replace(/\s+/g, '');
+function atualizaPlaca() {
+  const n = $('#nome').value.trim(), a = limpaArroba($('#arroba').value);
+  $('#pNome').textContent = n || 'Seu nome aqui'; $('#pArroba').textContent = '@' + (a || 'seuperfil');
+}
+$('#nome').addEventListener('input', atualizaPlaca);
+// o @ já aparece fixo antes do campo: quem digita @ não fica com dois
+$('#arroba').addEventListener('input', () => { const c = $('#arroba'); if (/^@/.test(c.value)) c.value = c.value.replace(/^@+/, ''); atualizaPlaca(); });
+$('#continuarNome').onclick = () => {
+  const n = $('#nome').value.trim().replace(/\s+/g, ' '), a = limpaArroba($('#arroba').value), e = $('#erroNome');
+  if (n.length < 2) { e.textContent = 'Digite o seu nome.'; return; }
+  if (!/^[A-Za-zÀ-ÿ' .-]{2,40}$/.test(n)) { e.textContent = 'Use só letras no nome.'; return; }
+  if (!/^[A-Za-z0-9._]{2,30}$/.test(a)) { e.textContent = 'Confira o seu @ (só letras, números, ponto e _).'; return; }
+  e.textContent = ''; dados.nome = n; dados.arroba = a; segue('morador3');
+};
+$('#aceite').onchange = () => { $('#gerarPix').disabled = !$('#aceite').checked; };
+
+// Pix (na prévia é de mentira: o código e o QR são só ilustração)
+function qrFalso(box) {
+  const n = 25, s = 10, svg = ['<svg viewBox="0 0 ' + n * s + ' ' + n * s + '" xmlns="http://www.w3.org/2000/svg" aria-label="QR Code">'];
+  let x = 7;
+  const r = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  const olho = (cx, cy) => svg.push(`<rect x="${cx * s}" y="${cy * s}" width="${7 * s}" height="${7 * s}" fill="#3b2400"/><rect x="${(cx + 1) * s}" y="${(cy + 1) * s}" width="${5 * s}" height="${5 * s}" fill="#fff"/><rect x="${(cx + 2) * s}" y="${(cy + 2) * s}" width="${3 * s}" height="${3 * s}" fill="#3b2400"/>`);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const canto = (i < 8 && j < 8) || (i < 8 && j > n - 9) || (i > n - 9 && j < 8); if (!canto && r() > 0.52) svg.push(`<rect x="${i * s}" y="${j * s}" width="${s}" height="${s}" fill="#3b2400"/>`); }
+  olho(0, 0); olho(n - 7, 0); olho(0, n - 7); svg.push('</svg>'); box.innerHTML = svg.join('');
+}
+function paga() { clearInterval(espera); $('#oNome').textContent = dados.nome; $('#oArroba').textContent = '@' + dados.arroba; historico = ['inicio']; segue('ok'); confete(); }
+$('#gerarPix').onclick = async () => {
+  const b = $('#gerarPix'), e = $('#erroVaga'); b.disabled = true; b.textContent = 'Gerando o seu Pix…'; e.textContent = '';
+  try {
+    const j = await chama({ nome: dados.nome, arroba: dados.arroba });
+    if (j.erro || !j.qr_code) throw new Error(j.msg || 'Não deu para gerar o Pix agora. Tente de novo.');
+    vagaId = j.id;
+    const box = $('#qr');
+    if (j.qr_code_base64) { box.innerHTML = ''; const im = new Image(); im.alt = 'QR Code do Pix'; im.src = 'data:image/png;base64,' + j.qr_code_base64; box.append(im); } else qrFalso(box);
+    $('#copiaCola').value = j.qr_code; segue('pix');
+    clearInterval(espera);
+    espera = setInterval(async () => { try { const s = await chama({ acao: 'status', id: vagaId }); if (s.pago) paga(); } catch (_) { /* tenta de novo */ } }, 4000);
+  } catch (err) { e.textContent = err.message || 'Não deu para gerar o Pix agora.'; }
+  b.textContent = 'Pagar R$ 4,90 com Pix'; b.disabled = !$('#aceite').checked;
+};
+$('#copiar').onclick = async () => { try { await navigator.clipboard.writeText($('#copiaCola').value); } catch (e) { $('#copiaCola').select(); document.execCommand('copy'); } $('#msgPix').textContent = 'Código copiado! Cole no app do seu banco.'; };
+function confete() {
+  const c = document.createElement('div'); c.className = 'confete';
+  const cores = ['#f8e444', '#f8b810', '#7f9bb8', '#5cc265', '#ffffff', '#e86a4f'];
+  for (let i = 0; i < 70; i++) { const p = document.createElement('i'); p.style.left = Math.random() * 100 + '%'; p.style.background = cores[i % cores.length]; p.style.animationDuration = 1.8 + Math.random() * 1.6 + 's'; p.style.animationDelay = Math.random() * .5 + 's'; c.append(p); }
+  document.body.append(c); setTimeout(() => c.remove(), 4200);
+}
+$('#simular').onclick = paga;
+if (PREVIA) { $('#simular').hidden = false; $('#previa').hidden = false; document.body.classList.add('com-previa'); }
+vai('inicio');
+</script>
+</body>
+</html>
