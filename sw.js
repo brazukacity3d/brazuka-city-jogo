@@ -1,5 +1,5 @@
-// Brazuka City 0.43.0: gerado por tools/site.mjs
-const CACHE='brazuka-0.43.0';
+// Brazuka City 0.43.1: gerado por tools/site.mjs
+const CACHE='brazuka-0.43.1';
 const ARQUIVOS=['./','img/logo.webp','img/computador.webp','img/tablet.webp','img/celular.webp','jogo/','jogo/three.min.js','jogo/manifest.webmanifest','jogo/icone-180.png','jogo/icone-192.png','jogo/icone-512.png','jogo/icone-maskable-512.png'];
 const BASE=new URL('./',self.location).pathname;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ARQUIVOS)).then(()=>self.skipWaiting()))});

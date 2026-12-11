@@ -120,7 +120,11 @@ input[type=range]{width:130px;accent-color:var(--leaf)}
 .item.poor{opacity:.55}
 .item img,.item .noimg{width:58px;height:58px;display:block}
 .item .noimg{border-radius:12px;background:var(--chip)}
-.item b{font-size:12px;line-height:1.15;text-align:center;font-weight:700;min-height:2.3em;display:flex;align-items:center}
+/* pedido do dono (11/12, tarde): o nome ocupa sempre duas linhas e o preço vai para o pé do card, então a base de todos fica igual */
+.item b{--nf:12px;font-size:var(--nf);line-height:1.15;text-align:center;font-weight:700;height:calc(var(--nf) * 2.3);flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.item small{margin-top:auto}
+/* nome comprido (Academia de artes marciais) fica um pouco menor para caber nas duas linhas */
+.item b.lg{font-size:calc(var(--nf) * .86)}
 .item small{font-size:11px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
 /* BUG-006: tudo que flutua acima da bandeja usa --tray-h, medido pelo JS. Nunca usar números fixos aqui. */
 #hint{bottom:calc(env(safe-area-inset-bottom,0px) + var(--tray-h,150px) + 22px);display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap}
@@ -293,7 +297,7 @@ body:has(#menu:not([hidden])) #toast,body:has(#conta:not([hidden])) #toast{z-ind
   .mode{width:54px;min-height:36px;font-size:11px}
   .item{width:74px}
   .item img,.item .noimg{width:48px;height:48px}
-  .item b{font-size:11px}
+  .item b{--nf:11px}
   #hint{bottom:calc(env(safe-area-inset-bottom,0px) + var(--tray-h,150px) + 18px)}
   #hint span{pointer-events:none;font-size:12px}
   #cam{bottom:calc(env(safe-area-inset-bottom,0px) + var(--tray-h,150px) + 64px)}
@@ -396,7 +400,7 @@ body:has(#menu:not([hidden])) #toast,body:has(#conta:not([hidden])) #toast{z-ind
   .items{gap:6px}
   .item{width:68px;padding:4px 3px 5px;gap:1px;border-radius:12px}
   .item img,.item .noimg{width:36px;height:36px}
-  .item b{font-size:10.5px;min-height:2.2em}
+  .item b{--nf:10.5px;height:calc(var(--nf) * 2.2)}
   .item small{font-size:10px}
   #hint{bottom:calc(env(safe-area-inset-bottom,0px) + var(--tray-h,110px) + 10px)}
   #hint span{font-size:11.5px;padding:5px 11px}
@@ -462,7 +466,7 @@ body:has(#menu:not([hidden])) #toast,body:has(#conta:not([hidden])) #toast{z-ind
   .items{gap:5px}
   .item{width:60px;padding:3px 2px 4px;gap:0;border-radius:10px}
   .item img,.item .noimg{width:34px;height:34px}
-  .item b{font-size:10px;line-height:1.1;min-height:2.2em}
+  .item b{--nf:10px;line-height:1.1;height:calc(var(--nf) * 2.2)}
   .item small{font-size:9.5px}
   /* câmera */
   .cam-pad{gap:3px}
@@ -1101,7 +1105,7 @@ body.cartoon .pills .conta-chip:active{transform:translateY(3px);box-shadow:0 1p
 </div>
 <script>document.body.classList.add('cartoon')</script>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.43.0"};</script>
+<script>window.__BUILD_DEMO={versao:"0.43.1"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -1130,7 +1134,7 @@ const fmt=n=>Math.round(n).toLocaleString('pt-BR');
 // v0.17 (DEC-021): a moeda do jogo é o real
 // centavos=true mostra os centavos (preço do jogo completo)
 const brl=(n,centavos)=>(n<0?'−':'')+'R$ '+(centavos?Math.abs(n).toFixed(2).replace('.',','):fmt(Math.abs(n)));
-const SAVE_KEY='rv:save', SAVE_VERSION=12, CITIES_KEY='rv:cidades', CITIES_MAX=12;
+const SAVE_KEY='rv:save', SAVE_VERSION=13, CITIES_KEY='rv:cidades', CITIES_MAX=12;
 // BUG-011: todo texto que vem do jogador ou do save passa por esc() antes de ir para innerHTML
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // BUG-009: se algo quebra antes do menu aparecer (sem WebGL, three.js não carregou), mostra uma mensagem em vez de travar no carregamento
@@ -3414,13 +3418,16 @@ def('sambodromo',{cat:'lazer',name:'Sambódromo',cost:60000,happy:14,daily:420,u
 lote('sambodromo',{size:[8,3],fit:pagoFit('sambodromo')});
 
 // ---------- 8. hidrelétrica ----------
-// DEC-041: lote 5×5. Os dois lotes de trás (e a faixa do rio na frente da barragem) são água DE VERDADE do mapa: o jogo cava esses lotes ao posar a usina (represaSync em 04-mundo.js),
-// por isso a cor é a do mapa e a represa junta sozinha com o rio ou lago do lado. O terreno seco (da barragem para a frente) tem laje com a cor da grama do mapa.
-// icone=true (bandeja): a represa vira placa de água, porque lá não há mapa embaixo.
+// pedido do dono (11/12, tarde): a barragem com represa não fazia sentido no mapa plano. Agora é uma usina na beira d'água, como a referência dele:
+// casa de força (turbinas) e prédio de controle com janelas azuis, chaminés e torres de resfriamento soltando vapor branco, unidades no telhado,
+// três dutos da tomada d'água que descem no rio pelo cais de trás, subestação com torre de linha, pátio de carga com vagas de caminhão e operários.
+// O lote de trás (-z) fica na beira da água (fitOk); a frente (+z) dá para a rua. Só a boca dos dutos passa da beira, dentro da água (T162).
+const HID={chao:'#d8c88e',conc:'#cfcbc2',par:'#dfe2e4',esc:'#5d6266',az:'#4a7fb5',ver:'#c9473a'};
 /* hidreletricaLot: no pacote do jogo completo */
-def('hidreletrica',{cat:'industria',name:'Usina hidrelétrica',cost:90000,gen:1600,upkeep:240,represa:true,desc:'Barragem com represa e vertedouro, como Itaipu: 1.600 de energia limpa, dia e noite, sem fumaça. A represa vira água do mapa e junta sozinha com o rio ou lago ao lado.',make:pagoMake('hidreletrica')});
-lote('hidreletrica',{size:[5,5],fit:pagoFit('hidreletrica'),gente:[[-1.9,-.7,.7,.78,3,'operario']]});
-// a represa prefere ficar de costas para a água do mapa (a junção fica pronta ao posar na beira do rio ou lago)
+def('hidreletrica',{cat:'industria',name:'Usina hidrelétrica',cost:90000,gen:1600,upkeep:240,water:1,desc:'Casa de força na beira d\'água: os dutos puxam a água do rio para as turbinas e as torres soltam só vapor branco. 1.600 de energia limpa, dia e noite. Precisa ficar de costas para um rio, lago ou mar.',make:pagoMake('hidreletrica')});
+lote('hidreletrica',{size:[5,5],fit:pagoFit('hidreletrica'),slots:[[1.05,1.95,'carga'],[1.6,1.95,'carga']]/* as vagas são montadas no fit; aqui só avisa o T205 */,gente:[[-.95,.4,1.6,1.7,4,'operario']]});
+// a usina fica de costas para a água: pelo menos três dos cinco lotes de trás dão para rio, lago ou mar
+ITEMS.hidreletrica.fitOk=(a,rot,q)=>fpSide(a,'hidreletrica',rot,null,(q+2)%4).filter(j=>W.T[j]===1).length>=3;
 ITEMS.hidreletrica.fitBonus=(a,rot,q)=>fpSide(a,'hidreletrica',rot,null,(q+2)%4).filter(j=>W.T[j]===1).length*12;
 
 // ---------- 9. porto de contêineres ----------
@@ -3729,16 +3736,13 @@ const occupied=i=>i>=0&&(!!W.b[i]||(W.part&&W.part[i]>=0));
 function markParts(a){const st=W.b[a];if(!st||!isMulti(st.id,st))return;for(const j of fpTiles(a,st.id,st.rot,st)||[])if(j!==a)W.part[j]=a}
 function unmarkParts(a){if(!W.part)return;for(let j=0;j<N*N;j++)if(W.part[j]===a)W.part[j]=-1}
 function rebuildParts(){W.part=new Int32Array(N*N).fill(-1);for(let i=0;i<N*N;i++)if(W.b[i])markParts(i)}
-// DEC-041: represa da hidrelétrica. Os dois lotes de trás do terreno e as duas colunas de saída do rio viram água de verdade do mapa
-// (mesma cor e mesma margem do rio ou lago do lado, então a junção é automática). repMap guarda lote da represa -> âncora da usina.
-const repMap=new Map();
+// DEC-041 (até a v0.43.0): a hidrelétrica cavava a represa nos dois lotes de trás. A usina nova fica na beira d'água sem cavar nada (pedido do dono, 11/12);
+// represaTiles ficou só para a migração do save v12 (devolver ao chão os lotes cavados, SAVE_VERSION 13)
 function represaTiles(a,st){const id=st.id,rot=st.rot||0,t=fpTiles(a,id,rot,st);if(!t)return[];const[fw,fd]=fpDims(id,rot,st),cx=tx(a)+fw/2,cz=tz(a)+fd/2,c=Math.cos(rot),s=Math.sin(rot),out=[];
   for(const j of t){const dx=tx(j)+.5-cx,dz=tz(j)+.5-cz,lx=dx*c-dz*s,lz=dx*s+dz*c;if(lz<-.9||(lx>-.6&&lx<1.6&&lz>.9))out.push(j)}return out}
 function setTerraTile(j,v){if(W.T[j]===v)return;W.T[j]=v;bridgeDirty();const x=tx(j),z=tz(j);if(!terraDirty)terraDirty=[x,z,x,z];else{terraDirty[0]=Math.min(terraDirty[0],x);terraDirty[1]=Math.min(terraDirty[1],z);terraDirty[2]=Math.max(terraDirty[2],x);terraDirty[3]=Math.max(terraDirty[3],z)}}
-function represaSync(){repMap.clear();for(let i=0;i<N*N;i++){const st=W.b[i];if(!st||!ITEMS[st.id]||!ITEMS[st.id].represa)continue;for(const j of represaTiles(i,st)){repMap.set(j,i);setTerraTile(j,1)}}}
-function represaFree(a,st){for(const j of represaTiles(a,st)){if(repMap.get(j)===a){repMap.delete(j);setTerraTile(j,0)}}}
 // lotes livres para uma construção grande: terra, sem construção (natureza e plantação saem do caminho)
-function fpFree(j,ignore,id){if(j<0||!owned(j))return false;if(W.T[j]===1&&!(repMap.has(j)&&repMap.get(j)===ignore))return false;const pa=W.part?W.part[j]:-1;if(pa>=0&&pa!==ignore)return false;const s=W.b[j];if(!s||j===ignore)return true;const d=ITEMS[s.id];
+function fpFree(j,ignore,id){if(j<0||!owned(j))return false;if(W.T[j]===1)return false;const pa=W.part?W.part[j]:-1;if(pa>=0&&pa!==ignore)return false;const s=W.b[j];if(!s||j===ignore)return true;const d=ITEMS[s.id];
   // v0.9: a estação pode ser posta em cima da linha (o trilho vira o da estação)
   if(s.id==='trilho'&&id&&ITEMS[id].station)return true;
   return isNatureId(s.id)||!!d.crop}
@@ -3825,8 +3829,6 @@ function heightFromSd(sd){return sd>=.18?0:BED_Y*sstep(.18,-1.05,sd)}
 const C_GRASS_A=new THREE.Color(),C_GRASS_B=new THREE.Color(),C_SAND=new THREE.Color('#e4d3a2'),C_WETSAND=new THREE.Color('#c2ad7c'),C_BED=new THREE.Color('#8f906c'),C_BEDDEEP=new THREE.Color('#5f7464');
 const C_SOIL=new THREE.Color('#7b5a3c'),C_WORN=new THREE.Color('#b4a47b'),C_PAVE=new THREE.Color('#c9c0ac'),_tc=new THREE.Color();
 function seasonGrass(){const w=SEASON.wet;C_GRASS_A.set('#97c266').lerp(_tc.set('#c2b874'),(1-w)*.75);C_GRASS_B.set('#7bab58').lerp(_tc.set('#a9a466'),(1-w)*.7);if(SEASON.key==='outono')C_GRASS_A.lerp(_tc.set('#b8b06a'),.15)}
-// DEC-041: a cor média da grama do mapa na estação de agora (chão das construções que deixam o terreno aparecer em volta)
-/* corGramaMapa: no pacote do jogo completo */
 // cor de base de um vértice (grama, areia, fundo); occupancy é aplicada depois
 function baseColorAt(v){
   const sd=vSd[v],h=heightFromSd(sd),n=vNoise[v];
@@ -4051,7 +4053,9 @@ function refreshPathsAround(tiles){const done=new Set();for(const t of tiles)for
    - o tabuleiro segue uma curva suave (smoothstep) que começa no chão na ponta da cabeceira, sobe e fica plano em cima, sem quinas;
    - com 3 lotes de água ou mais vira ponte pênsil (torres e cabos vermelhos, como a referência do jogador), senão ponte de vigas com pilares;
    - quem desenha é o primeiro lote do vão; os outros ficam vazios. Carros, pedestres, trens e o navio usam a mesma curva (bridgeH). */
-const BRIDGE_MAX=.75,BRIDGE_CLEAR=.58,BRIDGE_GRADE=.4;
+// pedido do dono (11/12, tarde): o porta-contêineres passava por dentro da ponte. A ponte sobe mais (0,75 → 1,05) e cada navio
+// só passa por baixo do lote onde o vão livre (fundo do tabuleiro e o arco da pênsil) fica acima do ponto mais alto dele (vaoLivre)
+const BRIDGE_MAX=1.05,BRIDGE_CLEAR=.58,BRIDGE_GRADE=.4,DECK_TH=.07,ARCO_L=.18;
 const bridgeKind=i=>{const d=ITEMS[W.b[i].id];return d.rail?'rail':'road'};
 function bridgeAxis(i){if(i<0||W.T[i]!==1||!W.b[i])return null;const d=ITEMS[W.b[i].id];if(!(d.road||d.rail)||(d.road&&d.rail))return null;const m=(d.rail?railMask(i,new Set()):roadMask(i))&15;return m===10?'x':m===5?'z':null}
 // cabeceira: rua (ou trilho) reto em terra, no mesmo eixo, sem cruzamento
@@ -4082,7 +4086,19 @@ function deckSlope(x,z){const d=deckAt(x,z);if(!d)return null;return{ax:d.r.ax,s
 // lote em ponte (água ou cabeceira): a altura vem da curva, sem o degrau antigo de 0,06 da ponte baixa
 const onBridge=i=>!!bridgePart(i);
 // lote de água com ponte baixa demais para o navio passar
-const lowBridge=i=>{const p=bridgeProfile(i);if(p)return Math.min(p.hA,p.hB)<BRIDGE_CLEAR;return!!(W.b[i]&&(ITEMS[W.b[i].id].road||ITEMS[W.b[i].id].rail))};
+// arco por baixo do vão do meio da pênsil (o mesmo desenho do bridgeModel): altura do centro da peça na distância u (null fora do arco)
+// pedido do dono (11/12, tarde): o arco saía da água e fechava o canal; agora nasce nas pernas das torres, 0,3 abaixo do tabuleiro
+function arcoPensil(run){const uT=[run.nA+run.nW*.2,run.nA+run.nW*.8],mid=(uT[0]+uT[1])/2,top=bridgeH(run,mid)-.08,b0=bridgeH(run,uT[0])-.3,b1=bridgeH(run,uT[1])-.3;
+  return{uT,mid,y:u=>{if(u<uT[0]||u>uT[1])return null;const t=(u-uT[0])/(uT[1]-uT[0]),b=b0+(b1-b0)*t;return b+(top-b)*Math.sin(Math.PI*t)}}}
+// altura livre (acima do nível do mar) embaixo da ponte no lote i: o mais baixo entre o fundo do tabuleiro e o fundo do arco, em todo o lote
+// (o navio que cruza o lote passa pela largura inteira dele)
+function vaoLivre(i){const p=bridgePart(i);if(!p)return W.b[i]&&(ITEMS[W.b[i].id].road||ITEMS[W.b[i].id].rail)?0:99;const r=p.run;if(!r.pend&&W.T[i]===1)return 0;const A=r.pend?arcoPensil(r):null;let m=99;
+  // ponte de vigas tem pilar no meio de cada lote de água: navio nenhum passa
+  for(let k=0;k<=20;k++){const u=p.k+k/20;m=Math.min(m,bridgeH(r,u)-DECK_TH);const y=A&&A.y(u);if(y!=null)m=Math.min(m,y-.025)}
+  return m-WATER_Y}
+// lote de água com ponte baixa demais para o navio passar (alt = ponto mais alto do navio, já com o nível do mar)
+const lowBridge=(i,alt)=>{if(alt==null){const p=bridgeProfile(i);if(p)return Math.min(p.hA,p.hB)<BRIDGE_CLEAR;return!!(W.b[i]&&(ITEMS[W.b[i].id].road||ITEMS[W.b[i].id].rail))}
+  return vaoLivre(i)<alt+.04-WATER_Y};
 // mexer num lote de rua, trilho ou água muda os vãos em volta: redesenha os lotes dos vãos de antes e de depois
 function refreshBridgesNear(i){const around=[i,...DIRS.map(([,dx,dz])=>nbr(i,dx,dz))].filter(j=>j>=0);const tiles=new Set();
   if(brCache)for(const j of around){const p=brCache.get(j);if(p)p.run.tiles.forEach(t=>tiles.add(t))}
@@ -4108,13 +4124,13 @@ function bridgeModel(run){const g=new THREE.Group(),ax=run.ax==='x',L=run.L,d=IT
   if(run.pend){const uT=[run.nA+run.nW*.2,run.nA+run.nW*.8],top=uT.map(u=>bridgeH(run,u)+1.0),mid=(uT[0]+uT[1])/2,low=bridgeH(run,mid)+.16;
     // torres: duas pernas fora do tabuleiro, duas vigas, sapata na água
     uT.forEach((u,k)=>{for(const l of[-.53,.53]){const[x,z]=xz(u,l);B(g,.07,top[k]+.12,.07,RED,x,-.12,z)}
-      for(const yy of[bridgeH(run,u)+.5,top[k]-.06]){const[x,z]=xz(u,0);B(g,ax?.07:1.13,.06,ax?1.13:.07,RED,x,yy,z)}const[x,z]=xz(u,0);B(g,ax?.28:1.3,.16,ax?1.3:.28,'#9d958a',x,-.14,z)});
+      for(const yy of[bridgeH(run,u)-.34,bridgeH(run,u)+.5,top[k]-.06]){const[x,z]=xz(u,0);B(g,ax?.07:1.13,.06,ax?1.13:.07,RED,x,yy,z)}const[x,z]=xz(u,0);B(g,ax?.28:1.3,.16,ax?1.3:.28,'#9d958a',x,-.14,z)});
     // cabos principais: da ponta até a torre, curva entre as torres e da torre até a outra ponta; pendurais a cada 0,25
     const cab=u=>u<=uT[0]?bridgeH(run,0)+.06+(top[0]-bridgeH(run,0)-.06)*(u/uT[0]):u>=uT[1]?top[1]+(bridgeH(run,L)+.06-top[1])*((u-uT[1])/(L-uT[1])):low+(top[0]-low)*Math.pow((u-mid)/(mid-uT[0]),2);
     for(const l of[-.53,.53]){along(.1,(a,b)=>seg(a,b,.022,.022,RED,l,0,cab(a),cab(b)));
       for(let u=.25;u<L-.1;u+=.25){if(Math.abs(u-uT[0])<.1||Math.abs(u-uT[1])<.1)continue;const y0=bridgeH(run,u)+.05,y1=cab(u);if(y1-y0<.05)continue;const[x,z]=xz(u,l);B(g,.008,y1-y0,.008,RED,x,y0,z)}}
     // arco por baixo do vão do meio, como na referência
-    const arc=u=>WATER_Y+.02+(bridgeH(run,mid)-.08-WATER_Y-.02)*Math.sin(Math.PI*(u-uT[0])/(uT[1]-uT[0]));for(let u=uT[0];u<uT[1]-1e-6;u+=.1)seg(u,Math.min(uT[1],u+.1),.18,.05,'#d8d0c0',0,0,arc(u),arc(Math.min(uT[1],u+.1)))}
+    const AR=arcoPensil(run),arc=u=>AR.y(u);for(let u=uT[0];u<uT[1]-1e-6;u+=.1)seg(u,Math.min(uT[1],u+.1),.18,.05,'#d8d0c0',0,0,arc(u),arc(Math.min(uT[1],u+.1)))}
   else{// ponte de vigas: um pilar no meio de cada lote de água (e nas cabeceiras altas)
     run.tiles.forEach((t,k)=>{const u=k+.5,h=bridgeH(run,u);if(W.T[t]!==1&&h<.12)return;const[x,z]=xz(u,0);C(g,.11,h+.6,.11,'#b9b0a0',x,-.62,z)})}
   return g}
@@ -4210,7 +4226,7 @@ function placeAt(i,id,animate,opt){
     let rot=opt&&opt.rot!=null?opt.rot:null;if(rot==null){let best=null;for(let q=0;q<4;q++){const t=fpTiles(i,id,QROT[q]);if(!t)continue;const ok=t.every(j=>fpFree(j,-1,id)||j===i&&!W.b[i])&&(!d.fitOk||d.fitOk(i,QROT[q],q));const sc=(ok?1000:0)+fpSide(i,id,QROT[q],null,q).filter(isRoad).length*10+(d.fitBonus?d.fitBonus(i,QROT[q],q):0);if(!best||sc>best.sc)best={sc,q}}rot=best?QROT[best.q]:0}
     const tiles=fpTiles(i,id,rot);if(!tiles||!tiles.every(j=>fpFree(j,-1,id))||(d.fitOk&&!d.fitOk(i,rot,quarterIdx(rot))))return false;
     for(const j of tiles)if(W.b[j]){W.b[j]=null;dropObj(j,false)}
-    W.b[i]={id,v:opt&&opt.v!=null?opt.v:Math.random(),rot,age:0,occ:0};markParts(i);if(d.represa){represaSync();flushTerra()}railDirty();refreshObj(i,animate);tiles.forEach(markPaint);if(d.station)refreshRailAround(tiles);refreshPathsAround(tiles);
+    W.b[i]={id,v:opt&&opt.v!=null?opt.v:Math.random(),rot,age:0,occ:0};markParts(i);railDirty();refreshObj(i,animate);tiles.forEach(markPaint);if(d.station)refreshRailAround(tiles);refreshPathsAround(tiles);
     for(const j of fpPerimeter(i,id,rot))if(warnSprites.has(j))warnSprites.get(j).visible=!hasRoadAccess(j);return true}
   W.b[i]={id,v:opt&&opt.v!=null?opt.v:Math.random(),rot:0,age:0,occ:0};railDirty();
   if(!d.road&&!d.crop&&!d.rail)W.b[i].rot=opt&&opt.rot!=null?opt.rot:isNatureId(id)?0:faceRoad(i,[0,Math.PI/2,Math.PI,-Math.PI/2][Math.floor(Math.random()*4)]);
@@ -4220,11 +4236,11 @@ function placeAt(i,id,animate,opt){
 // aplica as mudanças de terreno (lago/aterro) de uma vez só, com margem para a curva da praia
 function flushTerra(){if(!terraDirty)return;const[a,b,c,d]=terraDirty;terraDirty=null;rebuildTerrainRegion(a-4,b-4,c+4,d+4);buildSkirt()}
 function removeAt(i,animate){i=anchorOf(i);if(i<0)return false;const st=W.b[i];if(st.ob)obraCancela(i,st);const wasRoad=ITEMS[st.id].road;const tiles=isMulti(st.id,st)?fpTiles(i,st.id,st.rot,st)||[i]:[i];
-  const wasRail=ITEMS[st.id].rail||ITEMS[st.id].station;if(ITEMS[st.id].represa){represaFree(i,st);flushTerra()}W.b[i]=null;unmarkParts(i);dropObj(i,animate);tiles.forEach(markPaint);railDirty();if(wasRoad)refreshRoadNeighbors(i);if(wasRail)refreshRailAround(tiles);if(!wasRoad)refreshPathsAround(tiles);if(wasRoad||wasRail)refreshBridgesNear(i);return true}
+  const wasRail=ITEMS[st.id].rail||ITEMS[st.id].station;W.b[i]=null;unmarkParts(i);dropObj(i,animate);tiles.forEach(markPaint);railDirty();if(wasRoad)refreshRoadNeighbors(i);if(wasRail)refreshRailAround(tiles);if(!wasRoad)refreshPathsAround(tiles);if(wasRoad||wasRail)refreshBridgesNear(i);return true}
 function clearWorld(){if(typeof clearVidaNova==='function')clearVidaNova();if(typeof clearTransporte==='function')clearTransporte();if(typeof clearPessoas==='function')clearPessoas();natClear();for(let i=0;i<N*N;i++){if(objs[i]){scene.remove(objs[i]);objs[i]=null}}spinners.clear();spinnersY.clear();beams.clear();bobbers.clear();animals.clear();clockHands.clear();chimneys.clear();warnSprites.clear();cars.forEach(c=>scene.remove(c.m));cars.length=0;if(typeof slotCar!=='undefined'){slotCar.clear();lotBusy.clear()}boats.forEach(b=>scene.remove(b.m));boats.length=0}
 function buildWorld(){
   clearWorld();gnoise=noise2((W.seed%311)+3);refreshSeason();if(typeof evtSync==='function')evtSync();MCTX.ipe=SEASON.ipe;MCTX.estilo=estiloOk(W.estilo);seasonGrass();
-  represaSync();rebuildTerrainRegion(0,0,N-1,N-1);buildSkirt();rebuildParts();railDirty();bridgeDirty();
+  rebuildTerrainRegion(0,0,N-1,N-1);buildSkirt();rebuildParts();railDirty();bridgeDirty();
   for(let i=0;i<N*N;i++)if(W.b[i]){const o=makeObj(i);objs[i]=o;scene.add(o)}
   paintDirty=null;paintRegion(0,0,N-1,N-1);rebuildTufts();flushNature();
   spawnBoats();
@@ -5179,20 +5195,25 @@ function forceAirplane(){airT=0}
 // cont=true: navio do porto de contêineres (pedido do dono, 0.43): contêineres de 20 pés nas proporções certas, que com a escala
 // do navio (2,4) ficam do mesmo tamanho dos que o guindaste do porto puxa e dos empilhados no pátio
 function shipContModel(){return shipModel(true)}
+// pedido do dono (11/12, tarde): cada navio sabe a própria altura (ponto mais alto, já no nível do mar) e só passa por baixo de ponte que caiba
+const NAVIO_DE={marina:['iate',()=>iateModel(),1.6],base_marinha:['fragata',()=>fragataNavio(),1.5],porto_conteineres:['navioCont',()=>shipContModel(),2.4],porto:['navio',()=>shipModel(),1.5]};
+const _altN=new Map();
+function altNavio(porto){const k=NAVIO_DE[porto]?porto:'porto';if(!_altN.has(k)){const[,f,e]=NAVIO_DE[k],m=f();m.scale.setScalar(e);m.updateMatrixWorld(true);_altN.set(k,new THREE.Box3().setFromObject(m).max.y+WATER_Y)}return _altN.get(k)}
 function shipModel(cont=false){const g=new THREE.Group();const hull='#2f4f6f';
   const K=[{z:-.57,w:.15,yb:-.03,yd:.085},{z:-.5,w:.17,yb:-.06,yd:.085},{z:.3,w:.17,yb:-.06,yd:.085},{z:.45,w:.15,yb:-.055,yd:.09},{z:.56,w:.09,yb:-.04,yd:.1},{z:.63,w:.012,yb:-.01,yd:.108}];
   casco(g,K.map(k=>({z:k.z,p:[[0,k.yb],[k.w*.72,k.yb],[k.w,k.yb+.025],[k.w,-.012],[k.w,k.yd-.014],[k.w,k.yd],[k.w*.94,k.yd],[0,k.yd]]})),(i,j)=>j<=2?'#b8402f':j===3?hull:j===4?'#e9ecef':'#8d969c');
   for(const s of[-1,1])B(g,.006,.02,1.0,'#e9ecef',s*.166,.085,-.02);
   const cols=['#d9573f','#2f6b8f','#3b8f4a','#f2c230','#e9ecef','#8a4a2f','#3f7fc9'];
-  // convés cheio: seis baias de contêineres em três colunas, mais altas no meio do navio, como nos porta-contêineres de verdade
-  if(cont){for(let a=0;a<3;a++)for(let b=0;b<3;b++){const n=2+((a+b)%2);for(let h=0;h<n;h++)RB(g,.1,.104,.25,cols[(a*5+b*3+h*2)%cols.length],-.105+b*.105,.09+h*.105,.3-a*.26,.003)}}
+  // convés cheio: baias de contêineres em três colunas, mais altas no meio do navio, como nos porta-contêineres de verdade
+  // pedido do dono (11/12, tarde): uma fileira a menos (a pilha passava por dentro da ponte)
+  if(cont){for(let a=0;a<3;a++)for(let b=0;b<3;b++){const n=1+((a+b)%2);for(let h=0;h<n;h++)RB(g,.1,.104,.25,cols[(a*5+b*3+h*2)%cols.length],-.105+b*.105,.09+h*.105,.3-a*.26,.003)}}
   else for(let a=0;a<6;a++)for(let b=0;b<3;b++){const n=(a===0?2:3)+((a+b)%2)-(b!==1&&a===5?1:0);for(let h=0;h<n;h++)RB(g,.098,.05,.12,cols[(a*5+b*3+h*2)%cols.length],-.1+b*.1,.09+h*.051,.43-a*.13,.003)}
   // mastro de proa e guincho da âncora
   C(g,.012,.2,.012,'#e9ecef',0,.09,.56);B(g,.1,.03,.05,'#5d666c',0,.09,.5);
   // castelo de popa
   RB(g,.3,.1,.2,'#f4f4f0',0,.09,-.44,.012);RB(g,.26,.08,.16,'#f4f4f0',0,.19,-.45,.01);RB(g,.34,.06,.1,'#f4f4f0',0,.27,-.42,.008);
   B(g,.302,.035,.16,winMat,0,.125,-.44);B(g,.262,.03,.12,winMat,0,.215,-.45);B(g,.342,.028,.06,winMat,0,.29,-.4);
-  C(g,.07,.12,.07,'#2f4f6f',0,.27,-.51);C(g,.072,.03,.072,'#f2c230',0,.33,-.51);C(g,.008,.14,.008,'#e9ecef',0,.33,-.42);B(g,.07,.008,.012,'#e9ecef',0,.44,-.42);
+  C(g,.07,.12,.07,'#2f4f6f',0,.27,-.51);C(g,.072,.03,.072,'#f2c230',0,.33,-.51);C(g,.008,cont?.05:.14,.008,'#e9ecef',0,.33,-.42);B(g,.07,.008,.012,'#e9ecef',0,cont?.37:.44,-.42);
   for(const s of[-1,1])RB(g,.035,.035,.1,'#f2832a',s*.165,.2,-.46,.012);
   g.traverse(o=>{if(o.isMesh)o.castShadow=false});return g}
 const portTimer=new Map();
@@ -5207,17 +5228,17 @@ function portDock(a,pula=0){const st=W.b[a];const[,d]=(ITEMS[st.id]||ITEMS.porto
 function waterShore(){const d=new Int16Array(N*N).fill(-1),q=[];for(let i=0;i<N*N;i++)if(W.T[i]!==1){d[i]=0;q.push(i)}
   for(let h=0;h<q.length;h++){const a=q[h];for(const[,dx,dz]of DIRS){const b=nbr(a,dx,dz);if(b<0||d[b]>=0)continue;d[b]=d[a]+1;q.push(b)}}return d}
 // rota de lotes refeita pelo meio do canal (Dijkstra simples, com custo maior colado na margem), do mar aberto até a doca
-function shipChannel(path){const set=new Set(path),sh=waterShore(),cost=new Float64Array(N*N).fill(1e9),par=new Int32Array(N*N).fill(-1);const start=path[0],goal=path[path.length-1];
+function shipChannel(path,alt){const set=new Set(path),sh=waterShore(),cost=new Float64Array(N*N).fill(1e9),par=new Int32Array(N*N).fill(-1);const start=path[0],goal=path[path.length-1];
   // só vale andar por água a até 4 lotes da rota curta (para não sair dando a volta pelo oceano)
   const near=new Uint8Array(N*N);for(const t of path)for(let dz=-4;dz<=4;dz++)for(let dx=-4;dx<=4;dx++){const j=nbr(t,dx,dz);if(j>=0)near[j]=1}
   const open=[start];cost[start]=0;while(open.length){let bi=0;for(let k=1;k<open.length;k++)if(cost[open[k]]<cost[open[bi]])bi=k;const a=open.splice(bi,1)[0];if(a===goal)break;
-    for(const[,dx,dz]of DIRS){const b=nbr(a,dx,dz);if(b<0||!near[b]||W.T[b]!==1||lowBridge(b))continue;const c=cost[a]+1+(b===goal?0:2.5/Math.max(1,sh[b]));if(c<cost[b]){if(cost[b]>=1e9)open.push(b);cost[b]=c;par[b]=a}}}
+    for(const[,dx,dz]of DIRS){const b=nbr(a,dx,dz);if(b<0||!near[b]||W.T[b]!==1||lowBridge(b,alt))continue;const c=cost[a]+1+(b===goal?0:2.5/Math.max(1,sh[b]));if(c<cost[b]){if(cost[b]>=1e9)open.push(b);cost[b]=c;par[b]=a}}}
   if(par[goal]<0&&goal!==start)return path;const out=[];for(let j=goal;j>=0;j=par[j])out.push(j);return out.reverse()}
 // linha suave: centros dos lotes, cantos arredondados (Chaikin, 3 vezes) e pontos a cada 0,25 lote
 function shipLine(path){let P=path.map(t=>({x:tileX(t),z:tileZ(t)}));for(let it=0;it<3;it++){if(P.length<3)break;const Q=[P[0]];for(let k=0;k<P.length-1;k++){const a=P[k],b=P[k+1];Q.push({x:a.x*.75+b.x*.25,z:a.z*.75+b.z*.25},{x:a.x*.25+b.x*.75,z:a.z*.25+b.z*.75})}Q.push(P[P.length-1]);P=Q}
   const out=[P[0]];let acc=0;for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k],l=Math.hypot(b.x-a.x,b.z-a.z);acc+=l;if(acc>=.25){out.push(b);acc=0}}if(out[out.length-1]!==P[P.length-1])out.push(P[P.length-1]);return out}
-function shipPath(dock){const dist=new Int32Array(N*N).fill(-1),par=new Int32Array(N*N).fill(-1);const q=[dock];dist[dock]=0;let far=dock;
-  for(let h=0;h<q.length;h++){const a=q[h];if(dist[a]>34)continue;for(const[,dx,dz]of DIRS){const b=nbr(a,dx,dz);if(b<0||dist[b]>=0||W.T[b]!==1||lowBridge(b))continue;dist[b]=dist[a]+1;par[b]=a;q.push(b);
+function shipPath(dock,alt=altNavio('porto')){const dist=new Int32Array(N*N).fill(-1),par=new Int32Array(N*N).fill(-1);const q=[dock];dist[dock]=0;let far=dock;
+  for(let h=0;h<q.length;h++){const a=q[h];if(dist[a]>34)continue;for(const[,dx,dz]of DIRS){const b=nbr(a,dx,dz);if(b<0||dist[b]>=0||W.T[b]!==1||lowBridge(b,alt))continue;dist[b]=dist[a]+1;par[b]=a;q.push(b);
     const edge=Math.min(tx(b),tz(b),N-1-tx(b),N-1-tz(b));if(dist[b]-edge*.6>dist[far]-Math.min(tx(far),tz(far),N-1-tx(far),N-1-tz(far))*.6)far=b}}
   // v0.16.1 (BUG-045): o navio vem de longe (pelo menos 10 lotes de água); um pedaço de rio fechado por ponte baixa não conta como mar aberto
   if(dist[far]<10)return null;const out=[];for(let j=far;j>=0;j=par[j])out.push(j);return out}
@@ -5242,7 +5263,7 @@ const PORTOS={porto:1,porto_conteineres:1,marina:2,base_marinha:1};
 function updateShips(dt){const ports=[];for(let i=0;i<N*N;i++){const s=W.b[i];if(s&&PORTOS[s.id])ports.push(i)}
   for(let k=ships.length-1;k>=0;k--)if(!ports.includes(ships[k].port)){scene.remove(ships[k].m);ships.splice(k,1)}
   for(const a of ports.slice(0,4)){const id=W.b[a].id;if(ships.filter(s=>s.port===a).length>=PORTOS[id])continue;const t=(portTimer.get(a)??4)-dt;portTimer.set(a,t);if(t>0)continue;portTimer.set(a,30+Math.random()*30);
-    const dock=portDock(a,id==='marina'?ships.filter(s=>s.port===a).length:0);if(dock<0)continue;const path0=shipPath(dock);if(!path0)continue;const path=shipChannel(path0),pts=shipLine(path);const iate=id==='marina';const cont=id==='porto_conteineres',mar=id==='base_marinha',m=iate?getModel('iate',iateModel):mar?getModel('fragata',fragataNavio):cont?getModel('navioCont',shipContModel):getModel('navio',shipModel);m.scale.setScalar(iate?1.6:mar?1.5:cont?2.4:1.5);scene.add(m);
+    const dock=portDock(a,id==='marina'?ships.filter(s=>s.port===a).length:0);if(dock<0)continue;const alt=altNavio(id),path0=shipPath(dock,alt);if(!path0)continue;const path=shipChannel(path0,alt),pts=shipLine(path);const iate=id==='marina';const cont=id==='porto_conteineres',mar=id==='base_marinha',m=iate?getModel('iate',iateModel):mar?getModel('fragata',fragataNavio):cont?getModel('navioCont',shipContModel):getModel('navio',shipModel);m.scale.setScalar(iate?1.6:mar?1.5:cont?2.4:1.5);scene.add(m);
     m.position.set(pts[0].x,WATER_Y,pts[0].z);const head=Math.atan2(pts[1].x-pts[0].x,pts[1].z-pts[0].z);m.rotation.y=head;
     if(iate)portTimer.set(a,12+Math.random()*16);const lado=iate?null:navioDeLado(a,pts);ships.push({m,port:a,path,pts:lado?lado.pts:pts,lado,k:1,mode:'vem',wait:0,head,wk:0,v:iate?.7:.55,iate})}
   for(let k=ships.length-1;k>=0;k--){const s=ships[k],p=s.m.position;
@@ -5715,7 +5736,7 @@ const pedCrossing=(J,arm)=>peds.some(p=>p.cross&&p.cross.J===J&&p.cross.arm===ar
    - teleférico: cabo e cabines entre duas estações (objetos da cena, refeitos quando as estações mudam).
    - iates da marina e navios do porto de contêineres entram no sistema de navios de 06c-transporte.js. */
 const MEGA={T:0,tele:null,teleKey:'',teleT:0};
-const AGUA_MAT=new THREE.MeshLambertMaterial({color:'#4fa3cf'});allMats.push(AGUA_MAT);
+
 const _mrX=new THREE.Vector3(),_mrY=new THREE.Vector3(),_mrZ=new THREE.Vector3(),_mrM=new THREE.Matrix4();
 const MOV={
   // pedido do dono: a torcida fica parada (o sobe e desce do grupo inteiro parecia erro)
@@ -5753,11 +5774,6 @@ const MOV={
   corrida(o){const p=o.userData.pista,q=(CORRIDA.on||CORRIDA.fim)&&p.k!=null&&corridaPos(o)||pistaPos(p.u0+MEGA.T*p.v,p.A,p.R+p.lado,p.cx,p.cz);o.position.x=q.x;o.position.z=q.z;o.rotation.y=q.h},
   desfile(o){const a=o.userData.av,on=typeof EVT!=='undefined'&&EVT.atual==='carnaval'||MEGA.desfileSempre;o.visible=!!on;if(!on)return;
     const u=(a.u0+MEGA.T*.02)%1;o.position.x=-a.L/2+u*a.L;o.position.y=Math.abs(Math.sin(MEGA.T*6+a.u0*9))*.006},
-  // esteiras de espuma: deslizam um espaçamento ao longo da rampa (inclinada) ou do rio e voltam ao começo
-  aguaRampa(o){const e=o.userData.esp,u=(MEGA.T*.25)%e;o.position.set(o.userData.base.x,o.userData.base.y-u*Math.sin(.82),o.userData.base.z+u*Math.cos(.82))},
-  // DEC-041: a água do vertedouro tem a cor da água do mapa (mistura da cor rasa e da funda, que muda com a hora e o tempo)
-  aguaCor(o){AGUA_MAT.color.copy(WU.shallow.value).lerp(WU.deep.value,.45)},
-  aguaRio(o){const e=o.userData.esp,u=(MEGA.T*.3)%e;o.position.z=o.userData.base.z+u},
   // guindaste: o carrinho vai até o navio, desce o spreader, sobe com o contêiner, volta ao cais, desce e solta; ciclo de 18 s
   gCarro(o){const s=estadoGuindaste(o.userData.g,o);o.position.z=o.userData.base.z+s.z-.4},
   gCabo(o){const s=estadoGuindaste(o.userData.g,o);o.position.z=o.userData.base.z+s.z-.4;o.scale.y=s.prof/.3},
@@ -5767,7 +5783,8 @@ const MOV={
   heli(o){o.userData.pad.pai=o.parent;const p=poseHeli(o.userData.pad);o.position.set(p.x,p.y,p.z);o.rotation.set(p.tilt,p.h,0,'YXZ')},
   // pedido do dono (11/12): a hélice ficava no heliponto (o rotor não sabia em que lote estava) e calculava um voo próprio
   rotor(o){const P=o.userData.pad;P.pai=o.parent;const p=poseHeli(P),q=P.rot||{y:.13};o.position.set(p.x,p.y+q.y,p.z);o.rotation.y+=p.rv*.9},
-  rotorCauda(o){const P=o.userData.pad,p=poseHeli(P),q=P.rot||{ty:.09,tz:.27},c=Math.cos(p.h),s=Math.sin(p.h);o.position.set(p.x+c*.016-s*q.tz,p.y+q.ty,p.z-c*q.tz-s*.016);o.rotation.y=p.h;o.rotation.x+=p.rv*1.2},
+  // pedido do dono (11/12, tarde): a hélice de cauda também precisa saber em que lote está, senão fica no heliponto
+  rotorCauda(o){const P=o.userData.pad;P.pai=o.parent;const p=poseHeli(P),q=P.rot||{ty:.09,tz:.27},c=Math.cos(p.h),s=Math.sin(p.h);o.position.set(p.x+c*.016-s*q.tz,p.y+q.ty,p.z-c*q.tz-s*.016);o.rotation.y=p.h;o.rotation.x+=p.rv*1.2},
   roda(o){o.rotation.z=MEGA.T*o.userData.vel},
   cabine(o){const c=o.userData.cab,th=MEGA.T*c.vel,a=c.k/c.n*Math.PI*2,x=Math.sin(a)*c.R,y=Math.cos(a)*c.R;o.position.set(x*Math.cos(th)-y*Math.sin(th),c.ay+x*Math.sin(th)+y*Math.cos(th),c.az);o.rotation.z=Math.sin(MEGA.T*.9+c.k)*.03}
 };
@@ -6107,7 +6124,7 @@ const SOM_DE={parque:'parque',praca:'parque',playground:'parque',diversoes:'parq
   quadra:'quadra',quadra_futebol:'quadra',estadio:'estadio',curral:'vaca',haras:'cavalo',ovelhas:'ovelha',galinheiro:'galinha',celeiro:'roca',silos:'roca',tratores:'roca',moinho:'roca',estufa:'roca',
   igreja:'sino',veterinario:'cachorro',oficina:'oficina',bar:'bar',feira:'gente',mercado:'gente',supermercado:'gente',padaria:'gente',cafe:'gente',pizzaria:'gente',sorveteria:'gente',cinema:'gente',
   fabrica:'fabrica',alimentos:'fabrica',serraria:'fabrica',armazem:'fabrica',reciclagem:'fabrica',usina:'fabrica',usina_grande:'fabrica',usina_nuclear:'fabrica',pesqueiro:'lago',zoologico:'zoo',porto:'porto',aeroporto:'aeroporto',
-  shopping:'gente',arena:'estadio',marina:'lago',resort:'agua_lazer',autodromo:'corrida',sambodromo:'samba',hidreletrica:'cachoeira',porto_conteineres:'porto',museu:'gente',heliponto:'heli',roda_gigante:'parque',
+  shopping:'gente',arena:'estadio',marina:'lago',resort:'agua_lazer',autodromo:'corrida',sambodromo:'samba',hidreletrica:'fabrica',porto_conteineres:'porto',museu:'gente',heliponto:'heli',roda_gigante:'parque',
   // BUG-089: construções que estavam mudas
   lago:'lago',fonte:'fonte',coreto:'gente',relogio:'sino',universidade:'escola',biblioteca:'gente',academia:'gente',prefeitura:'gente',correios:'gente',farmacia:'gente',loja_celular:'gente',
   torre_comercial:'gente',concessionaria:'gente',hospital:'gente',posto:'gente',estacao:'gente',metro:'gente',ponto_onibus:'gente',gasolina:'oficina',skate:'skate',turbina:'vento',turbina_grande:'vento',
@@ -6657,12 +6674,17 @@ function migrateSave(s){if(!s.v||s.v<3){delete s.weather;s.v=3}if(s.v<4){if(!s.i
   // v10→v11: construtores e tempo de obra (DEC-056); save antigo não tem obra e a velocidade 2×/4× virou 1×
   if(s.v<11){s.ots=0;if(s.speed>0)s.speed=1;s.v=11}
   // v11→v12: a Estrada rural saiu do jogo (pedido do dono); a que estava no mapa vira Rua da cidade
-  if(s.v<12){if(Array.isArray(s.b))for(const r of s.b)if(Array.isArray(r)&&r[1]==='estrada')r[1]='rua';s.v=12}return s}
+  if(s.v<12){if(Array.isArray(s.b))for(const r of s.b)if(Array.isArray(r)&&r[1]==='estrada')r[1]='rua';s.v=12}
+  // v12→v13: a hidrelétrica não cava mais represa (pedido do dono, 11/12); deserialize devolve ao chão os lotes que ela tinha cavado
+  if(s.v<13){s._represa=1;s.v=13}return s}
 // só chaves 1..6 com horas finitas (o ranking confere o resto no servidor)
 function tempoTitulos(t){const o={};if(t&&typeof t==='object')for(const k of Object.keys(t))if(/^[1-9]$/.test(k)&&isFinite(+t[k])&&+t[k]>=0)o[k]=+t[k];return o}
 function newCityId(){return Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36)}
 function deserialize(s){if(!validSave(s))throw new Error('save inválido');s=migrateSave(s);const w=newState(s.type,s.seed,s.name);Object.assign(w,{id:String(s.id||newCityId()).slice(0,40),world:WORLDS[s.world]?s.world:null,money:s.money,hours:s.hours,speed:s.speed?1:(s.speed===0?0:1),mode:MODES[s.mode]?s.mode:'normal',title:clamp(s.title|0,0,TITLES.length-1),tituloEm:tempoTitulos(s.te),metas:Array.isArray(s.metas)?s.metas.filter(x=>typeof x==='string'):[],_arrAcc:+s.arr||0,own:typeof s.own==='string'&&s.own.length===NBK*NBK&&/^[01]+$/.test(s.own)?Uint8Array.from(s.own.split('').map(Number)):startOwn(),stats:Object.assign(w.stats,s.stats||{}),news:s.news||[],cam:s.cam,tut:s.tut&&typeof s.tut==='object'?{step:clamp(s.tut.s|0,0,99),done:!!s.tut.d}:null,estilo:estiloOk(s.estilo),_ots:+s.ots>0?+s.ots:0});
-  w.T=Uint8Array.from(String(s.T).split('').map(Number));for(const r of s.b){if(!Array.isArray(r))continue;const[i,id,v,rot,age,occ,sz,ob]=r;if(ITEMS[id]&&i>=0&&i<N*N){w.b[i]={id,v:+v||0,rot:+rot||0,age:+age||0,occ:+occ||0};if(sz===1)w.b[i].sz=1;if(Array.isArray(ob)&&isFinite(ob[0])&&isFinite(ob[1])&&+ob[0]>0)w.b[i].ob={dur:+ob[0],rest:clamp(+ob[1],0,+ob[0]),on:ob[2]?1:0,seq:ob[3]|0||_obraSeq++}}}fixFootprints(w);return w}
+  w.T=Uint8Array.from(String(s.T).split('').map(Number));for(const r of s.b){if(!Array.isArray(r))continue;const[i,id,v,rot,age,occ,sz,ob]=r;if(ITEMS[id]&&i>=0&&i<N*N){w.b[i]={id,v:+v||0,rot:+rot||0,age:+age||0,occ:+occ||0};if(sz===1)w.b[i].sz=1;if(Array.isArray(ob)&&isFinite(ob[0])&&isFinite(ob[1])&&+ob[0]>0)w.b[i].ob={dur:+ob[0],rest:clamp(+ob[1],0,+ob[0]),on:ob[2]?1:0,seq:ob[3]|0||_obraSeq++}}}
+  // antes do fixFootprints: com os lotes ainda cavados ele acharia o terreno ocupado por água e encolheria a usina para 1 lote
+  if(s._represa)for(let i=0;i<N*N;i++){const st=w.b[i];if(st&&st.id==='hidreletrica')for(const j of represaTiles(i,st))w.T[j]=0}
+  fixFootprints(w);return w}
 function saveGame(silent){if(!W||!game.active)return false;const data=serialize();const ok=store.set(SAVE_KEY,data)&&saveCitySlot(data);
   if(!ok){if(!game._warnedSave||!silent){game._warnedSave=true;toast('Não foi possível salvar neste navegador. Ele pode estar em modo privado ou sem espaço.',true)}return false}
   if(typeof nuvemDepoisDeSalvar==='function')nuvemDepoisDeSalvar();
@@ -6751,7 +6773,7 @@ function ordemBandeja(a,b){const fa=ITEMS[a].evento?1:0,fb=ITEMS[b].evento?1:0;r
 function renderItems(){const list=ORDER.filter(id=>ITEMS[id].cat===game.cat&&!evtOff(ITEMS[id])).sort(ordemBandeja);
   $('#items').innerHTML=list.map(id=>{const d=ITEMS[id];const per=d.mode==='single'?'':'/lote';const lk=!unlocked(id);
     // DEC-013: item de título acima aparece com cadeado e o requisito (não some: ver o que vem pela frente dá vontade de crescer)
-    return`<button class="item${game.tool.item===id&&game.tool.mode==='build'?' on':''}${W&&W.money<priceOf(d)?' poor':''}${lk?' locked':''}" data-id="${id}" title="${lk?lockText(id):d.desc}">${THUMBS[id]?`<img alt="" src="${THUMBS[thumbKey(id)]}">`:'<span class="noimg" aria-hidden="true"></span>'}<b>${d.name}</b><small>${lk?icon('lock')+TITLES[tierOf(id)].nome:brl(priceOf(d))+per}</small></button>`}).join('')}
+    return`<button class="item${game.tool.item===id&&game.tool.mode==='build'?' on':''}${W&&W.money<priceOf(d)?' poor':''}${lk?' locked':''}" data-id="${id}" title="${lk?lockText(id):d.desc}">${THUMBS[id]?`<img alt="" src="${THUMBS[thumbKey(id)]}">`:'<span class="noimg" aria-hidden="true"></span>'}<b${d.name.length>20?' class="lg"':''}>${d.name}</b><small>${lk?icon('lock')+TITLES[tierOf(id)].nome:brl(priceOf(d))+per}</small></button>`}).join('')}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;game.cat=b.dataset.cat;SFX.click();renderTabs();renderItems()});
 $('#items').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;SFX.click();const id=b.dataset.id;if(!unlocked(id)){toast(lockText(id)+'.');return}if(game.tool.mode==='build'&&game.tool.item===id)setTool('look');else setTool('build',id)});
 $$('.mode').forEach(b=>b.addEventListener('click',()=>{SFX.click();setTool(b.dataset.mode)}));
@@ -6875,8 +6897,8 @@ function previewAt(cx,cy){
   if(one&&canRotate(d)&&!isNatureId(d.id))showArrow(one.i,rotFor(one.i));else arrow.visible=false;
   showReach(one&&one.ok?one.i:-1,reachOf(d));
   const nOk=planned.size;
-  if(!nOk){showCost(cx,cy,d.unique&&W.b.some(o=>o&&o.id===d.id)?'Só pode haver uma':p.small?`<b>${d.name}</b><small class="warn">Campos ocupam no mínimo 2×2 lotes: arraste uma área maior</small>`:'Não dá para construir aqui',true);return}
-  let html=`<b>${d.name}</b> · <span class="coin"></span>−${brl(p.total)}`;
+  if(!nOk){showCost(cx,cy,d.unique&&W.b.some(o=>o&&o.id===d.id)?'Só pode haver uma':p.small?`<b${d.name.length>20?' class="lg"':''}>${d.name}</b><small class="warn">Campos ocupam no mínimo 2×2 lotes: arraste uma área maior</small>`:'Não dá para construir aqui',true);return}
+  let html=`<b${d.name.length>20?' class="lg"':''}>${d.name}</b> · <span class="coin"></span>−${brl(p.total)}`;
   if(one&&canRotate(d)&&!isNatureId(d.id))html+=`<small>${dirText(rotFor(one.i),game.tool.rot==null)}${rotHint()}</small>`;
   else if(p.list.length>1)html+=`<small>${nOk} ${nOk>1?'lotes':'lote'}${p.list.length>nOk?` · ${p.list.length-nOk} ocupados`:''}</small>`;
   if(reachOf(d)&&one)html+=`<small>Alcance: ${reachOf(d)} lotes</small>`;
@@ -6889,8 +6911,8 @@ function previewMulti(p,cx,cy){const d=p.d,f=p.multi;if(!f){clearPreview();retur
   const road=f.road;setPreview(f.tiles.map(i=>({i,st:!f.ok?'bad':d.needsRoad&&!road?'warn':'ok'})));
   setGhosts([{i:f.a,id:d.id,v:toolV(f.a),stage:0,mask:0,water:false,rot:f.rot,ok:f.ok}]);showArrow(f.a,f.rot,d.id);if(typeof teleferPrevia==='function')teleferPrevia(d.id==='teleferico'?f.a:-1,f.ok);showReach(f.ok?f.a:-1,reachOf(d));
   const[w,dd]=d.size;const uniq=d.unique&&W.b.some(o=>o&&o.id===d.id);
-  if(!f.ok||uniq){showCost(cx,cy,uniq?'Só pode haver uma':`<b>${d.name}</b> ocupa ${w}×${dd} lotes<small class="warn">Não cabe aqui: precisa de ${w*dd} lotes livres em terra firme</small>`,true);return}
-  let html=`<b>${d.name}</b> · <span class="coin"></span>−${brl(priceOf(d))}<small>${w}×${dd} lotes${d.lot&&d.lot.park?' · com estacionamento':''} · ${dirText(f.rot,game.tool.rot==null)}${rotHint()}</small>`;
+  if(!f.ok||uniq){showCost(cx,cy,uniq?'Só pode haver uma':`<b${d.name.length>20?' class="lg"':''}>${d.name}</b> ocupa ${w}×${dd} lotes<small class="warn">Não cabe aqui: precisa de ${w*dd} lotes livres em terra firme</small>`,true);return}
+  let html=`<b${d.name.length>20?' class="lg"':''}>${d.name}</b> · <span class="coin"></span>−${brl(priceOf(d))}<small>${w}×${dd} lotes${d.lot&&d.lot.park?' · com estacionamento':''} · ${dirText(f.rot,game.tool.rot==null)}${rotHint()}</small>`;
   if(reachOf(d))html+=`<small>Alcance: ${reachOf(d)} lotes</small>`;if(d.needsRoad&&!road)html+='<small class="warn">Precisa de rua encostada no terreno</small>';
   if(game.pending>=0)html+=touchPlace()?'<small>Arraste a cruz para mudar o lugar</small>':'<small>Toque de novo para construir</small>';showCost(cx,cy,html,priceOf(d)>W.money)}
 function applyBuild(a,b){const p=planFor(a,b);const ok=p.list.filter(x=>x.ok);if(!ok.length){SFX.error();if(p.small)toast('Campos ocupam no mínimo 2×2 lotes. Arraste uma área maior.',true);return}
@@ -6950,19 +6972,19 @@ function dropAt(i){const c=game.carry;if(!c)return;
   clearPreview();updateHint();updateHud()}
 function previewMove(cur,cx,cy){
   const c=game.carry;
-  if(!c){const a=anchorOf(cur);if(movable(cur)){const s0=W.b[a],d=ITEMS[s0.id];setPreview((isMulti(s0.id,s0)?fpTiles(a,s0.id,s0.rot,s0)||[a]:[a]).map(i=>({i,st:'pick'})));setGhosts([]);arrow.visible=false;showReach(-1);showCost(cx,cy,`Pegar <b>${d.name}</b>`)}
+  if(!c){const a=anchorOf(cur);if(movable(cur)){const s0=W.b[a],d=ITEMS[s0.id];setPreview((isMulti(s0.id,s0)?fpTiles(a,s0.id,s0.rot,s0)||[a]:[a]).map(i=>({i,st:'pick'})));setGhosts([]);arrow.visible=false;showReach(-1);showCost(cx,cy,`Pegar <b${d.name.length>20?' class="lg"':''}>${d.name}</b>`)}
     else{setPreview(a>=0?[{i:a,st:'bad'}]:[]);setGhosts([]);arrow.visible=false;showReach(-1);if(a>=0)showCost(cx,cy,'Estradas não se movem',true);else costTag.hidden=true}return}
   const st=c.st,d=ITEMS[st.id];
   if(isMulti(st.id,st)){const t=moveTarget(c,cur),from=fpTiles(c.from,st.id,st.rot,st)||[c.from];
     setPreview(from.map(i=>({i,st:'pick'})).concat(t.tiles.map(i=>({i,st:!t.ok?'bad':d.needsRoad&&!t.road?'warn':'ok'}))));
     setGhosts([{i:t.a,id:st.id,v:st.v,stage:0,mask:0,water:false,rot:c.rot,ok:t.ok}]);showArrow(t.a,c.rot,st.id,st);showReach(t.ok?t.a:-1,reachOf(d));
-    showCost(cx,cy,t.ok?`Mover <b>${d.name}</b> · grátis<small>${dirText(c.rot,false)}${rotHint()}</small>${d.needsRoad&&!t.road?'<small class="warn">Sem rua encostada</small>':''}`:`<b>${d.name}</b>: não cabe aqui`,!t.ok);return}
+    showCost(cx,cy,t.ok?`Mover <b${d.name.length>20?' class="lg"':''}>${d.name}</b> · grátis<small>${dirText(c.rot,false)}${rotHint()}</small>${d.needsRoad&&!t.road?'<small class="warn">Sem rua encostada</small>':''}`:`<b${d.name.length>20?' class="lg"':''}>${d.name}</b>: não cabe aqui`,!t.ok);return}
   const ok=canMoveTo(st,cur,c.from);
   setPreview([{i:c.from,st:'pick'},...(cur!==c.from?[{i:cur,st:!ok?'bad':d.needsRoad&&!hasRoadAccess(cur)?'warn':'ok'}]:[])]);
   setGhosts([{i:cur,id:st.id,v:st.v,stage:stageOf(st),mask:0,water:false,rot:c.rot,ok}]);
   if(canRotate(d)&&!isNatureId(d.id))showArrow(cur,c.rot);else arrow.visible=false;showReach(ok?cur:-1,reachOf(d));
-  let html=`Mover <b>${d.name}</b> · grátis`;if(canRotate(d)&&!isNatureId(d.id))html+=`<small>${dirText(c.rot,false)}${rotHint()}</small>`;
-  if(!ok)html=`<b>${d.name}</b>: não dá para deixar aqui`;else if(d.needsRoad&&!hasRoadAccess(cur))html+='<small class="warn">Sem rua ao lado</small>';
+  let html=`Mover <b${d.name.length>20?' class="lg"':''}>${d.name}</b> · grátis`;if(canRotate(d)&&!isNatureId(d.id))html+=`<small>${dirText(c.rot,false)}${rotHint()}</small>`;
+  if(!ok)html=`<b${d.name.length>20?' class="lg"':''}>${d.name}</b>: não dá para deixar aqui`;else if(d.needsRoad&&!hasRoadAccess(cur))html+='<small class="warn">Sem rua ao lado</small>';
   showCost(cx,cy,html,!ok);
 }
 
@@ -7453,8 +7475,14 @@ function makeThumbs(onProgress,soIds){
     function one(){if(k>=ids.length){tr.dispose();res();return}const key=ids[k++],[id,est]=key.split('@');const d=ITEMS[id];const g=new THREE.Group();
       RB(g,1,.16,1,id==='lago'?'#6aa9cc':d.crop?'#7b5a3c':['coqueiro'].includes(id)?'#e4d3a2':'#a3c77f',0,-.16,0,.05);RB(g,1,.14,1,'#7a5e43',0,-.3,0,.05);
       if(d.road)g.add(roadModel(d,{n:true,s:true},false));else if(d.crop)g.add(cropModel(id,3,mulberry(5)));else if(d.make){const m=modeloDe(d,mulberry(11),est||'classico');m.position.x=0;m.position.z=0;g.add(m)}
-      sc.add(g);const box=new THREE.Box3().setFromObject(g);const hgt=box.max.y;const s=Math.max(.95,hgt*.75+.55);
-      oc.left=-s;oc.right=s;oc.top=s;oc.bottom=-s;oc.position.set(4,4.2,4);oc.lookAt(0,Math.min(hgt*.38,.5),0);oc.updateProjectionMatrix();
+      sc.add(g);g.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(g);
+      // pedido do dono (11/12, tarde): o prédio alto saía pequeno. A câmera enquadra o modelo pelo que aparece na tela (cantos da caixa vistos da câmera),
+      // então o alto ocupa a altura do card e o baixo, a largura
+      oc.position.set(4,4.2,4);oc.lookAt(0,0,0);oc.updateMatrixWorld(true);const iv=oc.matrixWorldInverse,v=new THREE.Vector3();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+      const pt=()=>{v.applyMatrix4(iv);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)};
+      g.traverse(o=>{const P=o.isMesh&&o.geometry.attributes.position;if(!P)return;const st=Math.max(1,Math.floor(P.count/4000));for(let q=0;q<P.count;q+=st){v.fromBufferAttribute(P,q).applyMatrix4(o.matrixWorld);pt()}});
+      if(x1<x0)for(let c=0;c<8;c++){v.set(c&1?box.max.x:box.min.x,c&2?box.max.y:box.min.y,c&4?box.max.z:box.min.z);pt()}
+      const s=Math.max(x1-x0,y1-y0)/2*1.04,cx=(x0+x1)/2,cy=(y0+y1)/2;oc.left=cx-s;oc.right=cx+s;oc.top=cy+s;oc.bottom=cy-s;oc.updateProjectionMatrix();
       try{tr.render(sc,oc);THUMBS[key]=tr.domElement.toDataURL()}catch(e){}sc.remove(g);onProgress(k/ids.length);setTimeout(one,0)}
     one()})}
 
@@ -8140,7 +8168,7 @@ if(navigator.webdriver||/[?&]teste\b/.test(location.search)){
     placeAt,removeAt,cloudMat,updateHud,toast,SUN,SEASON,weatherNow,realSunEl,sunPos,brasilia,flushPaint,flushTerra,modelCache,objs,cars,boats,animals,orbitBy,tileSd,terrainHeightAt,
     camera,pickUp,dropAt,cancelCarry,rotateTool,previewAt,setTool,ghostRoot,arrow,toolV,keyFor,variantOf,canMoveTo,get reach(){return reach},
     renderer,tufts,PREV_MAX,TUFT_MAX,modelKey,SEASONS,seasonOf,brasiliaAt,clockText,dateText,isNight,genAt,prefs,updateLighting,resetNorth,EL_DEF,
-    get ships(){return ships},setClock(ms){clockOverride=ms;_bCache=null;_rsT=-1e12;refreshSeason();checkSeasonVisuals();if(typeof checkEventos==='function'&&W)checkEventos();updateLighting(.016,0)},setWeather(k){weatherForce=k},popMoney,audioInit,THUMBS,ORDER,canPlace,planFor,applyBuild,hasRoadAccess,pops,prevMesh,musicTick,scheduleStep,buildMusicChain,news,cityIssues,checkIssues,doIssueAction,setTrayMin,get issuesNow(){return issuesNow},setIssueToasts(v){issueToastsOn=v},richToast,wpos,sun,machines,ducks,capys,butterflies,planes,harvestMachine,spawnDucks,spawnCapys,spawnButterflies,computeCropBonus,cropGrow,cropVal,industryRate,cityBoost,spinnersY,beams,CATS,computeStats,near,anchorOf,fpTiles,fitAt,isMulti,sizeOf,fixFootprints,buildLot,QROT,trains,barriers,closedX,airPlanes,ships,isRail,railInfo,railMask,railLink,stationTrack,lotTile,stationLinked,stationOnLoop,railFlowReverse,pathPoint,updateTransporte,manageTransport,forceAirplane,forceShip,portDock,cityIssues,fpSide,CATS,updateCars,cityBoost,trainReverse,placeTrain,trainCarS,trainRitmo,TRAIN_LEN,TRAIN_W:.28,trainCarModel,peds,personModel,ROLES,waterTopMat,spawnCar,spawnParked,newTrip,lotSlots,lotTargets,carRoute,slotCar,lotBusy,frontRoad,carModel,updateAnimals,spawnPed,pedSpawnSpots,managePeds,updatePeds,updatePessoas,updateSignals,carLight,walkOk,isJunction,isSignal,signalLamps,pedCrossing,pedRoute,get sigT(){return sigT},sigSet,redLeft,onWalk,checkIssues,tryVisit,lotSeats,seatsTaken,bridgeProfile,bridgeRuns,bridgeH,bridgePart,deckLift,lowBridge,shipPath,shipChannel,shipLine,waterShore,wxSlot,WX_SLOT,spawnMudanca,cityEntrance,arrivalInfo,upgradeOf,doUpgrade,UPGRADE,nearPop,fpCenter,brazukaLogoMat,metroNear,arrivalsPerCycle,openObra,spawnEsp,manageEmergencia,animalGap,ANIMAL_SHAPE,sitPose,bench,mulberry,tube,addGente,chicken,personModel,cow,horse,sheep,ZOO_MAKE,roadModel,planeModel,duckModel,shipModel,winMat,lampMat,tailMat,ESP,hasSlots,upgradeGain,brl,genAt,face,set sigT(v){sigT=v},refreshObj,forcePlane,EVT,eventoDe,checkEventos,NUVEM,CONTA,DEMO,PACOTE,baixarPacote,lerJogador,MEGA,MOV,movers,updateMovers,pickCarType,pistaPos,paresTele,estacoesTele,temLuxo,iateModel,PORTOS,portDock,updateShips,SC,SONS,somCidadeTick,scToca,SOM_DE,syncDica,plantacaoDe,rotaPlantacao,buildFor,nivela,lajeDe,CHAO_LOTE,buildEntry,instantiate,ICONES,icone,demoAtiva,demoCheia,nuvemOk,lerRetornoLogin,abrirConta,guardarNaNuvem,marcaCompleto,renderPillConta,setEvento,evtOff,updateEventos,luzMats,blocos,fantasiaDe,caipiraDe,fatorDiaria,scene,objs,pascoaDia,fogos,updateVidaNova,cityList,saveCitySlot,deleteCity,loadCity,migrateCities,cityKey,newWorld,genWorld,WORLDS,WORLD_ORDER,weatherSeen,get booted(){return RV.booted},get fatal(){return RV.fatal},
+    get ships(){return ships},setClock(ms){clockOverride=ms;_bCache=null;_rsT=-1e12;refreshSeason();checkSeasonVisuals();if(typeof checkEventos==='function'&&W)checkEventos();updateLighting(.016,0)},setWeather(k){weatherForce=k},popMoney,audioInit,THUMBS,ORDER,canPlace,planFor,applyBuild,hasRoadAccess,pops,prevMesh,musicTick,scheduleStep,buildMusicChain,news,cityIssues,checkIssues,doIssueAction,setTrayMin,get issuesNow(){return issuesNow},setIssueToasts(v){issueToastsOn=v},richToast,wpos,sun,machines,ducks,capys,butterflies,planes,harvestMachine,spawnDucks,spawnCapys,spawnButterflies,computeCropBonus,cropGrow,cropVal,industryRate,cityBoost,spinnersY,beams,CATS,computeStats,near,anchorOf,fpTiles,fitAt,isMulti,sizeOf,fixFootprints,buildLot,QROT,trains,barriers,closedX,airPlanes,ships,isRail,railInfo,railMask,railLink,stationTrack,lotTile,stationLinked,stationOnLoop,railFlowReverse,pathPoint,updateTransporte,manageTransport,forceAirplane,forceShip,portDock,cityIssues,fpSide,CATS,updateCars,cityBoost,trainReverse,placeTrain,trainCarS,trainRitmo,TRAIN_LEN,TRAIN_W:.28,trainCarModel,peds,personModel,ROLES,waterTopMat,spawnCar,spawnParked,newTrip,lotSlots,lotTargets,carRoute,slotCar,lotBusy,frontRoad,carModel,updateAnimals,spawnPed,pedSpawnSpots,managePeds,updatePeds,updatePessoas,updateSignals,carLight,walkOk,isJunction,isSignal,signalLamps,pedCrossing,pedRoute,get sigT(){return sigT},sigSet,redLeft,onWalk,checkIssues,tryVisit,lotSeats,seatsTaken,bridgeProfile,vaoLivre,altNavio,bridgeRuns,bridgeH,bridgePart,deckLift,lowBridge,shipPath,shipChannel,shipLine,waterShore,wxSlot,WX_SLOT,spawnMudanca,cityEntrance,arrivalInfo,upgradeOf,doUpgrade,UPGRADE,nearPop,fpCenter,brazukaLogoMat,metroNear,arrivalsPerCycle,openObra,spawnEsp,manageEmergencia,animalGap,ANIMAL_SHAPE,sitPose,bench,mulberry,tube,addGente,chicken,personModel,cow,horse,sheep,ZOO_MAKE,roadModel,planeModel,duckModel,shipModel,winMat,lampMat,tailMat,ESP,hasSlots,upgradeGain,brl,genAt,face,set sigT(v){sigT=v},refreshObj,forcePlane,EVT,eventoDe,checkEventos,NUVEM,CONTA,DEMO,PACOTE,baixarPacote,lerJogador,MEGA,MOV,movers,updateMovers,pickCarType,pistaPos,paresTele,estacoesTele,temLuxo,iateModel,PORTOS,portDock,updateShips,SC,SONS,somCidadeTick,scToca,SOM_DE,syncDica,plantacaoDe,rotaPlantacao,buildFor,nivela,lajeDe,CHAO_LOTE,buildEntry,instantiate,ICONES,icone,demoAtiva,demoCheia,nuvemOk,lerRetornoLogin,abrirConta,guardarNaNuvem,marcaCompleto,renderPillConta,setEvento,evtOff,updateEventos,luzMats,blocos,fantasiaDe,caipiraDe,fatorDiaria,scene,objs,pascoaDia,fogos,updateVidaNova,cityList,saveCitySlot,deleteCity,loadCity,migrateCities,cityKey,newWorld,genWorld,WORLDS,WORLD_ORDER,weatherSeen,get booted(){return RV.booted},get fatal(){return RV.fatal},
     obras:{tempoObra,construtoresMax,construtoresUsados,obrasLista,obraIniciar,obraAvanca,obraFila,obraTick,obraHud,emObra,obraProg},
     ECON,MODES,TITLES,GOALS,TIER,unlocked,tierOf,titleForPop,titleNeed,marcoOk,fatorCidadeGrande,arrivalsPerCycle,progressTick,priceOf,modeOf,lockText,
     groundAt,get landSel(){return landSel},closePanel,OFF,START,BLK,NBK,I0,LAND,owned,blockOf,startOwn,buyLand,landPrice,landState,landInfo,landRing,refreshLand,openLand,landSigns,landVeil,ownedBounds,genOuter,
