@@ -297,8 +297,8 @@ details.vp-ep{border:2px solid #e6d9a8;border-radius:14px;margin:8px 0;padding:8
   <p class="rot">Cidades na nuvem</p>
   <div class="kpis" id="kpisCid"></div>
   <div class="grade" style="margin-top:14px">
-    <div class="card"><h2>Cidades por tamanho</h2><div class="mut">A demonstração para em 1.499 moradores (os de 599 a 1.498 são da Cidade pequena).</div><div id="gFaixas"></div></div>
-    <div class="card"><h2>Títulos alcançados</h2><div class="mut">Vila, Povoado, Cidade pequena…</div><div id="gTitulo"></div></div>
+    <div class="card"><h2>Cidades por tamanho</h2><div class="mut">A demonstração para em 1.499 moradores (os de 600 a 1.498 são do Bairro).</div><div id="gFaixas"></div></div>
+    <div class="card"><h2>Títulos alcançados</h2><div class="mut">Vila, Povoado, Bairro…</div><div id="gTitulo"></div></div>
     <div class="card"><h2>Modo de jogo</h2><div id="gModo"></div></div>
     <div class="card"><h2>Mapa e estilo</h2><div id="gMapa"></div><div id="gEstilo" style="margin-top:12px"></div></div>
     <div class="card grande"><h2>Maiores cidades</h2><input id="buscaCid" type="search" placeholder="Procurar cidade ou dono" autocomplete="off"><div id="listaCid" class="lista"></div><button class="fino mais" id="bMaisCid" type="button" hidden>Mostrar mais</button></div>
@@ -410,7 +410,7 @@ function abre(qual) {
 for (const b of document.querySelectorAll('.abas [data-aba]')) b.addEventListener('click', () => abre(b.dataset.aba));
 
 // ---------- auxiliares ----------
-const TITULOS = ['Vila', 'Povoado', 'Cidade pequena', 'Cidade', 'Metrópole', 'Capital', 'Mega Brazuka'];
+const TITULOS = ['Vila', 'Povoado', 'Bairro', 'Cidade', 'Metrópole', 'Capital', 'Aventureiro', 'Veterano', 'Lendário', 'Mega Brazuka'];
 const MODOS = { tranquilo: 'Iniciante', normal: 'Clássico', desafio: 'Ranqueado' };
 const MAPAS = { lago: 'Beira do lago', mar: 'Litoral', interior: 'Interior' };
 const ESTILOS = { classico: 'Tradicional', nordeste: 'Nordeste', mineiro: 'Mineiro' };
@@ -734,7 +734,7 @@ function desenha(d) {
   $('#kpisHoje').replaceChildren(
     kpi('Contas novas hoje', n(d.novos_hoje)), kpi('Vendas hoje', n(d.vendas_hoje)), kpi('Receita hoje', din(d.receita_hoje)), kpi('Jogaram em 24 h', n(d.ativos_24h)));
   barras($('#gAtivos'), $('#dAtivos'), dias14(d.ativos_dia || [], 'ativos'), 'dia', [{ f: 'ativos', l: 'Jogadores', cor: '#4a647f' }], dm);
-  horiz($('#funil'), [{ nome: 'Contas', val: d.contas }, { nome: 'Fizeram cidade', val: Math.max(0, d.contas - (d.sem_cidade || 0)) }, { nome: 'Jogaram 7 dias', val: d.ativos_7d }, { nome: 'Jogo completo', val: d.completos, teto: true }]);
+  horiz($('#funil'), [{ nome: 'Contas', val: d.contas }, { nome: 'Fizeram cidade', val: Math.max(0, d.contas - (d.sem_cidade || 0)) }, { nome: 'Voltaram outro dia', val: d.voltaram_1d ?? d.ativos_7d }, { nome: 'Jogo completo', val: d.completos, teto: true }]);
   const u = $('#ultimas'); u.replaceChildren();
   if (!d.ultimas.length) u.append(el('div', { className: 'vazio', textContent: 'Nenhuma compra ainda.' }));
   for (const c of d.ultimas.slice(0, 5)) u.append(compraLinha(c, false));
