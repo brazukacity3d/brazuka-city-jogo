@@ -151,6 +151,11 @@ input[type=search]{margin:6px 0 10px}
 @media (max-width:760px){:root{--bw:1.5px}.resumo{grid-template-columns:1fr 1fr}.resumo .kpi.ouro{grid-column:1/-1}.topo img{width:84px}.topo h1{font-size:25px}.card{box-shadow:0 3px 0 var(--aco-b),0 8px 16px rgba(0,0,0,.25)}}
 @media (prefers-reduced-motion:no-preference){.carrega{animation:p 1s ease-in-out infinite}@keyframes p{50%{opacity:.55}}}
 @media (prefers-reduced-motion:reduce){.card,.topo img,#entrar img{animation:none!important}}
+.vp-filtro{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px}.vp-filtro button{padding:8px 14px}.vp-filtro button.on{outline:3px solid var(--ouro2)}.vp-filtro input{font:inherit;padding:7px 10px;border-radius:12px;border:2px solid #e6d9a8;background:#fff}
+.vp-dia{display:flex;justify-content:space-between;font-family:var(--display);color:var(--aco2);margin:16px 0 6px;padding-bottom:4px;border-bottom:2px dashed #e6d9a8}
+.vp-lin{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 0;flex-wrap:wrap}.vp-lin b{font-weight:800}.vp-lin small{color:#7a6a3a}
+.vp-chip{font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;background:#e8f6e3;color:#2c6b1f}.vp-chip.usada{background:#e6e9f0;color:#4a647f}
+details.vp-ep{border:2px solid #e6d9a8;border-radius:14px;margin:8px 0;padding:8px 12px;background:#fffdf3}details.vp-ep summary{cursor:pointer;font-family:var(--display);color:var(--aco2)}
 </style>
 </head>
 <body>
@@ -229,13 +234,22 @@ input[type=search]{margin:6px 0 10px}
   <div class="kpis" id="kpisVag"></div>
   <div class="card" style="margin-top:14px">
     <div class="cab"><h2>Próximo episódio</h2><span class="mut" id="contaVag"></span></div>
-    <div class="mut">Os primeiros 20 nomes pagos que ainda não foram usados. Copie a lista, cole no grupo dos Moradores oficiais e marque como usados.</div>
+    <div class="mut">Os primeiros 20 nomes pagos que ainda não foram usados (a fila não muda com o filtro de data). Copie a lista, cole no grupo dos Moradores oficiais e marque como usados.</div>
     <label class="troca">Episódio <input id="epVag" type="text" placeholder="Ex.: Ep. 6" maxlength="40" style="width:140px"></label>
     <div id="listaVag"></div>
     <div class="acoes"><button type="button" class="sol" id="copiaVag">Copiar lista</button><button type="button" class="fino" id="usaVag">Marcar como usados no episódio</button></div>
     <p class="msg" id="msgVag" role="status"></p>
   </div>
-  <div class="card" style="margin-top:14px"><div class="cab"><h2>Todas as vagas</h2></div><div id="todasVag"></div></div>
+  <div class="card" style="margin-top:14px">
+    <div class="cab"><h2>Vagas pagas por dia</h2><span class="mut" id="contaPer"></span></div>
+    <div class="vp-filtro" id="filtroVag">
+      <button type="button" class="fino" data-vp="hoje">Hoje</button><button type="button" class="fino" data-vp="7">7 dias</button><button type="button" class="fino" data-vp="30">30 dias</button><button type="button" class="fino on" data-vp="tudo">Tudo</button>
+      <label class="mut">De <input type="date" id="vpDe"></label><label class="mut">até <input type="date" id="vpAte"></label>
+    </div>
+    <div class="mut">Só vagas pagas. Pix que não foi pago não aparece aqui.</div>
+    <div id="porDiaVag"></div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="cab"><h2>Usadas por episódio</h2></div><div id="porEpVag"></div></div>
 </section>
 <section id="recuperar" class="aba" role="tabpanel" hidden>
   <p class="rot">Quem tem conta e ainda não comprou</p>
@@ -568,17 +582,48 @@ async function carregaVagas() {
   } catch (e) { vag = null; }
   desenhaVagas(); desenhaQuiz();
 }
+const diaBr = (d) => new Date(d).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+const horaBr = (d) => new Date(d).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+let vpDe = '', vpAte = '';
+function vpRapido(k) {
+  const hoje = diaBr(Date.now()), ant = (n) => diaBr(Date.now() - n * 86400000);
+  if (k === 'hoje') { vpDe = hoje; vpAte = hoje; } else if (k === '7') { vpDe = ant(6); vpAte = hoje; } else if (k === '30') { vpDe = ant(29); vpAte = hoje; } else { vpDe = ''; vpAte = ''; }
+  $('#vpDe').value = vpDe; $('#vpAte').value = vpAte;
+  for (const b of document.querySelectorAll('#filtroVag [data-vp]')) b.classList.toggle('on', b.dataset.vp === k);
+  desenhaVagas();
+}
+for (const b of document.querySelectorAll('#filtroVag [data-vp]')) b.onclick = () => vpRapido(b.dataset.vp);
+$('#vpDe').onchange = () => { vpDe = $('#vpDe').value; for (const b of document.querySelectorAll('#filtroVag [data-vp]')) b.classList.remove('on'); desenhaVagas(); };
+$('#vpAte').onchange = () => { vpAte = $('#vpAte').value; for (const b of document.querySelectorAll('#filtroVag [data-vp]')) b.classList.remove('on'); desenhaVagas(); };
 function desenhaVagas() {
-  const l = (vag && vag.lista) || [], pagas = l.filter((v) => v.status === 'approved'), fila = pagas.filter((v) => !v.episodio);
+  // cancelados e Pix sem pagar ficam só registrados no banco: o painel mostra apenas vagas pagas
+  const pagas = ((vag && vag.lista) || []).filter((v) => v.status === 'approved'), fila = pagas.filter((v) => !v.episodio);
   $('#nVag').textContent = fila.length ? String(fila.length) : '';
+  const per = pagas.filter((v) => { const d = diaBr(v.pago || v.criado); return (!vpDe || d >= vpDe) && (!vpAte || d <= vpAte); });
+  const hoje = diaBr(Date.now()), deHoje = pagas.filter((v) => diaBr(v.pago || v.criado) === hoje).length;
   const k = $('#kpisVag'); k.textContent = '';
-  for (const [n, t] of [[pagas.length, 'Vagas pagas'], [fila.length, 'Esperando episódio'], [pagas.length - fila.length, 'Já usadas'], [l.length - pagas.length, 'Pix sem pagar']]) k.append(kpi(t, String(n)));
+  for (const [n, t] of [[pagas.length, 'Vagas pagas (total)'], [deHoje, 'Pagas hoje'], [fila.length, 'Esperando episódio'], [pagas.length - fila.length, 'Já usadas']]) k.append(kpi(t, String(n)));
   const f = vagasFila(), lista = $('#listaVag'); lista.textContent = '';
   $('#contaVag').textContent = fila.length + ' na fila';
   if (!f.length) lista.append(el('p', { className: 'mut', textContent: vag ? 'Nenhuma vaga paga esperando episódio.' : 'Não deu para carregar as vagas agora.' }));
-  f.forEach((v, i) => lista.append(el('div', { className: 'lin', textContent: (i + 1) + '. ' + v.nome + ' · @' + v.arroba + ' · ' + dataBr(v.pago) })));
-  const t = $('#todasVag'); t.textContent = '';
-  l.slice().reverse().forEach((v) => t.append(el('div', { className: 'lin', textContent: v.nome + ' · @' + v.arroba + ' · ' + (v.status === 'approved' ? (v.episodio ? 'usada em ' + v.episodio : 'paga') : 'Pix ' + v.status) + ' · ' + dataBr(v.pago || v.criado) })));
+  f.forEach((v, i) => lista.append(el('div', { className: 'vp-lin' }, el('span', {}, el('b', { textContent: (i + 1) + '. ' + v.nome }), el('small', { textContent: ' @' + v.arroba })), el('small', { textContent: dataBr(v.pago) }))));
+  $('#contaPer').textContent = per.length + (per.length === 1 ? ' vaga' : ' vagas') + ' no período';
+  const dias = new Map(); for (const v of per.slice().sort((a, b) => new Date(b.pago || b.criado) - new Date(a.pago || a.criado))) { const d = diaBr(v.pago || v.criado); if (!dias.has(d)) dias.set(d, []); dias.get(d).push(v); }
+  const pd = $('#porDiaVag'); pd.textContent = '';
+  if (!dias.size) pd.append(el('p', { className: 'mut', textContent: 'Nenhuma vaga paga neste período.' }));
+  for (const [d, l] of dias) {
+    pd.append(el('div', { className: 'vp-dia' }, el('span', { textContent: new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' }) }), el('span', { textContent: l.length + (l.length === 1 ? ' vaga' : ' vagas') })));
+    for (const v of l) pd.append(el('div', { className: 'vp-lin' }, el('span', {}, el('b', { textContent: v.nome }), el('small', { textContent: ' @' + v.arroba + ' · ' + horaBr(v.pago || v.criado) })), el('span', { className: 'vp-chip' + (v.episodio ? ' usada' : ''), textContent: v.episodio ? 'Usada em ' + v.episodio : 'Na fila' })));
+  }
+  const eps = new Map(); for (const v of pagas.filter((x) => x.episodio)) { if (!eps.has(v.episodio)) eps.set(v.episodio, []); eps.get(v.episodio).push(v); }
+  const pe = $('#porEpVag'); pe.textContent = '';
+  if (!eps.size) pe.append(el('p', { className: 'mut', textContent: 'Nenhum episódio marcado ainda.' }));
+  for (const [ep, l] of eps) {
+    const d = el('details', { className: 'vp-ep' }, el('summary', { textContent: ep + ' · ' + l.length + (l.length === 1 ? ' vaga' : ' vagas') }));
+    for (const v of l) d.append(el('div', { className: 'vp-lin' }, el('span', {}, el('b', { textContent: v.nome }), el('small', { textContent: ' @' + v.arroba })), el('small', { textContent: dataBr(v.pago || v.criado) })));
+    pe.append(d);
+  }
+  desenhaQuiz();
 }
 $('#copiaVag').onclick = async () => {
   const f = vagasFila(), m = $('#msgVag'); if (!f.length) { m.textContent = 'Nada para copiar.'; return; }
