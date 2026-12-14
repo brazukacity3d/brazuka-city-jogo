@@ -233,6 +233,12 @@ details.vp-ep{border:2px solid #e6d9a8;border-radius:14px;margin:8px 0;padding:8
   <p class="rot">Vagas de morador pagas pelo quiz</p>
   <div class="kpis" id="kpisVag"></div>
   <div class="card" style="margin-top:14px">
+    <div class="cab"><h2>Vagas restantes no quiz</h2><span class="mut" id="epResumo"></span></div>
+    <div class="mut">O quiz mostra "Restam X vagas" com a conta: tamanho do episódio − vagas pagas na fila − nomes já escolhidos na comunidade. Quando chega a zero, o aviso some.</div>
+    <div class="vp-filtro"><label class="mut">Episódio <input id="epNome" type="text" maxlength="40" placeholder="Ex.: Ep. 29" style="width:110px"></label><label class="mut">Tamanho <input id="epTam" type="number" min="1" max="100" style="width:70px"></label><label class="mut">Já escolhidos na comunidade <input id="epCom" type="number" min="0" max="100" style="width:70px"></label><button type="button" class="sol" id="epSalvar">Salvar</button></div>
+    <p class="msg" id="epMsg" role="status"></p>
+  </div>
+  <div class="card" style="margin-top:14px">
     <div class="cab"><h2>Próximo episódio</h2><span class="mut" id="contaVag"></span></div>
     <div class="mut">Os primeiros 20 nomes pagos que ainda não foram usados (a fila não muda com o filtro de data). Copie a lista, cole no grupo dos Moradores oficiais e marque como usados.</div>
     <label class="troca">Episódio <input id="epVag" type="text" placeholder="Ex.: Ep. 6" maxlength="40" style="width:140px"></label>
@@ -388,6 +394,7 @@ async function carrega() {
     carregaAcessos();
     carregaRecuperar();
     carregaVagas();
+    carregaEp();
   } catch (e) {
     msg.textContent = e.message || 'Não deu para carregar os dados agora.'; $('#atualizado').textContent = 'Sem dados';
   } finally { $('#atualizado').classList.remove('carrega'); $('#bAtualizar').disabled = false; }
@@ -570,6 +577,23 @@ function abreEmail(p, jeito) {
   if (jeito === 'gmail') window.open(url, '_blank', 'noopener'); else location.href = url;
   abertoRec = p.email; desenhaRec();
 }
+// ---------- Episódio atual e vagas restantes (DEC-067) ----------
+function mostraEp(r) {
+  if (!r) { $('#epResumo').textContent = 'não carregou'; return; }
+  $('#epNome').value = r.episodio || ''; $('#epTam').value = r.tamanho; $('#epCom').value = r.comunidade;
+  $('#epResumo').textContent = `Restam ${r.restantes} no quiz (${r.fila} pagas na fila)`;
+}
+async function carregaEp() { try { const r = await rpc('painel_episodio', {}); mostraEp(r.ok ? await r.json() : null); } catch (e) { mostraEp(null); } }
+$('#epSalvar').onclick = async () => {
+  const m = $('#epMsg'), tam = parseInt($('#epTam').value, 10), com = parseInt($('#epCom').value, 10);
+  if (!(tam >= 1 && tam <= 100) || !(com >= 0 && com <= 100)) { m.className = 'msg erro'; m.textContent = 'Tamanho de 1 a 100 e comunidade de 0 a 100.'; return; }
+  try {
+    const r = await rpc('painel_episodio', { p_episodio: $('#epNome').value.trim(), p_tamanho: tam, p_comunidade: com });
+    if (!r.ok) throw new Error(String(r.status));
+    mostraEp(await r.json()); m.className = 'msg'; m.textContent = 'Salvo. O quiz já mostra o número novo.';
+  } catch (e) { m.className = 'msg erro'; m.textContent = 'Não deu para salvar agora. Tente de novo.'; }
+};
+
 // ---------- Vagas do quiz (DEC-059) ----------
 let vag = null;
 const dataBr = (d) => d ? new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }) : '';
@@ -637,7 +661,7 @@ $('#usaVag').onclick = async () => {
   try {
     const r = await rpc('painel_vaga_usar', { p_ids: f.map((v) => v.id), p_episodio: ep });
     if (!r.ok) throw new Error(String(r.status));
-    m.className = 'msg'; m.textContent = f.length + ' vagas marcadas em ' + ep + '.'; await carregaVagas();
+    m.className = 'msg'; m.textContent = f.length + ' vagas marcadas em ' + ep + '. Atualize o episódio atual em Vagas restantes.'; await carregaVagas(); carregaEp();
   } catch (e) { m.className = 'msg erro'; m.textContent = 'Não deu para salvar agora. Tente de novo.'; }
 };
 

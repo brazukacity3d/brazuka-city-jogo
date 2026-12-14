@@ -63,7 +63,7 @@ label.campo{display:grid;gap:6px;font-weight:800;font-size:14px;color:var(--aco2
 input[type=text]{font:700 18px var(--texto);padding:14px 14px;border-radius:14px;border:2px solid var(--creme-b);background:#fff;color:var(--tinta);width:100%;box-shadow:inset 0 2px 4px rgba(0,0,0,.08)}
 input[type=text]:focus{outline:0;border-color:var(--ouro2);box-shadow:0 0 0 4px rgba(248,184,16,.35)}
 .arroba{position:relative}.arroba span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:800;font-size:18px;color:var(--muted)}.arroba input{padding-left:34px}
-.dica{font-weight:500;font-size:13px;line-height:1.4;color:#6b5a2e}label.campo.ruim input,label.campo.ruim .arroba{border-color:#b3412c!important;box-shadow:0 0 0 3px rgba(179,65,44,.18)}.erro{color:#b3412c;font-weight:800;font-size:14px;min-height:1.2em;margin:0}
+.dica{font-weight:500;font-size:13px;line-height:1.4;color:#6b5a2e}label.campo.ruim input,label.campo.ruim .arroba{border-color:#b3412c!important;box-shadow:0 0 0 3px rgba(179,65,44,.18)}.contador{background:#fffbe8;border:2px solid var(--aco-b,#22374c);border-radius:18px;box-shadow:0 4px 0 var(--aco-b,#22374c);padding:12px 14px;text-align:left}.ct-topo{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;color:#22374c}.ct-vivo{background:#e7f6e1;color:#2c6b1f;border-radius:999px;padding:2px 10px;font-size:13px}.ct-vivo::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#2fa84f;margin-right:6px;vertical-align:1px;animation:pisca 1.4s infinite}@keyframes pisca{50%{opacity:.25}}.ct-barra{height:12px;border-radius:999px;background:#e6d9a8;margin:10px 0 2px;overflow:hidden}.ct-barra i{display:block;height:100%;background:linear-gradient(90deg,#f8e444,#f8b810);transition:width .6s}.erro{color:#b3412c;font-weight:800;font-size:14px;min-height:1.2em;margin:0}
 .placa{position:relative;margin:4px auto 0;width:100%;padding:16px 18px;border-radius:18px;text-align:center;color:#fff;border:2px solid var(--aco-b);background:linear-gradient(180deg,var(--aco1),var(--aco2));box-shadow:0 5px 0 var(--aco-b),0 12px 22px rgba(0,0,0,.3),inset 0 3px 0 rgba(255,255,255,.3)}
 .placa small{display:block;font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#dbe7f2}
 .placa b{display:block;font-family:var(--display);font-size:26px;line-height:1.15;text-shadow:0 2px 0 var(--aco-b);word-break:break-word}
@@ -172,6 +172,7 @@ body.com-previa .app{padding-top:calc(env(safe-area-inset-top) + 30px)}
 
     <section class="tela" data-tela="morador3" data-prog="70">
       <h2><span id="oiNome">Boa</span>! Escolha como entrar no episódio</h2>
+      <div class="contador" id="contador" hidden aria-live="polite"><div class="ct-topo"><b id="ctTexto"></b><span class="ct-vivo">ao vivo</span></div><div class="ct-barra"><i id="ctBarra"></i></div></div>
       <button class="oferta" type="button" data-ir="gratis"><div class="topo"><b>Caminho da comunidade</b><span class="gratis">Grátis</span></div><p>Entre na comunidade do WhatsApp, participe das lives e engaje nos vídeos. Todos os dias escolhemos nomes para os próximos episódios.</p><span class="ir">Quero tentar pela comunidade ›</span></button>
       <button class="oferta ouro" type="button" data-ir="vaga"><span class="selo">Sem esperar a escolha</span><div class="topo"><b>Vaga garantida</b><span class="preco">R$ 4,90</span></div><p>Seu nome narrado e o seu @ na tela já no próximo episódio oficial.</p><span class="ir">Garantir a minha vaga ›</span></button>
     </section>
@@ -287,8 +288,19 @@ $('#continuarNome').onclick = () => {
   marca('#nome', !m1); marca('#arroba', !m2);
   if (m1 || m2) { e.textContent = m1 || m2; (m1 ? $('#nome') : $('#arroba')).focus(); return; }
   const n = $('#nome').value.trim().replace(/\s+/g, ' '), a = limpaArroba($('#arroba').value);
-  e.textContent = ''; dados.nome = n; dados.arroba = a; segue('morador3');
+  e.textContent = ''; dados.nome = n; dados.arroba = a; contaVagas(); segue('morador3');
 };
+// DEC-067: vagas restantes de verdade (tamanho do episódio − pagas na fila − nomes da comunidade), atualizadas a cada 15 s
+async function contaVagas() {
+  try {
+    const r = await chama({ acao: 'restantes' }), n = Number(r.restantes) || 0, box = $('#contador');
+    if (!n || r.erro) { box.hidden = true; return; }
+    $('#ctTexto').textContent = `Resta${n === 1 ? '' : 'm'} ${n} vaga${n === 1 ? '' : 's'}${r.episodio ? ' no ' + r.episodio : ' no próximo episódio'}`;
+    const t = Number(r.tamanho) || 20; $('#ctBarra').style.width = Math.max(8, Math.round((t - Math.min(n, t)) / t * 100)) + '%';
+    box.hidden = false;
+  } catch (_) { $('#contador').hidden = true; }
+}
+setInterval(() => { if (document.querySelector('[data-tela=morador3].on')) contaVagas(); }, 15000);
 $('#aceite').onchange = () => { $('#gerarPix').disabled = !$('#aceite').checked; };
 
 // Pix (na prévia é de mentira: o código e o QR são só ilustração)
