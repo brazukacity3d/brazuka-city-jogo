@@ -858,6 +858,51 @@ body.cartoon .pills .conta-chip:active{transform:translateY(3px);box-shadow:0 1p
 .nov-ic{flex:none;width:30px;height:30px;border-radius:10px;background:#ffd24a;color:#2b2410;display:grid;place-items:center}
 .nov-ic svg{width:18px;height:18px}
 #novidades[hidden]{display:none}
+/* pedido do dono (15/12): tela de novo nível no centro */
+#nivelUp{position:fixed;inset:0;z-index:71;display:grid;place-items:center;padding:16px max(16px,env(safe-area-inset-right,0px));background:rgba(12,22,18,.66);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);overflow:hidden}
+#nivelUp[hidden]{display:none}
+.nu-card{position:relative;box-sizing:border-box;width:min(460px,100%);max-height:calc(100% - 12px);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--panel-solid);border-radius:24px;box-shadow:var(--shadow);padding:44px 20px 16px;margin-top:30px;animation:nuEntra .55s cubic-bezier(.2,.9,.3,1.25)}
+.nu-card>*{flex:none}
+.nu-cab,.nu-corpo{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;min-height:0}
+.nu-corpo{flex:1 1 auto!important}
+.nu-cab>*,.nu-corpo>*{flex:none}
+.nu-selo{position:absolute;top:-38px;left:50%;transform:translateX(-50%);width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe98a,var(--ouro1,#f2c230) 55%,var(--ouro2,#d99a12));border:var(--bw,2px) solid #8a5a07;box-shadow:0 6px 18px rgba(0,0,0,.3),inset 0 -4px 0 rgba(0,0,0,.12);display:grid;place-items:center;animation:nuSelo 1.6s ease-in-out .5s infinite alternate}
+.nu-selo b{font-family:var(--display);font-weight:800;font-size:34px;color:#4a2f04;line-height:1}
+.nu-card h2{margin:0;font-family:var(--display);font-weight:800;font-size:28px;line-height:1.08}
+.nu-sub{margin:0;font-size:15px;color:var(--muted);line-height:1.35}
+.nu-sub b{color:var(--ink,#1d2b24)}
+.nu-presente{display:inline-flex;align-items:center;gap:6px;background:#e9f6df;color:#2f5f2c;border:var(--bw,2px) solid #9cc98a;border-radius:999px;padding:5px 14px;font-weight:800;font-size:14px}
+.nu-presente:empty{display:none}
+.nu-h3{margin:6px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.nu-itens{flex:1 1 auto!important;min-height:0;overflow:auto;width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:2px}
+.nu-item{display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(255,255,255,.55);border:var(--bw,2px) solid rgba(0,0,0,.08);border-radius:14px;padding:6px 4px;opacity:0;animation:nuItem .4s ease-out forwards}
+.nu-item img{width:54px;height:54px;object-fit:contain}
+.nu-item span{font-size:11px;font-weight:700;line-height:1.15;height:2.3em;overflow:hidden;display:flex;align-items:center}
+.nu-mais{display:grid;place-items:center;font-weight:800;color:var(--muted);font-size:14px}
+.nu-prox{width:100%;box-sizing:border-box;text-align:left;background:rgba(0,0,0,.045);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--muted)}
+.nu-prox:empty{display:none}
+.nu-prox b{color:var(--ink,#1d2b24)}
+.nu-prox .nu-req{display:flex;align-items:center;gap:8px;margin-top:6px}
+.nu-prox .nu-req i{flex:1;height:8px;border-radius:9px;background:rgba(0,0,0,.1);overflow:hidden;position:relative}
+.nu-prox .nu-req i u{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#7fc46b,#4f8a45);border-radius:9px}
+.nu-prox .nu-req small{flex:none;min-width:150px;font-weight:700}
+.nu-prox .nu-trava{margin-top:7px;display:flex;align-items:center;gap:6px;font-weight:700;color:#8a6a1a}
+.nu-prox .nu-trava [data-i] svg{width:15px;height:15px}
+.nu-botoes{display:flex;gap:8px;width:100%;margin-top:4px}
+.nu-botoes .btn{flex:1}.nu-botoes .big{flex:2;margin:0;min-height:0;padding:12px 14px;font-size:17px}
+.nu-confete{position:absolute;inset:0;pointer-events:none}
+.nu-confete i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:nuCai linear forwards}
+@keyframes nuEntra{from{opacity:0;transform:scale(.7) translateY(30px)}to{opacity:1;transform:none}}
+@keyframes nuSelo{from{transform:translateX(-50%) rotate(-6deg) scale(1)}to{transform:translateX(-50%) rotate(6deg) scale(1.06)}}
+@keyframes nuItem{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes nuCai{to{transform:translateY(110vh) rotate(720deg)}}
+@media (max-width:600px),(max-height:520px){.nu-card{padding:38px 14px 12px;border-radius:20px;gap:6px}.nu-card h2{font-size:22px}.nu-sub{font-size:13px}.nu-selo{width:62px;height:62px;top:-31px}.nu-selo b{font-size:28px}.nu-itens{gap:6px}.nu-item img{width:42px;height:42px}.nu-item span{font-size:10px}}
+/* celular deitado: cabeçalho à esquerda, liberados, próximo nível e botões à direita */
+@media (max-height:520px){#nivelUp{padding:10px max(14px,env(safe-area-inset-right,0px))}.nu-card{flex-direction:row;align-items:stretch;width:min(720px,100%);max-height:calc(100% - 4px);margin-top:0;padding:14px 14px 12px;gap:14px}
+  .nu-cab{width:34%;justify-content:center;gap:6px}.nu-selo{position:static;transform:none;width:58px;height:58px;animation:none}.nu-selo b{font-size:26px}
+  .nu-corpo{align-items:stretch;gap:6px}.nu-h3{margin:0;text-align:left}.nu-itens{grid-template-columns:repeat(4,1fr);gap:5px}.nu-item{padding:3px 2px;gap:1px;border-radius:10px}.nu-item img{width:34px;height:34px}.nu-item span{font-size:9.5px}
+  .nu-prox{padding:7px 10px;font-size:11.5px}.nu-prox .nu-req{margin-top:3px}.nu-prox .nu-req small{min-width:128px}.nu-botoes .big{padding:9px 12px;font-size:15px}.nu-presente{font-size:12px;padding:4px 10px}}
+@media (prefers-reduced-motion:reduce){.nu-card,.nu-selo,.nu-item,.nu-confete i{animation:none!important;opacity:1}}
 /* mobile: o cartão de novidades não encosta nas laterais */
 @media (max-width:600px){#novidades{padding:20px 30px!important;box-sizing:border-box}.nov-card{box-sizing:border-box;width:100%;max-width:340px;padding:18px 16px 14px;border-radius:20px}.nov-card h2{font-size:22px}.nov-lista li{font-size:13px}.nov-ic{width:26px;height:26px}.nov-ic svg{width:16px;height:16px}}
 
@@ -1069,6 +1114,25 @@ body.cartoon .pills .conta-chip:active{transform:translateY(3px);box-shadow:0 1p
     <button class="girar-fica" id="tutNo">Já sei jogar</button>
   </div>
 </div>
+<!-- pedido do dono (15/12): tela de novo nível no centro, com o que liberou e o próximo nível -->
+<div id="nivelUp" hidden role="dialog" aria-modal="true" aria-labelledby="nuT">
+  <div class="nu-confete" aria-hidden="true"></div>
+  <div class="nu-card">
+    <div class="nu-cab">
+      <div class="nu-selo" aria-hidden="true"><b id="nuNum">4</b></div>
+      <span class="eyebrow" id="nuNivel">Nível 4 de 10</span>
+      <h2 id="nuT">Parabéns!</h2>
+      <p class="nu-sub" id="nuSub"></p>
+      <div class="nu-presente" id="nuPresente"></div>
+    </div>
+    <div class="nu-corpo">
+      <h3 class="nu-h3">Liberado agora</h3>
+      <div class="nu-itens" id="nuItens"></div>
+      <div class="nu-prox" id="nuProx"></div>
+      <div class="nu-botoes"><button class="btn" id="nuFecha">Continuar</button><button class="big primary" id="nuVer"><b>Ver o que liberou</b></button></div>
+    </div>
+  </div>
+</div>
 <div id="novidades" hidden role="dialog" aria-modal="true" aria-labelledby="novT">
   <div class="nov-card">
     <span class="eyebrow" id="novV">Atualização</span>
@@ -1105,7 +1169,7 @@ body.cartoon .pills .conta-chip:active{transform:translateY(3px);box-shadow:0 1p
 </div>
 <script>document.body.classList.add('cartoon')</script>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.44.1"};</script>
+<script>window.__BUILD_DEMO={versao:"0.44.2"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -1326,6 +1390,8 @@ const SFX={
   coin(){if(!this.ok())return;const n=performance.now();if(n-lastCoin<120)return;lastCoin=n;tone('triangle',1318,0,.09,.07);tone('triangle',1760,0,.16,.07,.08)},
   harvest(){if(!this.ok())return;[784,988,1175].forEach((f,k)=>tone('triangle',f,0,.18,.06,k*.07))},
   family(){if(!this.ok())return;[659,880].forEach((f,k)=>tone('sine',f,0,.3,.05,k*.12))},
+  // tela de novo nível: fanfarra curta subindo
+  nivel(){if(!this.ok())return;[523,659,784,1047].forEach((f,k)=>tone('triangle',f,0,k===3?.5:.2,.06,k*.11));tone('sine',1568,0,.4,.03,.5)},
   error(){if(!this.ok())return;tone('square',180,150,.09,.04);tone('square',150,120,.12,.04,.11)}
 };
 function chirp(){const c=AU.ctx;let t=c.currentTime+.05;const base=2100+Math.random()*1900;const n=2+Math.floor(Math.random()*4);const pan=c.createStereoPanner?c.createStereoPanner():null;if(pan){pan.pan.value=Math.random()*1.6-.8;pan.connect(AU.amb)}
@@ -6600,7 +6666,7 @@ function doUpgrade(i){const u=upgradeOf(i);if(!u||!u.ok){if(game.active&&u&&SFX.
   if(game.active){SFX.build&&SFX.build();toast(`${ITEMS[u.to].name}: obra pronta! ${gn.now}`);updateHud()}return true}
 
 // chamado a cada ciclo de economia (08-simulacao.js)
-function progressTick(st){if(!W)return;W.metas=W.metas||[];
+function progressTick(st){if(!W)return;W.metas=W.metas||[];const k0=W.title|0;
   W._energyOkCycles=st.use<=st.gen?(W._energyOkCycles|0)+1:0;
   for(let k=0;k<=(W.title|0);k++)for(const g of GOALS[k]||[])if(!W.metas.includes(g.id)&&g.ok(st)){W.metas.push(g.id);const v=Math.round(g.premio*modeOf().renda);W.money+=v;
     news(`Meta cumprida: ${g.txt}. Prêmio de ${brl(v)}.`);if(game.active&&typeof richToast==='function')toast(`Meta cumprida: ${g.txt} (+${brl(v)})`)}
@@ -6608,8 +6674,9 @@ function progressTick(st){if(!W)return;W.metas=W.metas||[];
       // DEC-038: hora da cidade em que cada título foi alcançado (a corrida "Mais rápida" do ranking usa isto)
       W.tituloEm=W.tituloEm||{};if(W.tituloEm[k]==null)W.tituloEm[k]=Math.round(W.hours*10)/10;const v=Math.round(t.presente*modeOf().renda);W.money+=v;
       news(`${W.name} agora é ${t.nome}! A prefeitura deu um presente de ${brl(v)} e novas construções foram liberadas.`);
-      if(game.active){toast(`${W.name} agora é ${t.nome}! Novas construções liberadas.`);if(SFX.family)SFX.family()}}else break}
-  if(up&&game.active){renderItems();updateHud()}}
+      if(game.active&&!(typeof nivelPodeMostrar==='function'&&nivelPodeMostrar())){toast(`${W.name} agora é ${t.nome}! Novas construções liberadas.`);if(SFX.family)SFX.family()}}else break}
+  // pedido do dono (15/12): a subida de nível abre a tela no centro (com o que liberou e o próximo nível) em vez do aviso embaixo
+  if(up&&game.active){renderItems();updateHud();if(typeof nivelPodeMostrar==='function'&&nivelPodeMostrar())nivelMostra(k0,W.title|0)}}
 
 /* ---- js/08c-obras.js ---- */
 'use strict';
@@ -7260,6 +7327,33 @@ function novidadesMostra(forca){const el=$('#novidades');if(!el||(!forca&&window
   $('#novV').textContent='Atualização '+NOVIDADES.v;$('#novT').textContent=NOVIDADES.titulo;
   $('#novLista').innerHTML=NOVIDADES.itens.map(([ic,tx])=>`<li><span class="nov-ic"><span data-i="${ic}"></span></span><span>${tx}</span></li>`).join('');
   paintIcons($('#novLista'));el.hidden=false}
+// pedido do dono (15/12): tela de novo nível no centro. de = título de antes, k = título novo (subiu mais de um de vez: junta o que liberou)
+function nivelPodeMostrar(){return !!$('#nivelUp')&&!(typeof tut!=='undefined'&&tut.on)&&window.__RV_NIVEL!=='off'}
+function nivelLiberou(de,k){const out=[];for(let j=de+1;j<=k;j++)for(const id of TITLES[j].lib.split(' ')){const d=ITEMS[id];if(d&&!d.evento&&!out.includes(id))out.push(id)}return out}
+function nivelMostra(de,k){const el=$('#nivelUp'),t=TITLES[k];if(!el||!t)return;
+  $('#nuNum').textContent=k+1;$('#nuNivel').textContent=`Nível ${k+1} de ${TITLES.length}`;
+  $('#nuT').textContent='Parabéns!';$('#nuSub').innerHTML=`<b>${esc(W.name||'Sua cidade')}</b> agora é <b>${esc(t.nome)}</b>.`;
+  let pres=0;for(let j=de+1;j<=k;j++)pres+=Math.round(TITLES[j].presente*modeOf().renda);
+  $('#nuPresente').textContent=pres>0?`+${brl(pres)} de presente da prefeitura`:'';
+  const ids=nivelLiberou(de,k),MAX=8,ver=ids.slice(0,ids.length>MAX?MAX-1:MAX);
+  $('#nuItens').innerHTML=ver.map((id,n)=>`<div class="nu-item" style="animation-delay:${.35+n*.06}s">${THUMBS[id]?`<img src="${THUMBS[id]}" alt="">`:''}<span>${esc(ITEMS[id].name)}</span></div>`).join('')+(ids.length>ver.length?`<div class="nu-item nu-mais" style="animation-delay:${.35+ver.length*.06}s">+${ids.length-ver.length}<span>na bandeja</span></div>`:'');
+  const nx=TITLES[k+1],n=titleNeed(k+1),st=W.stats||{};
+  if(!nx)$('#nuProx').innerHTML='<b>Você chegou ao último nível!</b> A cidade é uma Mega Brazuka. Agora é crescer sem limite.';
+  else{const req=(nome,atual,alvo,txt)=>`<div class="nu-req"><small>${txt}</small><i><u style="width:${Math.min(100,Math.round(100*atual/Math.max(1,alvo)))}%"></u></i></div>`;
+    let h=`Próximo nível: <b>${esc(nx.nome)}</b>`+req('pop',st.pop|0,n.pop,`${fmt(Math.min(st.pop|0,n.pop))} de ${fmt(n.pop)} moradores`);
+    if(n.feliz)h+=req('feliz',st.happy|0,n.feliz,`${Math.min(st.happy|0,n.feliz)}% de ${n.feliz}% de felicidade`);
+    if(n.marco)h+=`<div class="nu-req"><small>Construir: ${esc(ITEMS[n.marco]?ITEMS[n.marco].name:n.marco)}</small></div>`;
+    if(typeof demoAtiva==='function'&&demoAtiva()&&n.pop>DEMO.pop)h+=`<div class="nu-trava"><span data-i="lock"></span>${esc(nx.nome)} faz parte do jogo completo.</div>`;
+    $('#nuProx').innerHTML=h}
+  paintIcons(el);
+  // confete
+  const cf=el.querySelector('.nu-confete'),cores=['#f2c230','#4f8a45','#3b82c4','#e2574c','#ffffff','#f29f30'];cf.innerHTML='';
+  for(let q=0;q<46;q++){const i=document.createElement('i');i.style.left=(Math.random()*100)+'%';i.style.background=cores[q%cores.length];i.style.animationDuration=(1.8+Math.random()*1.8)+'s';i.style.animationDelay=(Math.random()*.6)+'s';i.style.transform=`rotate(${Math.random()*180}deg)`;cf.appendChild(i)}
+  el.dataset.cat=ids.length?ITEMS[ids[0]].cat:'';el.hidden=false;if(SFX.nivel)SFX.nivel();else if(SFX.family)SFX.family()}
+function nivelFecha(){$('#nivelUp').hidden=true}
+$('#nuFecha').onclick=()=>{SFX.click();nivelFecha()};
+$('#nuVer').onclick=()=>{SFX.click();const c=$('#nivelUp').dataset.cat;nivelFecha();if(c){game.cat=c;if(prefs.trayMin)setTrayMin(false);renderTabs();renderItems()}};
+$('#nivelUp').addEventListener('click',e=>{if(e.target.id==='nivelUp'){nivelFecha()}});
 function novidadesFecha(){$('#novidades').hidden=true;try{localStorage.setItem('rv:novi',NOVIDADES.v)}catch(e){}}
 $('#novOk').onclick=()=>{SFX.click();novidadesFecha()};
 function toast(msg,bad){const t=$('#toast'),s=$('#toastText');
@@ -8273,7 +8367,7 @@ if(navigator.webdriver||/[?&]teste\b/.test(location.search)){
     placeAt,removeAt,cloudMat,updateHud,toast,SUN,SEASON,weatherNow,realSunEl,sunPos,brasilia,flushPaint,flushTerra,modelCache,objs,cars,boats,animals,orbitBy,tileSd,terrainHeightAt,
     camera,pickUp,dropAt,cancelCarry,rotateTool,previewAt,setTool,ghostRoot,arrow,toolV,keyFor,variantOf,canMoveTo,get reach(){return reach},
     renderer,tufts,PREV_MAX,TUFT_MAX,modelKey,SEASONS,seasonOf,brasiliaAt,clockText,dateText,isNight,genAt,prefs,updateLighting,resetNorth,EL_DEF,
-    get ships(){return ships},setClock(ms){clockOverride=ms;_bCache=null;_rsT=-1e12;refreshSeason();checkSeasonVisuals();if(typeof checkEventos==='function'&&W)checkEventos();updateLighting(.016,0)},setWeather(k){weatherForce=k},popMoney,audioInit,THUMBS,ORDER,canPlace,planFor,applyBuild,hasRoadAccess,pops,prevMesh,musicTick,scheduleStep,buildMusicChain,news,cityIssues,checkIssues,doIssueAction,setTrayMin,get issuesNow(){return issuesNow},setIssueToasts(v){issueToastsOn=v},richToast,wpos,sun,machines,ducks,capys,butterflies,planes,harvestMachine,spawnDucks,spawnCapys,spawnButterflies,computeCropBonus,cropGrow,cropVal,industryRate,cityBoost,spinnersY,beams,CATS,computeStats,near,anchorOf,fpTiles,fitAt,isMulti,sizeOf,fixFootprints,buildLot,QROT,trains,barriers,closedX,airPlanes,ships,isRail,railInfo,railMask,railLink,stationTrack,lotTile,stationLinked,stationOnLoop,railFlowReverse,pathPoint,updateTransporte,manageTransport,forceAirplane,forceShip,portDock,cityIssues,fpSide,CATS,updateCars,cityBoost,trainReverse,placeTrain,trainCarS,trainRitmo,TRAIN_LEN,TRAIN_W:.28,trainCarModel,peds,personModel,ROLES,waterTopMat,spawnCar,spawnParked,newTrip,lotSlots,lotTargets,carRoute,slotCar,lotBusy,frontRoad,carModel,updateAnimals,spawnPed,pedSpawnSpots,managePeds,updatePeds,updatePessoas,updateSignals,carLight,walkOk,isJunction,isSignal,signalLamps,pedCrossing,pedRoute,get sigT(){return sigT},sigSet,redLeft,onWalk,checkIssues,tryVisit,lotSeats,seatsTaken,bridgeProfile,vaoLivre,altNavio,bridgeRuns,bridgeH,bridgePart,deckLift,lowBridge,shipPath,shipChannel,shipLine,waterShore,wxSlot,WX_SLOT,spawnMudanca,cityEntrance,arrivalInfo,upgradeOf,doUpgrade,UPGRADE,nearPop,fpCenter,brazukaLogoMat,metroNear,arrivalsPerCycle,openObra,spawnEsp,manageEmergencia,animalGap,ANIMAL_SHAPE,sitPose,bench,mulberry,tube,addGente,chicken,personModel,cow,horse,sheep,ZOO_MAKE,roadModel,planeModel,duckModel,shipModel,winMat,lampMat,tailMat,ESP,hasSlots,upgradeGain,brl,genAt,face,set sigT(v){sigT=v},refreshObj,forcePlane,EVT,eventoDe,checkEventos,NUVEM,CONTA,DEMO,PACOTE,baixarPacote,lerJogador,MEGA,MOV,movers,updateMovers,pickCarType,pistaPos,paresTele,estacoesTele,temLuxo,iateModel,PORTOS,portDock,updateShips,SC,SONS,somCidadeTick,scToca,SOM_DE,syncDica,plantacaoDe,rotaPlantacao,buildFor,nivela,lajeDe,CHAO_LOTE,buildEntry,instantiate,ICONES,icone,demoAtiva,demoCheia,nuvemOk,lerRetornoLogin,abrirConta,guardarNaNuvem,marcaCompleto,renderPillConta,setEvento,evtOff,updateEventos,luzMats,blocos,fantasiaDe,caipiraDe,fatorDiaria,scene,objs,pascoaDia,fogos,updateVidaNova,cityList,saveCitySlot,deleteCity,loadCity,migrateCities,cityKey,newWorld,genWorld,WORLDS,WORLD_ORDER,weatherSeen,get booted(){return RV.booted},get fatal(){return RV.fatal},
+    get ships(){return ships},setClock(ms){clockOverride=ms;_bCache=null;_rsT=-1e12;refreshSeason();checkSeasonVisuals();if(typeof checkEventos==='function'&&W)checkEventos();updateLighting(.016,0)},setWeather(k){weatherForce=k},popMoney,audioInit,THUMBS,ORDER,canPlace,planFor,applyBuild,hasRoadAccess,pops,prevMesh,musicTick,scheduleStep,buildMusicChain,news,cityIssues,checkIssues,doIssueAction,setTrayMin,get issuesNow(){return issuesNow},setIssueToasts(v){issueToastsOn=v},richToast,wpos,sun,machines,ducks,capys,butterflies,planes,harvestMachine,spawnDucks,spawnCapys,spawnButterflies,computeCropBonus,cropGrow,cropVal,industryRate,cityBoost,spinnersY,beams,CATS,computeStats,near,anchorOf,fpTiles,fitAt,isMulti,sizeOf,fixFootprints,buildLot,QROT,trains,barriers,closedX,airPlanes,ships,isRail,railInfo,railMask,railLink,stationTrack,lotTile,stationLinked,stationOnLoop,railFlowReverse,pathPoint,updateTransporte,manageTransport,forceAirplane,forceShip,portDock,cityIssues,fpSide,CATS,updateCars,cityBoost,trainReverse,placeTrain,trainCarS,trainRitmo,TRAIN_LEN,TRAIN_W:.28,trainCarModel,peds,personModel,ROLES,waterTopMat,spawnCar,spawnParked,newTrip,lotSlots,lotTargets,carRoute,slotCar,lotBusy,frontRoad,carModel,updateAnimals,spawnPed,pedSpawnSpots,managePeds,updatePeds,updatePessoas,updateSignals,carLight,walkOk,isJunction,isSignal,signalLamps,pedCrossing,pedRoute,get sigT(){return sigT},sigSet,redLeft,onWalk,checkIssues,tryVisit,lotSeats,seatsTaken,bridgeProfile,vaoLivre,nivelMostra,nivelFecha,altNavio,bridgeRuns,bridgeH,bridgePart,deckLift,lowBridge,shipPath,shipChannel,shipLine,waterShore,wxSlot,WX_SLOT,spawnMudanca,cityEntrance,arrivalInfo,upgradeOf,doUpgrade,UPGRADE,nearPop,fpCenter,brazukaLogoMat,metroNear,arrivalsPerCycle,openObra,spawnEsp,manageEmergencia,animalGap,ANIMAL_SHAPE,sitPose,bench,mulberry,tube,addGente,chicken,personModel,cow,horse,sheep,ZOO_MAKE,roadModel,planeModel,duckModel,shipModel,winMat,lampMat,tailMat,ESP,hasSlots,upgradeGain,brl,genAt,face,set sigT(v){sigT=v},refreshObj,forcePlane,EVT,eventoDe,checkEventos,NUVEM,CONTA,DEMO,PACOTE,baixarPacote,lerJogador,MEGA,MOV,movers,updateMovers,pickCarType,pistaPos,paresTele,estacoesTele,temLuxo,iateModel,PORTOS,portDock,updateShips,SC,SONS,somCidadeTick,scToca,SOM_DE,syncDica,plantacaoDe,rotaPlantacao,buildFor,nivela,lajeDe,CHAO_LOTE,buildEntry,instantiate,ICONES,icone,demoAtiva,demoCheia,nuvemOk,lerRetornoLogin,abrirConta,guardarNaNuvem,marcaCompleto,renderPillConta,setEvento,evtOff,updateEventos,luzMats,blocos,fantasiaDe,caipiraDe,fatorDiaria,scene,objs,pascoaDia,fogos,updateVidaNova,cityList,saveCitySlot,deleteCity,loadCity,migrateCities,cityKey,newWorld,genWorld,WORLDS,WORLD_ORDER,weatherSeen,get booted(){return RV.booted},get fatal(){return RV.fatal},
     obras:{tempoObra,construtoresMax,construtoresUsados,obrasLista,obraIniciar,obraAvanca,obraFila,obraTick,obraHud,emObra,obraProg},
     ECON,MODES,TITLES,GOALS,TIER,unlocked,tierOf,titleForPop,titleNeed,marcoOk,fatorCidadeGrande,arrivalsPerCycle,progressTick,priceOf,modeOf,lockText,
     groundAt,get landSel(){return landSel},closePanel,OFF,START,BLK,NBK,I0,LAND,owned,blockOf,startOwn,buyLand,landPrice,landState,landInfo,landRing,refreshLand,openLand,landSigns,landVeil,ownedBounds,genOuter,
