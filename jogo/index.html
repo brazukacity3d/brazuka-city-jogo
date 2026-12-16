@@ -1105,7 +1105,7 @@ body.cartoon .pills .conta-chip:active{transform:translateY(3px);box-shadow:0 1p
 </div>
 <script>document.body.classList.add('cartoon')</script>
 <script src="three.min.js"></script>
-<script>window.__BUILD_DEMO={versao:"0.43.1"};</script>
+<script>window.__BUILD_DEMO={versao:"0.44.1"};</script>
 <script>
 (function(){
 /* ---- js/00-utilidades.js ---- */
@@ -1838,7 +1838,12 @@ def('igreja',{cat:'monumentos',name:'Capela',cost:1500,happy:6,daily:40,desc:'Ca
     B(g,.12,.12,.02,'#2b2b2b',0,.6,.39);S(g,.05,'#c9a24a',0,.6,.37);hip(g,.32,.28,.24,'#b5674b',0,.81,.26);C(g,.02,.14,.02,'#d9b45a',0,1.05,.26);B(g,.08,.018,.018,'#d9b45a',0,1.13,.26);
     bush(g,r,-.28,.34,.7,3);bush(g,r,.28,.34,.7,3);return g}});
 def('relogio',{cat:'monumentos',name:'Torre do relógio',cost:1200,happy:5,daily:30,desc:'Marca a hora certa de Brasília. Um cartão-postal da cidade.',
-  make:pagoMake('relogio')});
+  make(r){const g=new THREE.Group();C(g,.9,.012,.9,'#ddd4c2');RB(g,.46,.12,.46,PAL.stone,0,0,0,.02);RB(g,.32,1.04,.32,'#e8dcc6',0,.12,0,.02);
+    for(const y of[.4,.7])RB(g,.34,.025,.34,'#cbbd9f',0,y,0,.006);RB(g,.38,.05,.38,'#cbbd9f',0,1.16,0,.01);
+    for(let k=0;k<4;k++){const ry=k*Math.PI/2;const f=new THREE.Group();f.rotation.y=ry;g.add(f);const d=C(f,.22,.012,.22,'#fffaf0',0,.95,.163);d.rotation.x=Math.PI/2;
+      ring(f,.11,.012,'#5f6f7a',0,.95,.168,false);
+      for(const[hand,len,w]of[['h',.06,.014],['m',.09,.009]]){const h=new THREE.Group();h.position.set(0,.95,.175);h.userData.dyn=1;h.userData.hand=hand;B(h,w,len,.006,'#2b2b2b',0,0,0);f.add(h)}}
+    hip(g,.4,.4,.36,'#5f6f7a',0,1.21,0);C(g,.012,.14,.012,'#d9b45a',0,1.55,0);door(g,0,.163,'#5a4030',.1,.18);return g}});
 def('estatua',{cat:'monumentos',name:'Estátua do fundador',cost:600,happy:4,daily:15,desc:'Homenagem a quem fundou o vale.',
   make(r){const g=new THREE.Group();C(g,.86,.014,.86,'#ddd4c2');for(let k=0;k<2;k++)RB(g,.4-k*.08,.04,.4-k*.08,'#cfc6b4',0,.014+k*.04,0,.008);
     RB(g,.22,.28,.22,'#cfc6b4',0,.094,0,.012);RB(g,.12,.06,.012,'#c9a24a',0,.2,.116,.004);const br=pick(r,['#7e6a4a','#6f8f7d']);
@@ -2052,20 +2057,27 @@ def('reciclagem',{cat:'industria',name:'Usina de reciclagem',cost:900,energy:3,u
    usina (90) → termelétrica grande (300) → usina nuclear (1.000, sem fumaça); painéis (28) → usina solar grande (80); turbina (18) → aerogerador (50).
    A melhoria fica no mesmo terreno (botão Melhorar) e cada degrau gera mais por real gasto e por real de manutenção. */
 // torre de resfriamento (a que solta vapor) e chaminé alta com faixas vermelhas e brancas
-/* coolTower: no pacote do jogo completo */
-/* stackRW: no pacote do jogo completo */
+function coolTower(g,x,z,w,h,k=2){part(G.taper,'#d8d6d0',w,h,w,x,.02,z,g);C(g,w*.7,.04,w*.7,'#c4c2bc',x,h-.02,z);const m=new THREE.Object3D();m.position.set(x,h+.06,z);m.userData.dyn=1;m.userData.chimney=k;g.add(m)}
+function stackRW(g,x,z,h,k=2){C(g,.06,h,.06,'#ecebe6',x,.02,z);for(let j=0;j<3;j++)C(g,.064,h*.09,.064,'#c9473a',x,.02+h*(.42+j*.2),z);const m=new THREE.Object3D();m.position.set(x,h+.06,z);m.userData.dyn=1;m.userData.chimney=k;g.add(m)}
 // subestação: transformadores, pórtico e isoladores (toda usina tem uma ao lado)
-/* subestacao: no pacote do jogo completo */
+function subestacao(g,x,z,n=3){RB(g,.1+n*.09,.012,.2,'#9aa0a0',x,.02,z,.004);for(let k=0;k<n;k++){const xx=x-(n-1)*.045+k*.09;RB(g,.06,.07,.07,'#7f8a90',xx,.03,z+.04,.008);for(const s of[-1,1])C(g,.01,.04,.01,'#e9e4da',xx+s*.015,.1,z+.04)}
+  for(const s of[-1,1])C(g,.014,.26,.014,'#5d6266',x+s*(n*.045+.02),.02,z-.06);CX(g,n*.09+.06,.007,'#5d6266',x,.27,z-.06,'x');for(let k=0;k<n;k++)C(g,.012,.05,.012,'#e9e4da',x-(n-1)*.045+k*.09,.22,z-.06)}
 def('usina',{cat:'industria',name:'Usina termelétrica',cost:3200,gen:90,upkeep:45,poll:4,desc:'Gera 90 de energia, dia e noite, queimando gás. Muita fumaça: construa longe das casas (incomoda até 4 lotes). Custa R$ 45 por dia. Pode ser melhorada.',
-  make:pagoMake('usina')});
+  make(r){const g=new THREE.Group();RB(g,.96,.02,.96,'#b9b6ae',0,0,0,.006);
+    coolTower(g,-.22,-.22,.34,.62);coolTower(g,.16,-.26,.34,.62);
+    RB(g,.46,.24,.28,'#8d969c',.0,.02,.22,.01);RB(g,.48,.03,.3,'#6a7478',.0,.26,.22,.006);for(const x of[-.14,0,.14])win(g,.08,.07,x,.1,.365);B(g,.1,.14,.012,'#4f5a5e',.17,.02,.362);stackRW(g,.36,.14,.7);
+    subestacao(g,-.33,.34,2);CX(g,.16,.04,'#e9e4da',.4,.06,-.02,'z');return g}});
 def('usina_grande',{cat:'industria',name:'Termelétrica grande',cost:9000,gen:300,upkeep:120,poll:4,desc:'Três turbinas a gás: 300 de energia, dia e noite. Vale por mais de três usinas no mesmo terreno. Muita fumaça (incomoda até 4 lotes). Custa R$ 120 por dia. Pode virar usina nuclear.',
   make:pagoMake('usina_grande')});
 def('usina_nuclear',{cat:'industria',name:'Usina nuclear',cost:32000,gen:1000,upkeep:300,desc:'Dois reatores, como em Angra dos Reis: 1.000 de energia, dia e noite, sem fumaça (só vapor d\'água). Abastece uma capital inteira. Custa R$ 300 por dia.',
   make:pagoMake('usina_nuclear')});
 def('solar_grande',{cat:'servicos',name:'Usina solar grande',cost:1700,gen:130,sun:1,desc:'Painéis de alto rendimento que acompanham o sol: até 130 de energia no mesmo terreno de 2×2. Como os painéis comuns, não gera à noite.',
-  make:pagoMake('solar_grande')});
+  make(r){return solarLot(r,1,1,1)}});
 def('turbina_grande',{cat:'servicos',name:'Aerogerador grande',cost:1500,gen:50,wind:1,desc:'Torre de 100 metros como as dos parques eólicos do Nordeste: 50 de energia, dia e noite (mais com vento de chuva).',
-  make:pagoMake('turbina_grande')});
+  make(r){const g=new THREE.Group();C(g,.3,.06,.3,'#d9dcd8');part(G.taper,'#f4f4f0',.13,2.1,.13,0,.06,0,g);RB(g,.13,.13,.36,'#f4f4f0',0,2.12,-.02,.05);B(g,.06,.02,.36,'#c9473a',0,2.25,-.02);
+    const hub=new THREE.Group();hub.position.set(0,2.185,.18);K(hub,.11,.14,.11,'#e8e8e4',0,0,0).rotation.x=Math.PI/2;
+    for(let k=0;k<3;k++){const p=new THREE.Group();p.rotation.z=k*Math.PI*2/3;const bl=part(G.cone4,'#fafaf7',.1,1,.024,0,.03,0,p);bl.scale.set(.1,1,.024);hub.add(p)}
+    hub.userData.spin=1.5;g.add(hub);return g}});
 
 /* ---------- Educação ---------- */
 def('creche',{cat:'educacao',name:'Creche',cost:500,energy:2,upkeep:15,happy:4,edu:3,needsRoad:true,desc:'Cuida dos pequenos enquanto os pais trabalham. Felicidade +4. Custa R$ 15 por dia.',
@@ -2074,7 +2086,9 @@ def('creche',{cat:'educacao',name:'Creche',cost:500,energy:2,upkeep:15,happy:4,e
     const sl=RB(g,.06,.01,.22,'#d9363e',.28,.06,.18,.004);sl.rotation.x=.5;RB(g,.07,.12,.06,'#3b8fd6',.28,0,.06,.006);
     for(const[x,c]of[[-.3,'#d9363e'],[-.2,'#f2c230'],[-.1,'#3b8fd6']])S(g,.05,c,x,.0,.22);C(g,.16,.02,.16,'#e9d9a6',.05,0,.25);return g}});
 def('colegio',{cat:'educacao',name:'Colégio',cost:1600,energy:4,upkeep:45,happy:7,edu:6,needsRoad:true,desc:'Ensino médio com quadra coberta. Felicidade +7. Custa R$ 45 por dia.',
-  make:pagoMake('colegio')});
+  make(r){const g=new THREE.Group();RB(g,.94,.015,.94,'#c9b996',0,0,0,.006);RB(g,.88,.66,.3,'#e9e2d2',0,.015,-.3,.015);RB(g,.9,.03,.32,'#9a4f3e',0,.67,-.3,.008);
+    for(let fl=0;fl<3;fl++)for(const x of[-.34,-.2,-.06,.08,.22,.36])win(g,.08,.08,x,.08+fl*.2,-.145);RB(g,.16,.14,.03,'#9a4f3e',0,.015,-.13,.008);
+    RB(g,.5,.012,.3,'#4f8a9f',.18,.015,.24,.004);for(const x of[-.04,.4])C(g,.012,.2,.012,'#ddd',x,0,.24);RB(g,.56,.02,.34,'#d8ddd8',.18,.22,.24,.004);flag(g,-.38,.3);return g}});
 def('biblioteca',{cat:'educacao',name:'Biblioteca',cost:900,energy:2,upkeep:15,happy:5,edu:3,needsRoad:true,desc:'Livros para todos e silêncio para ler. Felicidade +5. Custa R$ 15 por dia.',
   make(r){const g=new THREE.Group();RB(g,.94,.02,.94,'#d6cdba',0,0,0,.006);for(let k=0;k<3;k++)RB(g,.7-k*.04,.03,.12,'#e9e4da',0,.02+k*.03,.12-k*.03,.004);
     RB(g,.7,.36,.46,'#efe7d8',0,.02,-.2,.012);for(let k=0;k<6;k++)C(g,.045,.3,.045,'#f7f3ea',-.28+k*.112,.11,.07);RB(g,.74,.04,.12,'#e2d9c6',0,.41,.08,.006);
@@ -2094,7 +2108,10 @@ def('policia',{cat:'servicos',name:'Delegacia',cost:1100,energy:3,upkeep:30,happ
     for(const x of[-.26,.26])win(g,.14,.1,x,.08,-.005);RB(g,.14,.18,.02,'#2a4f9e',0,.02,.0,.006);S(g,.04,'#f2c230',0,.29,.0);flag(g,.38,.25);
     for(const x of[-.3,.3]){C(g,.07,.05,.07,'#7a5a3c',x,.02,.1);L(g,.07,'#5f9a4c',x,.07,.1)}return g}});
 def('hospital',{cat:'servicos',name:'Hospital',cost:5000,energy:6,upkeep:70,happy:12,needsRoad:true,desc:'Atendimento completo, com heliponto. Felicidade +12. Custa R$ 70 por dia.',
-  make:pagoMake('hospital')});
+  make(r){const g=new THREE.Group();RB(g,.96,.02,.96,'#d9d2c4',0,0,0,.006);RB(g,.8,.62,.4,'#f4f6f3',0,.02,-.24,.015);RB(g,.82,.03,.42,'#d8ddd8',0,.64,-.24,.006);
+    for(let fl=0;fl<3;fl++)for(const x of[-.3,-.15,.15,.3])win(g,.1,.08,x,.1+fl*.18,-.035);RB(g,.2,.05,.06,'#d44a3a',0,.52,-.03,.008);RB(g,.06,.05,.2,'#d44a3a',0,.52,-.03,.008);
+    C(g,.3,.012,.3,'#9fa8ad',0,.67,-.24);ring(g,.11,.008,'#f4f4f0',0,.69,-.24);B(g,.012,.004,.12,'#f4f4f0',-.03,.685,-.24);B(g,.012,.004,.12,'#f4f4f0',.03,.685,-.24);B(g,.06,.004,.012,'#f4f4f0',0,.685,-.24);
+    RB(g,.44,.025,.16,'#e9ecea',0,.2,.08,.006);for(const x of[-.2,.2])C(g,.018,.17,.018,'#d8ddd8',x,.02,.14);RB(g,.3,.05,.012,'#d44a3a',0,.225,.165,.004);return g}});
 def('correios',{cat:'servicos',name:'Correios',cost:700,energy:2,upkeep:15,happy:4,needsRoad:true,desc:'Cartas e encomendas chegando em toda a cidade. Felicidade +4. Custa R$ 15 por dia.',
   make(r){const g=new THREE.Group();RB(g,.94,.02,.94,'#d6cdba',0,0,0,.006);RB(g,.66,.3,.4,'#f2c230',0,.02,-.22,.015);RB(g,.68,.08,.42,'#2a5ba8',0,.24,-.22,.008);RB(g,.7,.03,.44,'#e9e4da',0,.32,-.22,.006);
     for(const x of[-.22,.22])win(g,.12,.09,x,.08,-.015);door(g,0,-.015,'#2a5ba8',.12,.18);RB(g,.08,.12,.06,'#f2c230',.32,.02,.22,.012);RB(g,.08,.04,.06,'#2a5ba8',.32,.14,.22,.012);
@@ -2172,7 +2189,27 @@ def('piscina',{cat:'lazer',name:'Piscina pública',cost:600,happy:7,upkeep:10,de
     B(g,.1,.008,.03,'#f4f4f0',x0+.05,H+.01,cz);C(g,.008,.16,.008,'#d8dde0',-.42,H,.28);B(g,.03,.008,.03,'#d8dde0',-.42,H+.16,.29);return g}});
 // pedido do dono (0.43): parque refeito: caminhos, roda-gigante com plataforma, carrossel listrado, torre de queda, bilheteria e carrinho de pipoca
 def('diversoes',{cat:'lazer',name:'Parque de diversões',cost:1800,happy:10,daily:40,energy:4,desc:'Roda-gigante, carrossel, torre de queda e pipoca. Felicidade +10 e visitantes todo dia.',
-  make:pagoMake('diversoes')});
+  make(r){const g=new THREE.Group();const VM='#d9363e',AM='#f2c230',AZ='#3b8fd6',BR='#f4f1ea',CI='#c9ccd0';
+    RB(g,.96,.015,.96,'#9cc27a',0,0,0,.006);B(g,.96,.004,.16,'#c99a6a',0,.015,.18);B(g,.16,.004,.6,'#c99a6a',.08,.015,-.14);
+    // roda-gigante: duas pernas em A de cada lado, eixo, plataforma de embarque
+    for(const s of[-1,1])for(const zz of[-.2,-.32]){const l=B(g,.026,.74,.026,CI,s*.12,.015,zz);l.rotation.z=s*.17}
+    C(g,.03,.14,.03,CI,0,.7,-.26).rotation.x=Math.PI/2;B(g,.22,.012,.1,'#c99a6a',0,.015,-.06);
+    const wh=new THREE.Group();wh.position.set(0,.72,-.26);ring(wh,.32,.012,VM,0,0,0,false);ring(wh,.2,.008,AM,0,0,0,false);
+    for(let k=0;k<10;k++){const a=k*Math.PI/5;const sg=new THREE.Group();sg.rotation.z=a-Math.PI/2;wh.add(sg);B(sg,.007,.32,.007,BR,0,0,0);
+      RB(wh,.065,.055,.06,[AZ,AM,'#2f9a4a','#ec7fb0'][k%4],Math.cos(a)*.32,Math.sin(a)*.32-.06,0,.014)}
+    wh.userData.spin=.35;g.add(wh);
+    // carrossel: base, mastro, teto listrado em gomos vermelho e branco, cavalinhos girando
+    const car=new THREE.Group();car.position.set(.27,0,.27);g.add(car);C(car,.34,.04,.34,BR,0,.015,0);C(car,.36,.012,.36,AM,0,.05,0);
+    const top=new THREE.Group();top.position.y=.06;car.add(top);top.userData.spinY=.8;
+    for(let k=0;k<6;k++){const a=k*Math.PI/3;C(top,.008,.17,.008,AM,Math.cos(a)*.12,0,Math.sin(a)*.12);const cv=B(top,.025,.035,.06,k%2?BR:'#5a3b28',Math.cos(a)*.12,.06,Math.sin(a)*.12);cv.rotation.y=-a}
+    C(car,.03,.24,.03,AM,0,.04,0);
+    for(let k=0;k<8;k++){const gm=new THREE.Mesh(new THREE.ConeGeometry(.2,.11,8,1,true,k*Math.PI/4,Math.PI/4),M(k%2?BR:VM));gm.position.y=.31;car.add(gm)}
+    C(car,.4,.02,.4,VM,0,.245,0);K(car,.03,.06,.03,AM,0,.36,0);
+    // torre de queda: mastro alto, anel de cadeiras no meio e topo com luz
+    C(g,.05,.95,.05,CI,-.3,.015,.22);const an=C(g,.14,.05,.14,AZ,-.3,.06,.22);an.userData.mov='queda';C(g,.09,.03,.09,VM,-.3,.96,.22);
+    // bilheteria com toldo listrado e carrinho de pipoca
+    RB(g,.14,.13,.1,AM,.3,.015,-.32,.01);B(g,.15,.012,.03,VM,.3,.15,-.27);for(let k=0;k<3;k++)B(g,.05,.008,.04,k%2?BR:VM,.25+k*.05,.145,-.255);
+    RB(g,.07,.06,.05,BR,-.1,.04,.38,.008);for(const s of[-1,1])C(g,.03,.012,.03,'#22262a',-.1+s*.03,.015,.38).rotation.x=Math.PI/2;K(g,.08,.05,.08,VM,-.1,.1,.38);return g}});
 // v0.17.5: saiu da loja a pedido do jogador (pista sem skatista não convence); fica oculta só para as cidades que já tinham uma
 def('skate',{cat:'oculto',name:'Pista de skate',cost:220,happy:3,desc:'Rampas e bowl para a turma do skate. Felicidade +3.',
   make(r){const g=new THREE.Group();RB(g,.96,.02,.96,'#b9b6ae',0,0,0,.004);const bowl=new THREE.Mesh(new THREE.SphereGeometry(.24,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2),M('#a4a19a'));bowl.scale.y=.5;bowl.position.set(-.15,.03,-.12);g.add(bowl);
@@ -2188,7 +2225,9 @@ def('farol',{cat:'monumentos',name:'Farol',cost:1100,happy:4,daily:25,energy:1,d
     C(g,.11,.1,.11,lampMat,0,.8,0);K(g,.16,.08,.16,'#c9473a',0,.9,0);C(g,.2,.01,.2,'#3a3a3a',0,.8,0);
     const beam=new THREE.Group();beam.position.set(0,.85,0);beam.userData.beam=1;beam.userData.dyn=1;g.add(beam);return g}});
 def('observatorio',{cat:'monumentos',name:'Observatório',cost:1600,happy:5,daily:30,energy:2,desc:'Telescópio para ver as estrelas e a Lua. Visitas de escolas todo dia.',
-  make:pagoMake('observatorio')});
+  make(r){const g=new THREE.Group();RB(g,.9,.03,.9,'#d6cdba',0,0,0,.008);C(g,.5,.34,.5,'#eef0ec',0,.03,-.05);part(G.hemi,'#d8dde0',.5,.3,.5,0,.37,-.05,g);
+    const sl=B(g,.06,.3,.02,'#3a4448',0,.42,.17);sl.rotation.x=-.6;CX(g,.24,.03,'#5d6a72',0,.56,.05,'z').rotation.x=Math.PI/2-.7;
+    RB(g,.3,.18,.24,'#efe7d8',.28,.03,.28,.01);hip(g,.32,.26,.06,'#7d6457',.28,.21,.28);door(g,0,.2,'#3a4448',.1,.16);return g}});
 def('obelisco',{cat:'monumentos',name:'Obelisco',cost:700,happy:3,daily:12,desc:'Marco de pedra no centro da praça.',
   make(r){const g=new THREE.Group();C8(g,.86,.02,.86,'#d6cdba');ring(g,.36,.01,'#bfb5a1',0,.02,0);for(let k=0;k<2;k++)RB(g,.3-k*.08,.06,.3-k*.08,'#cfc6b4',0,.02+k*.06,0,.01);
     B(g,.12,.62,.12,'#e9e2d2',0,.14,0);K4(g,.17,.1,.17,'#e9e2d2',0,.76,0);
@@ -2383,7 +2422,7 @@ const LOTS={
   usina_nuclear:{size:[3,3],main:[0,0,3,2.3],park:[0,2.3,3,3],fill:'patio',max:2.3},
   // serviços
   solar:{size:[2,2],fit:solarLot},
-  solar_grande:{size:[2,2],fit:pagoFit('solar_grande')},
+  solar_grande:{size:[2,2],fit:(r,w,d)=>solarLot(r,w,d,1)},
   // esp (v0.17): as primeiras vagas são da ambulância ou da viatura, que sai para a ronda e volta
   posto:{size:[2,2],main:[0,0,2,1.2],park:[0,1.2,2,2],fill:'calcada',esp:['ambulancia',1]},
   hospital:{size:[3,3],main:[0,0,3,2],park:[0,2,3,3],fill:'calcada',esp:['ambulancia',2]},
@@ -2673,11 +2712,11 @@ def('aeroporto',{cat:'transporte',name:'Aeroporto',cost:40000,energy:10,happy:8,
 def('porto',{cat:'transporte',name:'Porto',cost:20000,energy:6,happy:3,upkeep:90,needsRoad:1,boost:{ind:1.25},water:1,
   desc:'Cais com guindastes e contêineres, de frente para a água. Navios de carga atracam; as indústrias rendem 25% a mais e o porto fatura com cada fábrica da cidade.',
   earn:(i,st)=>Math.min(20,4+st.inds*2),
-  make:pagoMake('porto')});
+  make(r){const g=portLot(r,4,3);g.scale.setScalar(.22);return g}});
 def('zoologico',{cat:'lazer',name:'Zoológico',cost:15000,energy:3,happy:12,upkeep:60,needsRoad:1,
   desc:'Girafas, elefantes, zebras e leões em recintos com trilha para visitar. Muito lazer e ingressos durante o dia.',
   earn:(i,st)=>isNight()?0:Math.min(12,2+st.pop*.03),
-  make:pagoMake('zoologico')});
+  make(r){const g=zooLot(r,4,4);g.scale.setScalar(.22);return g}});
 
 /* ---------- terrenos ---------- */
 // estação 4×2: linha atravessando o fundo do terreno, plataforma coberta e prédio de frente para a rua
@@ -2695,9 +2734,34 @@ function stationLot(r,w,d){const g=new THREE.Group();RB(g,w-.04,.02,d-.04,'#dcd4
 // aeroporto 6×4: pista no fundo, pátio com avião estacionado, terminal, torre, hangar e estacionamento na frente
 /* airportLot: no pacote do jogo completo */
 // porto 4×3: frente (+z) de cara para a água; cais com cabeços, dois guindastes, contêineres, armazém e caminhões
-/* portLot: no pacote do jogo completo */
+function portLot(r,w,d){const g=new THREE.Group();RB(g,w-.04,.02,d-.04,'#bdb6a8',0,0,0,.03);
+  const qz=d/2-.18;RB(g,w-.02,.05,.34,'#9a9488',0,0,qz,.01);B(g,w-.02,.012,.04,'#f2c230',0,.05,qz-.1).castShadow=false;
+  for(let x=-w/2+.3;x<w/2;x+=.6){C(g,.05,.06,.05,'#2b2b2b',x,.05,qz+.1);RB(g,.06,.03,.2,'#3b3f43',x,.0,qz+.2,.008)}
+  // guindastes de pórtico: pernas sobre o cais e a lança passando por cima da água
+  for(const cx of[-1,.9]){const cg=new THREE.Group();cg.position.set(cx,0,qz-.15);g.add(cg);const c='#d9573f';
+    for(const sx of[-1,1])for(const sz of[-1,1])B(cg,.05,.9,.05,c,sx*.22,.02,sz*.18);B(cg,.52,.06,.42,c,0,.9,0);B(cg,.1,.06,1.5,c,0,.96,.35);B(cg,.18,.14,.18,'#f2c230',0,.82,.2);
+    for(const sx of[-1,1]){const t=B(cg,.02,.5,.02,c,sx*.05,.98,-.15);t.rotation.x=.6}C(cg,.012,.2,.012,'#2b2b2b',0,.62,.75)}
+  // pilhas de contêineres
+  const cols=['#2f6b8f','#d9573f','#3b8f4a','#f2c230','#8a4a3a','#e9ecef'];
+  for(let a=0;a<3;a++)for(let b=0;b<5;b++){const h=1+Math.floor(r()*3);for(let k=0;k<h;k++)RB(g,.3,.13,.13,pick(r,cols),-1.3+b*.34,.02+k*.13,-.25+a*.18,.008)}
+  RB(g,1.6,.4,.7,'#a8543f',-1.1,.02,-d/2+.45,.02);RB(g,1.64,.06,.74,'#5d6266',-1.1,.42,-d/2+.45,.01);for(let k=0;k<3;k++)RB(g,.3,.26,.012,'#e9e3d6',-1.6+k*.5,.02,-d/2+.81,.004);
+  parkingLot(g,.4,-d/2+.08,w/2-.08,-d/2+.86,r,'carga');return g}
 // zoológico 4×4: quatro recintos cercados, trilha em cruz, portão e bilheteria na frente
-/* zooLot: no pacote do jogo completo */
+function zooLot(r,w,d){const g=new THREE.Group();RB(g,w-.04,.02,d-.04,'#8fbf6a',0,0,0,.04);
+  B(g,.3,.006,d-.1,'#d8cfbd',0,.022,0).castShadow=false;B(g,w-.1,.006,.3,'#d8cfbd',0,.022,-.2).castShadow=false;
+  const pens=[{x:-1,z:-1.05,ground:'#d9c48f',kind:'girafa',n:2},{x:1,z:-1.05,ground:'#b9a382',kind:'elefante',n:2},{x:-1,z:.75,ground:'#a9c97a',kind:'zebra',n:2},{x:1,z:.75,ground:'#c9b58a',kind:'leao',n:2}];
+  for(const p of pens){const pw=1.6,pd=1.45;RB(g,pw,.02,pd,p.ground,p.x,.01,p.z,.03);
+    const f=new THREE.Group();f.position.set(p.x,.02,p.z);g.add(f);fenceRect(f,pw,pd,'#7d6450',.16);
+    if(p.kind==='girafa'){const t=new THREE.Group();t.position.set(p.x-.45,.02,p.z-.4);g.add(t);part(G.taper,PAL.bark,.05,.36,.05,0,0,0,t);const top=L(t,.3,'#6f9a45',0,.34,0,.35);top.scale.y=.08}
+    if(p.kind==='elefante'){const lg=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.002,20),waterTopMat);lg.scale.set(.6,1,.38);lg.position.set(p.x+.4,.0315,p.z-.4);lg.castShadow=false;g.add(lg)}
+    if(p.kind==='leao')for(let k=0;k<3;k++){const s=S(g,.18+r()*.08,'#9a8f80',p.x+.45-k*.18,.0,p.z-.42+k*.05);s.scale.y*=.6}
+    for(let k=0;k<p.n;k++){const a=ZOO_MAKE[p.kind](r);a.position.set(p.x+(r()-.5)*.8,.03,p.z+(r()-.5)*.6);a.rotation.y=r()*6;
+      a.userData.box=[p.x-pw/2+.18,p.x+pw/2-.18,p.z-pd/2+.18,p.z+pd/2-.18];g.add(a)}}
+  // portão com arco e bilheteria
+  const gz=d/2-.15;for(const s of[-1,1]){RB(g,.08,.4,.08,'#7d5a46',s*.22,.02,gz,.01)}RB(g,.56,.08,.08,'#7d5a46',0,.42,gz,.01);B(g,.4,.08,.012,'#3b8f4a',0,.43,gz+.045);
+  RB(g,.24,.22,.2,'#e9dcc0',.55,.02,gz-.05,.01);gable(g,.26,.24,.08,'#a8543f',.55,.24,gz-.05);
+  for(const s of[-1,1]){part(G.taper,PAL.bark,.05,.18,.05,s*1.6,.02,gz-.05,g);L(g,.22,pick(r,PAL.leaf),s*1.6,.16,gz-.05,.95);bench(g,s*.9,gz-.12,Math.PI)}
+  return g}
 // v0.17.2 (DEC-023): bichos do zoológico em low poly facetado, a partir das referências do jogador
 const ZOO_MAKE={
   girafa(r){const c=new THREE.Group();c.userData.anim='girafa';const b='#e3b65a',sp='#8a5a2a';
@@ -2734,8 +2798,8 @@ const ZOO_MAKE={
 const TLOTS={
   estacao:{size:[4,2],fit:stationLot},
   aeroporto:{size:[6,4],fit:pagoFit('aeroporto')},
-  porto:{size:[4,3],fit:pagoFit('porto')},
-  zoologico:{size:[4,4],fit:pagoFit('zoologico'),gente:[[-.1,.1,-1.7,1.7,3],[-1.7,1.7,-.3,-.1,3]]},
+  porto:{size:[4,3],fit:portLot},
+  zoologico:{size:[4,4],fit:zooLot,gente:[[-.1,.1,-1.7,1.7,3],[-1.7,1.7,-.3,-.1,3]]},
 };
 for(const[id,o]of Object.entries(TLOTS)){LOTS[id]=o;Object.assign(ITEMS[id],{size:o.size,lot:o})}
 // o lote da estação em que a linha passa (fileira de trás do terreno), em coordenadas do terreno
@@ -3287,9 +3351,24 @@ def('pesqueiro',{cat:'lazer',name:'Pesqueiro',cost:650,happy:5,daily:25,needsRoa
 lote('pesqueiro',{size:[2,2],fit:pesqueiroLot});
 
 // parque aquático: piscina de ondas e piscinas rasas rentes ao chão, toboáguas coloridos descendo de uma torre, guarda-sóis e gente
-/* aquaticoLot: no pacote do jogo completo */
-def('parque_aquatico',{cat:'lazer',name:'Parque aquático',cost:6500,happy:12,daily:80,energy:6,upkeep:40,needsRoad:true,desc:'Piscina de ondas, toboáguas e muito sol. Felicidade +12 e ingresso vendido o dia todo no verão.',make:pagoMake('parque_aquatico')});
-lote('parque_aquatico',{size:[3,3],fit:pagoFit('parque_aquatico'),gente:[[-1.3,.3,.32,.55,4,'turista'],[-1.4,-1.34,-1,1.3,2]]});
+function aquaticoLot(r,w,d){const g=new THREE.Group();RB(g,w-.04,.02,d-.04,'#e9e2d2',0,0,0,.03);
+  const piscina=(x,z,a,b,cor)=>{B(g,a+.06,.0015,b+.06,'#fbfaf6',x,.02,z);const p=B(g,a,.001,b,cor,x,.0228,z);p.castShadow=false;const ag=B(g,a,.0008,b,poolWater,x,.0252,z);ag.castShadow=false};
+  piscina(-.45,-.35,1.7,1.2,'#1f8fc4');piscina(.82,.55,.9,.9,'#3fb0d8');piscina(-.6,.9,1.2,.55,'#2fa0cc');
+  // ondas na piscina grande (faixas claras)
+  for(let k=0;k<4;k++)B(g,1.5,.0006,.03,'#bfe8f6',-.45,.0242,-.8+k*.22);
+  // torre dos toboáguas e os escorregadores descendo em direção às piscinas
+  const tx=.95,tz=-.8;for(const[x,z]of[[-.12,-.12],[.12,-.12],[-.12,.12],[.12,.12]])C(g,.03,.7,.03,'#f4f1ea',tx+x,.02,tz+z);RB(g,.34,.03,.34,'#f2c230',tx,.7,tz,.006);RB(g,.36,.02,.36,'#2f7fd6',tx,.9,tz,.006);for(const[x,z]of[[-.16,-.16],[.16,-.16],[-.16,.16],[.16,.16]])C(g,.012,.2,.012,'#f4f1ea',tx+x,.72,tz+z);
+  const tobo=(cor,pts)=>tube(g,cor,pts,8);
+  tobo('#e8343c',[[.7,tx-.14,tz+.0,.06,.04],[.55,tx-.5,tz+.1,.06,.04],[.35,tx-.8,tz+.2,.06,.04],[.15,tx-1.05,tz+.35,.06,.04],[.035,tx-1.2,tz+.45,.06,.04]].map(([y,x,z,a,b])=>[y,z,a,b,x]));
+  tobo('#2fae62',[[.7,tx+.0,tz+.16,.06,.04],[.5,tx+.05,tz+.45,.06,.04],[.3,tx-.05,tz+.75,.06,.04],[.12,tx-.1,tz+1.0,.06,.04],[.035,tx-.12,tz+1.18,.06,.04]].map(([y,x,z,a,b])=>[y,z,a,b,x]));
+  for(const[x,z,c]of[[-1.25,.3,'#e8343c'],[.1,.25,'#f2c230'],[-.1,1.3,'#2f7fd6'],[1.3,.0,'#2fae62'],[.4,1.35,'#e8343c']]){C(g,.012,.26,.012,'#ddd',x,.02,z);K(g,.24,.07,.24,c,x,.26,z);RB(g,.06,.012,.14,'#f4f4f0',x+.09,.035,z,.004)}
+  // banhistas: cabeça e touca saindo da água
+  for(let k=0;k<9;k++){const[px,pz,a,b]=k<5?[-.45,-.35,1.5,1]:k<7?[.82,.55,.7,.7]:[-.6,.9,1,.4];const x=px+(r()-.5)*a,z=pz+(r()-.5)*b;S(g,.045,pick(r,['#c98a5a','#8a5a3a','#e8c4a0','#5a3a22']),x,.02,z);part(G.hemi,pick(r,['#e9483b','#f2c230','#2f6b8f','#f4f4f0']),.05,.025,.05,x,.04,z,g)}
+  // portaria na frente
+  RB(g,.5,.24,.2,'#f4f1ea',w/2-.4,.02,d/2-.16,.01);RB(g,.54,.03,.24,'#2f7fd6',w/2-.4,.26,d/2-.16,.006);
+  return g}
+def('parque_aquatico',{cat:'lazer',name:'Parque aquático',cost:6500,happy:12,daily:80,energy:6,upkeep:40,needsRoad:true,desc:'Piscina de ondas, toboáguas e muito sol. Felicidade +12 e ingresso vendido o dia todo no verão.',make:(r)=>compacto(aquaticoLot(r,2.9,2.9),2.9)});
+lote('parque_aquatico',{size:[3,3],fit:aquaticoLot,gente:[[-1.3,.3,.32,.55,4,'turista'],[-1.4,-1.34,-1,1.3,2]]});
 
 // mansão: casa grande de dois andares com laje e vidro, piscina rente no quintal, garagem com vaga, jardim e muro com portão
 function mansaoLot(r,w,d){const g=new THREE.Group();RB(g,w-.04,.02,d-.04,'#9cc27a',0,0,0,.03);const wall=pick(r,['#f4f1ea','#ece6da','#e3ebe2']),dk=pick(r,['#3a3f44','#5b4636','#2f4a5e']);
@@ -3608,22 +3687,45 @@ def('casarao',{cat:'moradias',name:'Casarão da roça',cost:2400,home:16,energy:
 lote('casarao',{size:[2,2],fit:casaraoLot});
 
 // ---------- Cidade: búfalos e academia de artes marciais ----------
-/* bufalosLot: no pacote do jogo completo */
-def('bufalos',{cat:'fazendas',name:'Fazenda de búfalos',cost:1200,daily:220,desc:'Pasto com açude e búfalos de chifre largo. O leite vira muçarela de búfala. Rende dinheiro todo dia de manhã.',make:pagoMake('bufalos')});
-lote('bufalos',{size:[3,3],fit:pagoFit('bufalos')});
+function bufalosLot(r,w,d){const g=new THREE.Group();RB(g,w-.04,.02,d-.04,'#8fb56a',0,0,0,.03);const W2=w/2-.06,D2=d/2-.06;fenceRect(g,w-.12,d-.12,'#7a5a3c',.16);
+  // açude com borda de terra (rente ao chão, camadas finas)
+  const ax=w/2-.62,az=d/2-.6;const ex=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.001,22),M('#8a7254'));ex.scale.set(1.0,1,.82);ex.position.set(ax,.021,az);ex.castShadow=false;g.add(ex);
+  const lg=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.001,22),waterTopMat);lg.scale.set(.9,1,.72);lg.position.set(ax,.0235,az);lg.castShadow=false;g.add(lg);
+  const sh=shedModel('curral',r);sh.position.set(-w/2+.55,.02,-d/2+.5);g.add(sh);trough(g,.36,.07,.1,w/2-.5,.02,-d/2+.3);
+  for(const[x,z]of[[-W2+.2,D2-.2],[-.2,-D2+.25]]){part(G.taper,PAL.bark,.06,.24,.06,x,.02,z,g);L(g,.34,pick(r,PAL.leaf),x,.24,z,.95)}
+  for(let k=0;k<6;k++){const a=bufalo(r);a.scale.setScalar(1.2);a.position.set(-W2*.5+r()*W2*.9,.02,-D2*.2+r()*D2*.7);a.rotation.y=r()*6;a.userData.anim='bufalo';a.userData.box=[-W2+.15,ax-.6,-D2+.95,D2-.15];g.add(a)}
+  return g}
+def('bufalos',{cat:'fazendas',name:'Fazenda de búfalos',cost:1200,daily:220,desc:'Pasto com açude e búfalos de chifre largo. O leite vira muçarela de búfala. Rende dinheiro todo dia de manhã.',make:(r)=>compacto(bufalosLot(r,2.9,2.9),2.9)});
+lote('bufalos',{size:[3,3],fit:bufalosLot});
 // quimono branco e faixa por cima do modelo do morador
-/* quimono: no pacote do jogo completo */
-/* artesLot: no pacote do jogo completo */
-def('artes_marciais',{cat:'comercio',name:'Academia de artes marciais',cost:1100,shop:340,happy:3,energy:3,needsRoad:true,desc:'Judô, jiu-jítsu e caratê. Tatame que aparece pela janela e alunos de quimono na porta.',make:pagoMake('artes_marciais')});
-lote('artes_marciais',{size:[2,2],fit:pagoFit('artes_marciais')});
+function quimono(m,faixa){B(m,.07,.075,.048,'#f6f4ee',0,.064,0);B(m,.072,.01,.05,faixa,0,.072,0);for(const s of[-1,1]){const l=B(m,.006,.05,.004,'#e2ded4',s*.008,.1,.025);l.rotation.z=s*.5}return m}
+function artesLot(r,w,d){const g=new THREE.Group();RB(g,w-.04,.02,d-.04,'#d9d2c4',0,0,0,.02);const z0=-d/2+.55,fz=z0+.42;
+  RB(g,w-.3,.56,.84,'#2a2e33',0,.02,z0,.012);RB(g,w-.26,.04,.88,'#c8302a',0,.58,z0,.006);B(g,w-.5,.1,.022,'#c8302a',0,.42,fz+.01);B(g,w-.8,.04,.024,'#f4f1ea',0,.45,fz+.014);
+  // janelões: o tatame azul e amarelo e os alunos treinando aparecem pelo vidro
+  vitrine(g,.9,.28,-.18,.07,fz);door(g,.5,fz,'#22262a',.12,.3);B(g,1.1,.006,.6,'#2a5ba8',-.1,.03,z0+.02);B(g,.5,.007,.3,'#f2c230',-.1,.031,z0+.02);
+  // sacos de pancada pendurados
+  for(const x of[-.55,.35]){B(g,.01,.12,.01,'#5d666c',x,.42,z0-.25);C(g,.06,.16,.06,'#c8302a',x,.24,z0-.25)}
+  // alunos de quimono na entrada, faixas de cores diferentes
+  const fx=['#f6f4ee','#f2c230','#2a5ba8','#1a1a1a'];for(let k=0;k<4;k++)pessoaFixa(g,r,k===3?'comum':'universitario',.24+k*.11,.02,fz+.12+(k%2)*.06,(r()-.5)*.8,'pe',(m)=>quimono(m,fx[k]));
+  vagaFit(g,-.5,d/2-.34,'carro',d);vagaFit(g,.5,d/2-.34,'carro',d);iconeNoTelhado(g,'luva',-.1,z0,1.2);return g}
+def('artes_marciais',{cat:'comercio',name:'Academia de artes marciais',cost:1100,shop:340,happy:3,energy:3,needsRoad:true,desc:'Judô, jiu-jítsu e caratê. Tatame que aparece pela janela e alunos de quimono na porta.',make:(r)=>compacto(artesLot(r,1.9,1.9),1.9)});
+lote('artes_marciais',{size:[2,2],fit:artesLot});
 Object.assign(ICONE_FAZ,{
   espiga(g){const e=S(g,.22,'#f2c230',0,.55,0);e.scale.multiply(new THREE.Vector3(.75,1.6,.75));for(let k=0;k<5;k++)S(g,.06,'#e2a91a',(k%2?.08:-.08),.3+k*.12,.12);for(const s of[-1,1]){const f=B(g,.12,.6,.04,'#5f9a3f',s*.14,.15,0);f.rotation.z=-s*.45}},
   luva(g){const p=S(g,.34,'#c8302a',0,.62,0);p.scale.multiply(new THREE.Vector3(1,1.15,.8));const d=S(g,.16,'#c8302a',.28,.66,.08);d.scale.multiply(new THREE.Vector3(.9,1.1,.8));RB(g,.42,.22,.36,'#f4f1ea',0,.12,0,.05)}});
 
 // ---------- Cidade: agência bancária ----------
-/* agenciaLot: no pacote do jogo completo */
-def('agencia',{cat:'servicos',name:'Agência bancária',cost:2500,happy:3,energy:4,upkeep:15,daily:120,needsRoad:true,desc:'Fachada de vidro, caixa eletrônico na calçada e o carro-forte que sai e volta da vaga dele. Rende uma taxa todo dia.',make:pagoMake('agencia')});
-lote('agencia',{size:[2,2],fit:pagoFit('agencia')});
+function agenciaLot(r,w,d){const g=new THREE.Group();RB(g,w-.04,.02,d-.04,'#d9d2c4',0,0,0,.02);const z0=-d/2+.52,fz=z0+.42,cor=pick(r,['#1f4f8a','#c8302a','#2f8a4a','#e8a52a']);
+  // prédio de dois andares com fachada de vidro e testeira na cor do banco
+  RB(g,1.5,.62,.84,'#e9e7e2',-.1,.02,z0,.012);B(g,1.3,.46,.02,glassMat,-.1,.1,fz+.005);for(let k=0;k<=6;k++)B(g,.016,.46,.024,'#9aa0a4',-.75+k*.217,.1,fz+.008);B(g,1.3,.016,.024,'#9aa0a4',-.1,.32,fz+.008);
+  RB(g,1.54,.1,.88,cor,-.1,.6,z0,.008);B(g,.6,.05,.022,'#f4f1ea',-.1,.63,fz+.024);door(g,-.1,fz+.006,'#3a4448',.16,.26);
+  // sala dos caixas eletrônicos com a porta giratória e o totem na calçada
+  RB(g,.3,.32,.24,'#e9e7e2',.72,.02,z0+.3,.01);B(g,.2,.22,.012,glassMat,.72,.04,z0+.42);RB(g,.32,.04,.26,cor,.72,.34,z0+.3,.006);
+  RB(g,.08,.2,.06,'#5d666c',.5,.02,fz+.14,.008);B(g,.05,.04,.004,'#4fb3e8',.5,.15,fz+.172);RB(g,.06,.32,.04,cor,-.82,.02,fz+.16,.01);
+  // vaga do carro-forte (sai para levar o dinheiro e volta) e a do cliente
+  vagaFit(g,-.5,d/2-.34,'carroforte',d);vagaFit(g,.35,d/2-.34,'carro',d);iconeNoTelhado(g,'cifrao',-.1,z0-.1,1.2);return g}
+def('agencia',{cat:'servicos',name:'Agência bancária',cost:2500,happy:3,energy:4,upkeep:15,daily:120,needsRoad:true,desc:'Fachada de vidro, caixa eletrônico na calçada e o carro-forte que sai e volta da vaga dele. Rende uma taxa todo dia.',make:(r)=>compacto(agenciaLot(r,1.9,1.9),1.9)});
+lote('agencia',{size:[2,2],fit:agenciaLot});
 
 // ---------- Metrópole: circo ----------
 /* circoLot: no pacote do jogo completo */
@@ -4393,7 +4495,9 @@ function landInfo(b){let water=0,sand=0,trees=0;for(const i of landTiles(b)){con
   const cx=bx(b)-(NBK-1)/2,cz=bz(b)-(NBK-1)/2;const dir=Math.abs(cx)<1?(cz<0?'Norte':'Sul'):Math.abs(cz)<1?(cx<0?'Oeste':'Leste'):(cz<0?'Norte':'Sul')+(cx<0?'oeste':'este');
   return{nome:`${kind} do ${dir}`,water,sand,trees,anel:landRing(b)}}
 function landState(b){if(ownedBlock(b))return'seu';if(!landNear(b))return'longe';if((W.title|0)<LAND.titulo[landRing(b)])return'titulo';return W.money<landPrice(b)?'caro':'livre'}
-function buyLand(b){if(typeof ofertaCompleto==='function'&&ofertaCompleto('Comprar terrenos'))return false;const st=landState(b);if(st!=='livre'&&st!=='caro')return false;const p=landPrice(b);if(W.money<p){SFX.error();toast(`Faltam ${brl(p-W.money)} para este terreno.`,true);return false}
+// pedido do dono (15/12): o primeiro anel de terrenos (em volta da área inicial, libera no Bairro) é grátis na demonstração; a beira do mundo (anel 2) é do jogo completo
+const landPago=b=>landRing(b)>=2;
+function buyLand(b){if(landPago(b)&&typeof ofertaCompleto==='function'&&ofertaCompleto('Os terrenos da beira do mapa'))return false;const st=landState(b);if(st!=='livre'&&st!=='caro')return false;const p=landPrice(b);if(W.money<p){SFX.error();toast(`Faltam ${brl(p-W.money)} para este terreno.`,true);return false}
   W.money-=p;W.own[b]=1;const nm=landInfo(b).nome;news(`Terreno comprado: ${nm}, por ${brl(p)}. A cidade ganhou ${BLK*BLK} lotes.`);
   if(game.active){SFX.build&&SFX.build();toast(`${nm} agora é seu!`);refreshLand();updateHud()}return true}
 
@@ -6322,7 +6426,7 @@ function hourTick(){
   const night=isNight(),wk=weatherNow();let earned=0;computeCropBonus();const shopBoost=cityBoost('shop');
   // DEC-013: as famílias chegam aos poucos para a cidade toda (antes cada casa enchia sozinha, quase na hora)
   const MO=modeOf(),RK=MO.renda;let arrB=(W._arrAcc||0)+arrivalsPerCycle(st);
-  // DEC-032: na demonstração a cidade para de crescer em 1.499 moradores (DEC-049: o último morador antes do título Cidade)
+  // DEC-032: na demonstração a cidade para de crescer em DEMO.pop moradores (2.498 desde 15/12, pedido do dono: antes da Metrópole)
   let popNow=st.pop;
   for(let i=0;i<N*N;i++){const s=W.b[i];if(!s)continue;const d=ITEMS[s.id];if(evtOff(d)||s.ob)continue;
     if(d.crop){let rate=(night?.6:1)*SEASON.growth;if(wk==='chuva')rate*=1.6;else if(wk==='nublado')rate*=1.1;rate*=cropGrow[i];
@@ -7773,7 +7877,8 @@ if(BUILD_DEMO)NUVEM.venda=true;
 // a página do jogo no claude.ai não deixa falar com outros servidores: a conta só aparece no link próprio
 const nuvemOk=()=>!!(NUVEM.url&&NUVEM.chave&&(NUVEM.forca||NUVEM.hosts.includes(location.hostname)));
 // limites da demonstração (plano de venda revisto em 21/11)
-const DEMO={pop:1499,cidades:1,estilos:['classico']};
+// pedido do dono (15/12): a demonstração vai até 2.498 moradores (Vila, Povoado, Bairro e Cidade; a Metrópole é do jogo completo)
+const DEMO={pop:2498,cidades:1,estilos:['classico']};
 const CONTA={sessao:store.get('bc:sessao',null),completo:!!store.get('bc:completo',false),jogador:null,pix:null,poll:0,autoT:0,ultimo:0};
 const demoAtiva=()=>!!NUVEM.venda&&!CONTA.completo;
 const demoCheia=pop=>demoAtiva()&&pop>=DEMO.pop;
@@ -7871,7 +7976,7 @@ function continuaDepoisLogin(){let n=CONTA.depois;try{const s=JSON.parse(localSt
   CONTA.ultimoDepois={n,logado:logado(),ativo:!!game.active};if(!n||!A[n]||!logado()||game.active)return false;$('#conta').hidden=true;CONTA.soEntrar=false;A[n]();return true}
 // aviso de "isso é do jogo completo" (abre a conta na parte da compra)
 function ofertaCompleto(motivo){if(!demoAtiva())return false;abrirConta(motivo);return true}
-const LIBERA=['Todos os títulos, da Vila à Mega Brazuka (sem limite de 1.499 moradores)','Todas as construções, os mundos prontos e os terrenos à venda','Até 12 cidades salvas','Os estilos Nordeste e Mineiro e os que vierem','As construções do Natal, do Carnaval e da Festa Junina','O modo Ranqueado: ranking do mês e prêmios exclusivos'];
+const LIBERA=['Todos os títulos, da Vila à Mega Brazuka (sem limite de 2.498 moradores)','Todas as construções, os mundos prontos e os terrenos da beira do mapa','Até 12 cidades salvas','Os estilos Nordeste e Mineiro e os que vierem','As construções do Natal, do Carnaval e da Festa Junina','O modo Ranqueado: ranking do mês e prêmios exclusivos'];
 async function renderConta(){const box=$('#contaBody');if(!box||$('#conta').hidden)return;
   if(!nuvemOk()){box.innerHTML=`<div class="conta-card"><p>A conta e a compra funcionam no link próprio do jogo (brazukacity.com).</p></div>`;return}
   const comp=CONTA.completo,venda=NUVEM.venda,promo=promoAtiva()&&!(CONTA.pix&&CONTA.pix.valor>NUVEM.promo),preco=brl(promo?NUVEM.promo:NUVEM.preco,true);let h='';if(promo)tickPromo();

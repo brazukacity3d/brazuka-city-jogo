@@ -303,7 +303,7 @@ details.vp-ep{border:2px solid #e6d9a8;border-radius:14px;margin:8px 0;padding:8
   <p class="rot">Cidades na nuvem</p>
   <div class="kpis" id="kpisCid"></div>
   <div class="grade" style="margin-top:14px">
-    <div class="card"><h2>Cidades por tamanho</h2><div class="mut">A demonstração para em 1.499 moradores (os de 600 a 1.498 são do Bairro).</div><div id="gFaixas"></div></div>
+    <div class="card"><h2>Cidades por tamanho</h2><div class="mut">A demonstração para em 2.498 moradores (de 600 a 1.499 é o Bairro; de 1.500 a 2.497, a Cidade).</div><div id="gFaixas"></div></div>
     <div class="card"><h2>Títulos alcançados</h2><div class="mut">Vila, Povoado, Bairro…</div><div id="gTitulo"></div></div>
     <div class="card"><h2>Modo de jogo</h2><div id="gModo"></div></div>
     <div class="card"><h2>Mapa e estilo</h2><div id="gMapa"></div><div id="gEstilo" style="margin-top:12px"></div></div>
@@ -553,7 +553,7 @@ function desenhaAcessos() {
 
 // ---------- recuperar vendas: quem tem conta e não comprou (DEC-051) ----------
 let rec = null, filtroRec = 'todos', verRec = 30, abertoRec = null;
-const GRUPOS = { pix: 'Pix não pago', teto: 'Chegou aos 1.499', parou: 'Parou de jogar', sem_cidade: 'Sem cidade', jogando: 'Jogando agora' };
+const GRUPOS = { pix: 'Pix não pago', teto: 'Chegou aos 2.498', parou: 'Parou de jogar', sem_cidade: 'Sem cidade', jogando: 'Jogando agora' };
 const GRUPO_DICA = { pix: 'Gerou o Pix e não pagou: a melhor chance de venda.', teto: 'Bateu no limite da demonstração e viu a oferta.', parou: 'Tem cidade e não joga há 3 dias ou mais.', sem_cidade: 'Criou a conta e nunca salvou uma cidade.', jogando: 'Joga e ainda não chegou ao limite: espere chegar.' };
 const LINK_JOGO = 'https://brazukacity.com/jogo/';
 const RODAPE = '\n\nAbraço,\nEquipe Brazuka City\n\nSe não quiser mais receber nossos e-mails, é só responder SAIR.';
@@ -719,7 +719,7 @@ function desenhaRec() {
   if (!rec) { box.append(el('div', { className: 'vazio', textContent: 'Não deu para carregar a lista agora. Toque em Atualizar.' })); $('#kpisRec').replaceChildren(); $('#bMaisRec').hidden = true; return; }
   const cont = {}; for (const p of rec.lista) cont[p.grupo] = (cont[p.grupo] || 0) + 1;
   const sete = Date.now() - 7 * 86400000, contat = rec.lista.filter((p) => p.contatado_em && new Date(p.contatado_em).getTime() > sete).length;
-  $('#kpisRec').replaceChildren(kpi('Pix não pago', FMT.format(cont.pix || 0), 'ouro', 'a melhor chance de venda'), kpi('Chegou aos 1.499', FMT.format(cont.teto || 0), 'verde', 'viu a oferta no limite'), kpi('Parou de jogar', FMT.format(cont.parou || 0), '', '3 dias ou mais sem jogar'), kpi('Sem cidade', FMT.format(cont.sem_cidade || 0)), kpi('Contatados em 7 dias', FMT.format(contat), 'azul'));
+  $('#kpisRec').replaceChildren(kpi('Pix não pago', FMT.format(cont.pix || 0), 'ouro', 'a melhor chance de venda'), kpi('Chegou aos 2.498', FMT.format(cont.teto || 0), 'verde', 'viu a oferta no limite'), kpi('Parou de jogar', FMT.format(cont.parou || 0), '', '3 dias ou mais sem jogar'), kpi('Sem cidade', FMT.format(cont.sem_cidade || 0)), kpi('Contatados em 7 dias', FMT.format(contat), 'azul'));
   $('#nRec').textContent = FMT.format((cont.pix || 0) + (cont.teto || 0));
   chips($('#fRec'), [['todos', 'Todos'], ...Object.entries(GRUPOS).map(([k, v]) => [k, v + ' (' + (cont[k] || 0) + ')'])], filtroRec, (f) => { filtroRec = f; verRec = 30; desenhaRec(); });
   const l = listaRecFiltrada();
