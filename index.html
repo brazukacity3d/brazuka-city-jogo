@@ -148,13 +148,18 @@ footer{background:var(--noite-b);border-top:2px solid var(--aco2);color:var(--cr
 </div>
 <small>Sem loja e sem download pesado. No celular, é só deitar a tela.</small>
 </div>
-<div class="aparelhos" role="img" aria-label="O jogo aberto no computador, no tablet e no celular">
-<div class="monitor"><div class="tela"><img src="img/computador.webp" srcset="img/computador-640.webp 640w, img/computador.webp 1200w" sizes="(max-width: 700px) 72vw, 560px" alt="" width="1200" height="600"></div><div class="pe"></div><div class="base"></div></div>
-<div class="tablet"><img src="img/tablet.webp" srcset="img/tablet-300.webp 300w, img/tablet-480.webp 480w, img/tablet.webp 800w" sizes="(max-width: 700px) 36vw, 300px" alt="" width="800" height="461" loading="lazy"></div>
-<div class="celular"><img src="img/celular.webp" srcset="img/celular-300.webp 300w, img/celular-480.webp 480w, img/celular.webp 760w" sizes="(max-width: 700px) 34vw, 280px" alt="" width="760" height="368" loading="lazy"></div>
-<span class="etq ouro" style="left:6%;top:2%">Computador</span>
-<span class="etq ouro" style="right:3%;bottom:40%">Tablet</span>
-<span class="etq ouro" style="left:3%;bottom:23%">Celular</span>
+<div class="video-apres">
+<video id="vApres" src="img/apresentacao.mp4" poster="img/apresentacao-poster.webp" width="1280" height="720" autoplay muted loop playsinline preload="metadata" aria-label="Vídeo do jogo Brazuka City: cenas da cidade com parque, prédios, trem, fazendas, aeroporto, porto e navios"></video>
+<button type="button" class="v-som" id="vSom" aria-pressed="false">🔊 Ouvir com som</button>
+</div>
+<div class="onde-joga">
+<a class="card" href="jogar/jogo-de-construir-cidade-no-celular/"><b>Android</b><span>Abre no Chrome. Toque em Instalar o jogo para ter o ícone na tela.</span></a>
+<a class="card" href="jogar/jogo-de-construir-cidade-para-iphone/"><b>iPhone e iPad</b><span>Abre no Safari. Compartilhar › Adicionar à Tela de Início.</span></a>
+<a class="card" href="jogar/jogo-de-construir-cidade-para-pc/"><b>Computador</b><span>Windows ou Mac, no Chrome ou no Edge, com mouse e teclado.</span></a>
+<a class="card" href="forum/ajuda/salvar-e-continuar-em-outro-aparelho/"><b>Em todos</b><span>A cidade fica na sua conta: comece num aparelho e continue no outro.</span></a>
+</div>
+<style>.video-apres{position:relative;max-width:900px;margin:26px auto 0;border:2px solid var(--aco-b,#22374c);border-radius:22px;overflow:hidden;box-shadow:0 8px 0 var(--aco-b,#22374c);background:#22374c;aspect-ratio:16/9}.video-apres video{display:block;width:100%;height:100%;object-fit:cover}.v-som{position:absolute;right:12px;bottom:12px;border:2px solid #a86e08;border-radius:999px;background:linear-gradient(180deg,#f8e444,#f8b810);color:#3b2400;font:800 15px "Bricolage Grotesque",system-ui,sans-serif;padding:8px 14px;box-shadow:0 3px 0 #a86e08;cursor:pointer}.onde-joga{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%;max-width:900px;margin:22px auto 0;text-align:left;box-sizing:border-box}.video-apres{width:100%;box-sizing:border-box}@media (max-width:760px){.onde-joga{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.onde-joga a{padding:12px}.onde-joga span{font-size:13px}.v-som{font-size:13px;padding:6px 11px;right:8px;bottom:8px}}.onde-joga a{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit;padding:14px 16px}.onde-joga b{font-size:17px}.onde-joga span{font-size:14px;line-height:1.4;opacity:.85}</style>
+<script>(function(){var v=document.getElementById('vApres'),b=document.getElementById('vSom');if(!v||!b)return;b.onclick=function(){v.muted=!v.muted;if(!v.muted){v.volume=.8;v.play();}b.textContent=v.muted?'🔊 Ouvir com som':'🔇 Tirar o som';b.setAttribute('aria-pressed',String(!v.muted));};})();</script>
 </div>
 </div>
 </section>
